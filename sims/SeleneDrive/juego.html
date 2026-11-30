@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#05070b">
+  <meta name="description" content="SeleneDrive 90S — simulador educativo de conducción de un rover en el Polo Sur lunar (80° S – 90° S).">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SeleneDrive 90S · Rover lunar en el Polo Sur</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/selenedrive.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/addons/"
+  } }
+  </script>
+</head>
+<body>
+  <canvas id="view" aria-label="Vista 3D del rover"></canvas>
+
+  <!-- ═════════════ HUD de conducción ═════════════ -->
+  <div id="hud" class="hidden">
+    <canvas id="compass" aria-hidden="true"></canvas>
+
+    <section id="missionCard" class="panel">
+      <div class="mc-head"><span id="mcIcon">🎓</span><b id="mcTitle">—</b></div>
+      <div id="mcObjective" class="mc-obj">—</div>
+      <div class="mc-row"><span id="mcTimer" class="mono">00:00</span><span class="muted">/</span><span id="mcPar" class="mono muted">00:00</span><span id="mcStars" class="stars">☆☆☆</span></div>
+      <div class="bar"><i id="mcHold"></i></div>
+    </section>
+
+    <section id="telemetry" class="panel">
+      <div class="speed"><b id="tSpeed" class="mono">0.0</b><small data-i18n="speed">km/h</small></div>
+      <div class="tgrid">
+        <span data-i18n="tilt">Inclinación</span><b id="tTilt" class="mono">0°</b>
+        <span data-i18n="slope">Pendiente</span><b id="tSlope" class="mono">0°</b>
+        <span data-i18n="battery">Batería</span><b id="tBat" class="mono">100%</b>
+      </div>
+      <div class="bar bat"><i id="tBatBar"></i></div>
+      <div class="chips">
+        <span id="chipLink" class="chip">—</span>
+        <span id="chipSun" class="chip">—</span>
+      </div>
+      <div id="pnt" class="pnt mono">
+        <div id="pLat">—</div><div id="pLon">—</div><div id="pElev">—</div>
+      </div>
+    </section>
+
+    <div id="miniWrap">
+      <canvas id="minimap" aria-label="Minimapa"></canvas>
+      <div class="mini-btns">
+        <button id="miniIn" class="round sm" aria-label="Acercar">＋</button>
+        <button id="miniOut" class="round sm" aria-label="Alejar">－</button>
+      </div>
+    </div>
+
+    <div id="sideBtns">
+      <button id="bMenu" class="round" aria-label="Menú">☰</button>
+      <button id="bCam" class="round"><span data-i18n="cam">CÁM</span></button>
+      <button id="bLed" class="round"><span data-i18n="led">LED</span></button>
+      <button id="bMap" class="round"><span data-i18n="map">MAPA</span></button>
+      <button id="bRec" class="round rec"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="ring-bg"/><circle id="recRing" cx="22" cy="22" r="19" class="ring"/></svg><span data-i18n="rec">REC</span></button>
+    </div>
+
+    <div id="alerts" aria-live="polite"></div>
+    <div id="toasts" aria-live="polite"></div>
+
+    <div id="touch" class="hidden">
+      <div id="stick"><div id="knob"></div><span class="lbl">◀ ▶</span></div>
+      <div id="pedals">
+        <div id="brake" class="pedal brake"><span>▼</span></div>
+        <div id="gas" class="pedal gas"><span>▲</span></div>
+      </div>
+    </div>
+    <div id="keysHint" class="hint"></div>
+  </div>
+
+  <!-- ═════════════ Pantallas ═════════════ -->
+  <div id="screens">
+    <section id="sLoading" class="screen show">
+      <div class="brand"><h1>SELENEDRIVE <span>90S</span></h1><p data-i18n="appSub">Simulador de conducción lunar · Polo Sur 80° S – 90° S</p></div>
+      <div class="loader"><i id="loadBar"></i></div>
+      <p id="loadMsg" class="muted" data-i18n="loading">Calculando relieve e iluminación…</p>
+    </section>
+
+    <section id="sMenu" class="screen">
+      <div class="brand"><h1>SELENEDRIVE <span>90S</span></h1><p data-i18n="appSub">Simulador de conducción lunar · Polo Sur 80° S – 90° S</p></div>
+      <div id="rankBox" class="rank"></div>
+      <p id="worldStatus" class="muted small" aria-live="polite"></p>
+      <nav class="menu">
+        <button id="mPlay" class="btn primary" data-i18n="play">Misiones</button>
+        <button id="mFree" class="btn" data-i18n="free">Conducción libre</button>
+        <button id="mCatalog" class="btn" data-i18n="catalog">Destinos</button>
+        <div class="row">
+          <button id="mSettings" class="btn ghost" data-i18n="settings">Ajustes</button>
+          <button id="mHelp" class="btn ghost" data-i18n="help">Controles</button>
+          <button id="mAbout" class="btn ghost" data-i18n="about">Acerca de</button>
+        </div>
+        <div class="row">
+          <a href="index.html" class="btn ghost small" data-i18n="landing">Portada</a>
+          <button id="mLang" class="btn ghost small">ES / EN</button>
+          <button id="mFull" class="btn ghost small">⛶</button>
+          <button id="mInstall" class="btn ghost small hidden" data-i18n="installApp">Instalar app</button>
+        </div>
+      </nav>
+    </section>
+
+    <section id="sMissions" class="screen">
+      <header><h2 data-i18n="missions">Misiones</h2><p class="muted" data-i18n="missionsSub"></p></header>
+      <div id="missionList" class="cards"></div>
+      <footer><button class="btn ghost" data-back data-i18n="back">Volver</button></footer>
+    </section>
+
+    <section id="sBrief" class="screen modal">
+      <div class="card big">
+        <div class="brief-head"><span id="bIcon" class="big-icon"></span><div><h2 id="bTitle"></h2><p id="bSite" class="muted"></p></div></div>
+        <p id="bText"></p>
+        <ul id="bFacts" class="facts"></ul>
+        <div class="row end">
+          <button class="btn ghost" data-back data-i18n="back">Volver</button>
+          <button id="bStart" class="btn primary" data-i18n="start">Comenzar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sResults" class="screen modal">
+      <div class="card big">
+        <h2 data-i18n="missionDone">¡Misión cumplida!</h2>
+        <div id="rStars" class="stars huge">☆☆☆</div>
+        <div id="rScore" class="score mono"></div>
+        <div id="rNew" class="newbest hidden" data-i18n="newBest">¡Nuevo récord!</div>
+        <table id="rTable" class="facts-table"></table>
+        <div id="rBadges" class="badges"></div>
+        <div class="row end">
+          <button id="rMenu" class="btn ghost" data-i18n="menu">Menú</button>
+          <button id="rFree" class="btn ghost" data-i18n="free">Conducción libre</button>
+          <button id="rRetry" class="btn" data-i18n="retry">Repetir</button>
+          <button id="rNext" class="btn primary" data-i18n="next">Siguiente misión</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sCatalog" class="screen">
+      <header><h2 data-i18n="catalog">Destinos</h2><p class="muted" data-i18n="teleportNote"></p></header>
+      <div id="wpList" class="cards"></div>
+      <footer><button class="btn ghost" data-back data-i18n="back">Volver</button></footer>
+    </section>
+
+    <section id="sPause" class="screen modal">
+      <div class="card">
+        <h2 data-i18n="paused">Pausa</h2>
+        <nav class="menu">
+          <button id="pResume" class="btn primary" data-i18n="resume">Continuar</button>
+          <button id="pRetry" class="btn" data-i18n="retry">Repetir</button>
+          <button id="pCatalog" class="btn" data-i18n="catalog">Destinos</button>
+          <button id="pSettings" class="btn ghost" data-i18n="settings">Ajustes</button>
+          <button id="pHelp" class="btn ghost" data-i18n="help">Controles</button>
+          <button id="pMenu" class="btn ghost" data-i18n="menu">Menú</button>
+          <a href="index.html" class="btn ghost" data-i18n="landing" style="text-align:center;text-decoration:none">Portada</a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="sSettings" class="screen">
+      <header><h2 data-i18n="settings">Ajustes</h2></header>
+      <div class="form">
+        <label><span data-i18n="lang">Idioma</span>
+          <select id="setLang"><option value="es">Español</option><option value="en">English</option></select></label>
+        <label><span data-i18n="quality">Calidad gráfica</span>
+          <select id="setQuality"><option value="auto" data-i18n="qAuto">Automática</option><option value="low" data-i18n="qLow">Baja</option><option value="high" data-i18n="qHigh">Alta</option></select></label>
+        <fieldset>
+          <legend data-i18n="sunMode">Sol y Tierra</legend>
+          <label class="inline"><input type="radio" name="sunMode" value="date" checked> <span data-i18n="sunNow">Fecha y hora</span></label>
+          <label class="inline"><input type="radio" name="sunMode" value="manual"> <span data-i18n="sunManual">Manual</span></label>
+          <label><span data-i18n="dateTime">Fecha y hora (UTC)</span><span class="row"><input type="datetime-local" id="setDate" step="60"><button id="setNow" class="btn small ghost">⟳</button></span></label>
+          <label><span><span data-i18n="subSunLon">Longitud subsolar</span>: <b id="lonVal"></b></span><input type="range" id="setSunLon" min="-180" max="180" step="1"></label>
+          <label><span><span data-i18n="subSunLat">Latitud subsolar</span>: <b id="latVal"></b></span><input type="range" id="setSunLat" min="-1.54" max="1.54" step="0.01"></label>
+          <p class="muted small"><span data-i18n="ephSource">Fuente</span>: <b id="ephSrc"></b></p>
+          <details>
+            <summary data-i18n="horizons">JPL Horizons</summary>
+            <button id="hzTry" class="btn small" data-i18n="horizonsTry">Consultar JPL Horizons</button>
+            <p class="muted small" data-i18n="horizonsPaste"></p>
+            <textarea id="hzSun" rows="3" placeholder="COMMAND='301' CENTER='500@10' QUANTITIES='14'  ($$SOE … $$EOE)"></textarea>
+            <textarea id="hzEarth" rows="3" placeholder="COMMAND='301' CENTER='500@399' QUANTITIES='14'  ($$SOE … $$EOE)"></textarea>
+            <button id="hzApply" class="btn small" data-i18n="horizonsApply">Aplicar</button>
+            <p id="hzMsg" class="muted small"></p>
+          </details>
+        </fieldset>
+        <label><span data-i18n="hashtag">Hashtag del clip</span><input type="text" id="setTag" maxlength="32"></label>
+        <label><span><span data-i18n="clipLen">Duración del clip (s)</span>: <b id="clipVal"></b></span><input type="range" id="setClip" min="8" max="15" step="1"></label>
+        <label class="inline"><input type="checkbox" id="setFenders"> <span data-i18n="fenders">Guardabarros (frenan las «colas de gallo» de polvo)</span></label>
+        <details class="didyou">
+          <summary>💡 <span data-i18n="didYouKnow">¿Sabías que…?</span></summary>
+          <p data-i18n="fenderStory">En diciembre de 1972, durante la misión Apolo 17, el astronauta Gene Cernan enganchó sin querer el martillo de geología que llevaba en un bolsillo del traje con el guardabarros trasero derecho del rover lunar, y le arrancó la extensión. La pegó con cinta adhesiva gris, pero el polvo lunar no dejaba que la cinta agarrara y, en un tramo con baches, la pieza se cayó. Sin guardabarros, la rueda lanzaba «colas de gallo» de polvo: como en la Luna no hay aire que las frene, volaban en arcos altos y caían sobre los astronautas, sus equipos y el propio rover. Mientras la tripulación descansaba, el equipo de la NASA en Houston ideó un arreglo: unir con cinta cuatro mapas plastificados que ya no necesitaban y sujetarlos a la rueda con abrazaderas. Cernan y Harrison Schmitt armaron ese guardabarros improvisado y siguieron explorando. Hoy se conserva en el Museo Nacional del Aire y el Espacio del Smithsonian, en Estados Unidos.</p>
+          <p data-i18n="fenderTry">Pruébalo: desactiva «Guardabarros» y mira cómo el polvo sube mucho más alto y ensucia el rover más rápido.</p>
+          <p class="muted small"><span data-i18n="sources">Fuentes</span>: NASA, Apollo Lunar Surface Journal · Smithsonian National Air and Space Museum</p>
+        </details>
+        <label class="inline"><input type="checkbox" id="setPSR"> <span data-i18n="showPSR">Resaltar zonas en sombra</span></label>
+        <p class="muted small"><span data-i18n="terrainSource">Terreno</span>: <b id="demSrc"></b></p>
+        <button id="setReset" class="btn ghost small danger" data-i18n="resetProgress">Borrar progreso</button>
+      </div>
+      <footer><button class="btn ghost" data-back data-i18n="back">Volver</button></footer>
+    </section>
+
+    <section id="sHelp" class="screen modal">
+      <div class="card">
+        <h2 data-i18n="help">Controles</h2>
+        <p data-i18n="controlsDesk"></p>
+        <p data-i18n="controlsTouch"></p>
+        <p data-i18n="controlsPad"></p>
+        <p class="muted small" data-i18n="compassNote"></p>
+        <div class="row end"><button class="btn primary" data-back data-i18n="close">Cerrar</button></div>
+      </div>
+    </section>
+
+    <section id="sAbout" class="screen modal">
+      <div class="card big about-card">
+        <h2 id="aboutTitle">Acerca de SeleneDrive 90S</h2>
+        <div id="aboutBody"></div>
+        <div class="row end"><button class="btn primary" data-back data-i18n="close">Cerrar</button></div>
+      </div>
+    </section>
+
+    <section id="sClip" class="screen modal">
+      <div class="card">
+        <h2 data-i18n="clipReady">Clip listo</h2>
+        <video id="clipVideo" controls playsinline loop muted></video>
+        <div class="row end">
+          <button class="btn ghost" data-back data-i18n="close">Cerrar</button>
+          <button id="clipDl" class="btn" data-i18n="download">Descargar video</button>
+          <button id="clipShare" class="btn primary" data-i18n="share">Compartir</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sMap" class="screen map">
+      <canvas id="fullmap"></canvas>
+      <div class="map-top"><b data-i18n="mapTitle">Mapa del Polo Sur</b><span class="muted small" data-i18n="mapZoomHint"></span></div>
+      <div class="map-btns">
+        <button id="fmIn" class="round">＋</button><button id="fmOut" class="round">－</button>
+        <button id="fmMe" class="round">◎</button><button id="fmAll" class="round">⤢</button>
+        <button class="round" data-back>✕</button>
+      </div>
+      <div id="fmCard" class="card wp-pop hidden"></div>
+    </section>
+
+    <div id="rotateHint" class="rotate hidden"><span>⟲</span><p data-i18n="rotate"></p><button class="btn small ghost" id="rotateOk">OK</button></div>
+  </div>
+
+  <noscript>SeleneDrive 90S necesita JavaScript y WebGL.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
