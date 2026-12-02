@@ -1,7 +1,7 @@
 /* Sombras sonoras — estilos
-   Mismo lenguaje visual que Misión Helios y el resto del portal: papel y tinta, acento ámbar,
-   Fraunces para títulos y Atkinson Hyperlegible para texto. Los colores salen de las variables
-   de ../ue/ue.css, que cambian solas con el modo claro, noche o alto contraste. */
+   Versión p1 del portal: papel y tinta, acento ámbar, Bricolage Grotesque para títulos y
+   Atkinson Hyperlegible para texto. Los colores salen de las variables de css/base.css,
+   que cambian solas con el modo claro, noche o alto contraste. */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -54,8 +54,8 @@ main:focus, h1:focus { outline: none; }
   .lang select:focus { color: var(--ue-bar-fg); width: auto; }
 }
 @media (max-width: 440px) { .brand-name { font-size: 1rem; } .appbar-in { gap: .35rem; } .brand svg { width: 1.7rem; height: 1.7rem; } }
-:root[data-ue-theme="hc"] .brand-name, :root[data-ue-theme="hc"] .brand-tag { color: #ffff00; }
-:root[data-ue-theme="hc"] .lang select { color: #ffff00 !important; }
+:root[data-ue-theme="hc"] .brand-name, :root[data-ue-theme="hc"] .brand-tag { color: #fff; }
+:root[data-ue-theme="hc"] .lang select { color: #fff !important; }
 @media (max-width: 560px) { :root[data-ue-theme="hc"] .lang select { color: transparent !important; } }
 
 .banner { display: flex; gap: .75rem; align-items: center; justify-content: center; flex-wrap: wrap; padding: .5rem 1rem; background: var(--ue-wash); color: var(--ue-fg); border-bottom: 1px solid var(--ue-line); }
@@ -129,7 +129,7 @@ main { flex: 1; padding: 1.5rem 0 2.5rem; }
 .seg label + label span { border-left-width: 0; }
 .seg input:checked + span { background: var(--ue-selected-bg); color: var(--ue-selected-fg); border-color: var(--ue-selected-bg); }
 .seg input:focus-visible + span { outline: 3px solid var(--ue-focus); outline-offset: 2px; }
-:root[data-ue-theme="hc"] .seg input:checked + span { background: #00ffff !important; color: #000 !important; }
+:root[data-ue-theme="hc"] .seg input:checked + span { background: #ffb627 !important; color: #000 !important; }
 
 #ev-status.busy::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: .5em; vertical-align: -.15em; border-radius: 50%; border: 2px solid var(--ue-line); border-top-color: var(--ue-amber); animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -250,7 +250,7 @@ main { flex: 1; padding: 1.5rem 0 2.5rem; }
 @media (forced-colors: active) { .seg input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 
 /* Alto contraste: el nombre de la app no es un enlace de texto, no se subraya */
-:root[data-ue-theme="hc"]:not([data-ue-native]) body a.brand.ue-keep.brand.brand { text-decoration: none !important; }
+:root[data-ue-theme="hc"] a.brand { text-decoration: none !important; }
 
 /* ---------- Modo en vivo ---------- */
 button.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ue-link, inherit); text-decoration: underline; cursor: pointer; }

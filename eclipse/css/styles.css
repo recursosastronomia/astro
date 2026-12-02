@@ -1,13 +1,13 @@
 /* =========================================================================
    Sonificación Eclipse 2027 — estilos (versión 2.0)
-   Tipografías y paleta alineadas con el portal «Astronomía para todos»
-   (las de Misión Helios): Fraunces (títulos) y Atkinson Hyperlegible (texto), ambas con
+   Tipografías y paleta alineadas con el portal «Astronomía para todos»:
+   Bricolage Grotesque (títulos) y Atkinson Hyperlegible (texto), ambas con
    licencia SIL OFL e incluidas en la app para que funcione sin conexión.
    ========================================================================= */
 @font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Atkinson Hyperlegible'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/fraunces-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); }
 
 :root {
     /* Paleta base (la misma del portal) */
@@ -35,10 +35,10 @@
     --err-bg: #fbe6e4;
     --wash: #fff3d6;
 
-    --bar-bg: var(--ink);          /* barra azul tinta, igual que en todo el portal */
+    --bar-bg: var(--ink-deep);
     --bar-fg: var(--on-ink);
     --bar-fg-muted: var(--on-ink-muted);
-    --bar-line: #3a5285;
+    --bar-line: var(--ink-line);
     --bar-active: var(--amber);
 
     --primary-bg: var(--amber);
@@ -55,7 +55,7 @@
     --sky-label: var(--amber);
     --sun: var(--amber);
 
-    --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+    --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
     --font-ui: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --radius: 10px;
     --nav-h: 62px;
@@ -184,7 +184,7 @@ header h1 { font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--bar-fg
 .ue-home {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
     width: 44px; height: 44px; margin-right: .6rem;
-    border-radius: 10px; color: inherit; background: rgba(255, 255, 255, .06); border: 1px solid var(--bar-line);
+    border-radius: 10px; color: inherit; background: var(--ink); border: 1px solid var(--ink-line);
     text-decoration: none;
 }
 .ue-home:hover { background: #243a68; border-color: var(--amber); }
@@ -201,7 +201,7 @@ header h1 { font-size: 1.15rem; font-weight: 700; margin: 0; color: var(--bar-fg
 .header-control {
     min-height: 40px;
     padding: .3rem .6rem;
-    background: rgba(255, 255, 255, .06);
+    background: var(--ink);
     color: var(--bar-fg);
     border: 1px solid var(--on-ink-muted);
     border-radius: 8px;
@@ -518,8 +518,6 @@ blockquote.attribution { margin: .6rem 0; padding: .6rem .8rem; border-left: 4px
 .license-row img { width: 88px; height: 31px; flex: 0 0 auto; }
 .license-row p { flex: 1 1 220px; margin: 0; font-size: .94rem; }
 .app-version { text-align: center; font-size: .88rem; color: var(--fg-muted); margin: .5rem 0; }
-/* Declaración de accesibilidad al pie (misma frase que en el resto del portal) */
-.a11y-declaracion { text-align: center; font-size: .8rem; line-height: 1.4; margin: 1rem auto 0; padding: 0 1rem; max-width: 60rem; }
 
 /* ---------- Aviso de instalación ---------- */
 .install-bar {
@@ -677,3 +675,10 @@ nav.tabbar button.active .nav-txt { text-decoration: underline; text-underline-o
     .sim-stage video { position: absolute; top: 0; left: 0; }
     .timelapse video { height: auto; }
 }
+
+/* Declaración de accesibilidad y licencia CC BY-SA 4.0 al pie (como en el resto del portal) */
+.a11y-declaracion { text-align: center; font-size: .8rem; line-height: 1.4; margin: 1rem auto 0; padding: 0 1rem; max-width: 60rem; }
+.a11y-declaracion.lic-linea { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem .5rem; margin-top: .4rem; }
+.lic-linea .lic-ico { flex: none; color: var(--fg-muted); }
+.lic-linea a { font-weight: 700; }
+.lic-linea .lic-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

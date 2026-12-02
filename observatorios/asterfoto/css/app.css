@@ -10,8 +10,6 @@ a { color: var(--ue-link); }
 .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ue-amber); color: var(--ue-ink-deep); padding: .6rem 1rem; border-radius: 0 0 var(--ue-radius) 0; font-weight: 700; }
 .skip:focus { left: 0; }
 .tools-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .4rem; }
-.ue-tool-txt { white-space: nowrap; }
-@media (max-width: 640px) { .ue-appbar .ue-brand-logo, .ue-appbar .ue-brand-sep { display: none; } .ue-tool .ue-tool-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 
 main { max-width: 60rem; margin: 0 auto; padding: 1rem 1rem 2rem; outline: none; }
 .hero { padding: 1.5rem 0 .5rem; }
@@ -235,7 +233,7 @@ dialog#compass::backdrop { background: rgba(11, 23, 48, .75); }
 @media print {
   @page { margin: 12mm; }
   body { background: #fff !important; color: #000 !important; font-size: 11pt; }
-  .ue-appbar, .skip, .hero, .ue-lic, #planner, #night, #results, .help, .credits, .main-footer, .noprint, .a11y-declaracion, [data-ue-license], dialog, details { display: none !important; }
+  .l-barra, .sitio-pie, .skip, .hero, #planner, #night, #results, .help, .credits, .main-footer, .noprint, .a11y-declaracion, [data-ue-license], dialog, details { display: none !important; }
   main { max-width: none; padding: 0; }
   .panel { border: 0; padding: 0; margin: 0; background: #fff !important; }
   #detail[hidden] { display: none !important; }
@@ -438,4 +436,4 @@ table.nights-tbl td:last-child { text-align: right; }
 table.nights-tbl button[aria-pressed="true"] { font-weight: 700; }
 #night .table-wrap { margin-top: .6rem; }
 @media (max-width: 640px) { table.nights-tbl td:last-child { text-align: left; } }
-.badge-dwarf { background: var(--ue-teal, #0f766e); color: #fff; }
+.badge-dwarf { background: var(--ue-ok); color: var(--ue-surface); }

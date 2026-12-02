@@ -1,426 +1,222 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html class="astro lectura" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador interactivo de fases lunares (hemisferio sur)</title>
-    <!-- Tailwind CSS para el diseño responsivo -->
-    <script src="../ue/vendor/tailwindcss/tailwindcss-play-3.4.5.js"></script>
-    <!-- Paleta y tipografías del portal para las clases de Tailwind (ver ../ue/ue-tailwind.js) -->
-    <script src="../ue/ue-tailwind.js"></script>
-    <script>tailwind.config = UE_TW.config({ fixed: true });</script>
-<!-- FontAwesome para iconos -->
-    <link rel="stylesheet" href="../ue/vendor/fontawesome/css/all.min.css">
-    <!-- Three.js para la simulación 3D -->
-    <script src="../ue/vendor/three/three.min.js"></script>
-    <!-- OrbitControls para rotar la cámara libremente -->
-    <script src="../ue/vendor/three/OrbitControls.js"></script>
-
-    <style>
-        body {
-            font-family: var(--ue-font-ui);
-            background-color: #0b1730;
-            color: #eef2fa;
-            overflow-x: hidden;
-        }
-        /* Personalización de barra de desplazamiento */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0b1329;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1c3260;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #ffb627;
-        }
-        /* Efecto de brillo para elementos destacados */
-        .glow-blue {
-            box-shadow: 0 0 15px rgba(255, 182, 39, 0.4);
-        }
-        .glow-gold {
-            box-shadow: 0 0 15px rgba(255, 182, 39, 0.4);
-        }
-        /* Deslizador de rango estilizado */
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #ffb627;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(255, 182, 39, 0.8);
-            transition: transform 0.1s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-    </style>
-<style id="a11y-base">
-#toast.opacity-0{pointer-events:none}
-/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
-:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
-.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
-</style>
-<!-- Modo claro (activado con el selector de tema del encabezado) -->
-<style id="ue-modo-claro">
-html[data-theme="light"] body{background-color:#f1f3f6 !important;background-image:none !important;color:#14264b}
-html[data-theme="light"] ::-webkit-scrollbar-track{background:#e6eaf1}
-html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#66758f}
-html[data-theme="light"] .bg-blue-900\/50{background-color:#fff3d6 !important}
-html[data-theme="light"] .bg-blue-950\/20{background-color:#fff3d6 !important}
-html[data-theme="light"] .bg-blue-950\/40{background-color:#fff3d6 !important}
-html[data-theme="light"] .bg-gray-700{background-color:#ffffff !important}
-html[data-theme="light"] .bg-slate-800{background-color:#cbd2de !important}
-html[data-theme="light"] .bg-slate-900{background-color:#ffffff !important}
-html[data-theme="light"] .bg-slate-900\/90{background-color:#ffffff !important}
-html[data-theme="light"] .bg-slate-950{background-color:#e6eaf1 !important}
-html[data-theme="light"] .bg-slate-950\/40{background-color:#e6eaf1 !important}
-html[data-theme="light"] .bg-slate-950\/50{background-color:#e6eaf1 !important}
-html[data-theme="light"] .bg-slate-950\/60{background-color:#e6eaf1 !important}
-html[data-theme="light"] .bg-slate-950\/80{background-color:#e6eaf1 !important}
-html[data-theme="light"] .border-blue-800{border-color:#ffd88a !important}
-html[data-theme="light"] .border-blue-800\/30{border-color:#ffd88a !important}
-html[data-theme="light"] .border-blue-900\/30{border-color:#ffd88a !important}
-html[data-theme="light"] .border-blue-900\/40{border-color:#ffd88a !important}
-html[data-theme="light"] .border-blue-900\/50{border-color:#ffd88a !important}
-html[data-theme="light"] .border-gray-600{border-color:#66758f !important}
-html[data-theme="light"] .border-slate-800{border-color:#cbd2de !important}
-html[data-theme="light"] .border-slate-800\/80{border-color:#cbd2de !important}
-html[data-theme="light"] .border-slate-850{border-color:#cbd2de !important}
-html[data-theme="light"] .hover\:bg-slate-700:hover{background-color:#b9c2d2 !important}
-html[data-theme="light"] .hover\:bg-slate-800:hover{background-color:#cbd2de !important}
-html[data-theme="light"] .hover\:text-blue-300:hover{color:#7a4800 !important}
-html[data-theme="light"] .hover\:text-slate-100:hover{color:#000 !important}
-html[data-theme="light"] .text-amber-400{color:#7a4800 !important}
-html[data-theme="light"] .text-amber-500{color:#7a4800 !important}
-html[data-theme="light"] .text-blue-300{color:#7a4800 !important}
-html[data-theme="light"] .text-blue-400{color:#7a4800 !important}
-html[data-theme="light"] .text-blue-500{color:#7a4800 !important}
-html[data-theme="light"] .text-slate-100{color:#14264b !important}
-html[data-theme="light"] .text-slate-200{color:#14264b !important}
-html[data-theme="light"] .text-slate-300{color:#3b4a66 !important}
-html[data-theme="light"] .text-slate-400{color:#3b4a66 !important}
-html[data-theme="light"] .text-white:not([class*="bg-"]):not(button *):not(a[class*="bg-"] *){color:#14264b !important}
-html[data-theme="light"] .bg-gradient-to-b.from-slate-900{background-image:none !important;background-color:#ffffff !important}
-html[data-theme="light"] .bg-clip-text.from-slate-100{background-image:linear-gradient(to right,#14264b,#7a4800) !important}
-html[data-theme="light"] .bg-amber-500\/10.text-amber-400{color:#ffc85a !important;background-color:rgba(0,0,0,.6) !important}
-html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
-</style>
-<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
-<link rel="stylesheet" href="../ue/ue.css">
-<script src="../ue/ue.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <title>Fases de la Luna · Astronomía para todos</title>
+  <meta name="description" content="Explorador de fases lunares para el hemisferio sur: simulador 3D Tierra-Luna-Sol, la fase vista desde Uruguay y desafíos de exploración.">
+  <meta name="theme-color" content="#0b1730">
+  <script>
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
+  <link rel="preload" href="../fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/astro.css">
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-    <!-- Encabezado Principal -->
-    <header class="ue-appbar sticky top-0 z-50 px-4 py-3">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
-            <div class="ue-brand-row">
-              <a href="../index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-              </a>
-              <div class="ue-brand">
-                <img class="ue-brand-logo" src="../img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
-                <span class="ue-brand-sep" aria-hidden="true"></span>
-                <span class="ue-brand-text">
-                  <span class="ue-brand-title">Astronomía para todos</span>
-                  <span class="ue-brand-sub">DGES - EDyTIC</span>
-                </span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="openHelp()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm rounded-lg transition flex items-center gap-2">
-                    <i class="fa-solid fa-circle-question"></i>
-                    <span>¿Cómo funciona?</span>
-                </button>
-                <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ../ue/ue.js; iguales en todo el portal) -->
-                <div data-ue-tools class="ue-tools-compact"></div>
-            </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-mal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-otra-vez" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-centrar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+  </svg>
+
+  <header class="l-barra">
+    <div class="wrap l-barra-in">
+      <div class="ue-brand-row">
+        <a href="../index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="../img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES · EDyTIC</span>
+          </span>
         </div>
-    </header>
+      </div>
+      <div class="l-barra-acciones">
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+      </div>
+    </div>
+    <span class="l-progreso" id="progreso" aria-hidden="true"></span>
+  </header>
 
-    <!-- Contenido Principal -->
-    <main class="flex-grow max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Título de la actividad -->
-        <div class="lg:col-span-12">
-            <h1 class="text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-slate-100 to-blue-400 bg-clip-text text-transparent">
-                Explorador de fases lunares
-            </h1>
-            <p class="text-xs text-slate-400">Guía interactiva diseñada para el Hemisferio Sur. Los puntos cercanos al sistema Tierra Luna no representan objetos reales. Solo a fines de ilusión de movimiento del modelo.</p>
+  <main id="contenido">
+    <section class="l-portada l-portada-corta" aria-labelledby="titulo">
+      <div class="wrap">
+        <div class="l-portada-in">
+          <h1 id="titulo">Explorador de fases lunares</h1>
+          <p class="l-lead">Haz girar la Luna alrededor de la Tierra y descubre por qué cambia de forma, tal como la vemos desde el hemisferio sur.</p>
+          <div class="l-portada-acciones">
+            <button type="button" class="l-btn sec" id="btn-ayuda"><svg class="ico" aria-hidden="true"><use href="#i-ayuda"/></svg>¿Cómo funciona?</button>
+          </div>
         </div>
-
-        
-        <!-- Columna Izquierda: Simulador 3D del Espacio -->
-        <section class="lg:col-span-7 flex flex-col gap-4">
-            <div class="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-4 flex-grow flex flex-col relative min-h-[400px]">
-                <div class="absolute top-4 left-4 z-10 pointer-events-none">
-                    <span class="bg-slate-950/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-nodes text-blue-400"></i>
-                        VISTA ESPACIAL (Interactiva - Arrastra para girar)
-                    </span>
-                </div>
-                
-                <div class="absolute top-4 right-4 z-10 flex flex-col gap-2">
-                    <!-- Leyenda del Sol -->
-                    <div class="bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-lg text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                        <i class="fa-solid fa-sun text-sm animate-spin-slow"></i>
-                        Luz Solar (Amarillo)
-                    </div>
-                </div>
-
-                <!-- Contenedor del Canvas de ThreeJS -->
-                <div id="space-container" class="w-full h-[380px] lg:h-full rounded-xl overflow-hidden cursor-grab active:cursor-grabbing bg-black"></div>
-                
-                <!-- Controles visuales del simulador espacial -->
-                <div class="mt-3 flex flex-wrap gap-2 items-center justify-between text-xs text-slate-400 bg-slate-950/50 p-3 rounded-lg border border-slate-800">
-                    <div class="flex items-center gap-4 flex-wrap">
-                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="toggle-orbit" checked class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500">
-                            <span>Ver órbita</span>
-                        </label>
-                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="toggle-rays" checked class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500">
-                            <span>Ver rayos de luz</span>
-                        </label>
-                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="checkbox" id="toggle-earth-rot" checked class="w-4 h-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500">
-                            <span>Rotar Tierra</span>
-                        </label>
-                    </div>
-                    <button onclick="resetCamera()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded transition flex items-center gap-1">
-                        <i class="fa-solid fa-arrows-to-eye"></i>
-                        Centrar cámara
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Columna Derecha: Vista de Fase del Hemisferio Sur y Controles -->
-        <section class="lg:col-span-5 flex flex-col gap-6">
-            
-            <!-- Bloque de Fase vista desde el Hemisferio Sur -->
-            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800/80 rounded-2xl p-5 flex flex-col items-center relative">
-                <span class="absolute top-4 left-4 bg-blue-500/10 border border-blue-500/30 px-3 py-1 rounded-lg text-xs font-bold text-blue-400 flex items-center gap-2">
-                    <i class="fa-solid fa-person-falling-burst"></i>
-                    VISTA DESDE EL HEMISFERIO SUR
-                </span>
-                
-                <!-- Canvas de la Luna en detalle -->
-                <div class="w-full flex justify-center items-center mt-6">
-                    <div class="relative w-64 h-64 bg-slate-950/60 rounded-full flex justify-center items-center border border-slate-800 glow-blue overflow-hidden">
-                        <div id="phase-container" class="w-full h-full"></div>
-                        <!-- Marcadores Cardinales Celestes en el Sur -->
-                        <span class="absolute left-2 text-[10px] font-bold text-slate-400 tracking-wider">OESTE (Izq)</span>
-                        <span class="absolute right-2 text-[10px] font-bold text-slate-400 tracking-wider">ESTE (Der)</span>
-                        <span class="absolute top-2 text-[10px] font-bold text-slate-400 tracking-wider">NORTE</span>
-                        <span class="absolute bottom-2 text-[10px] font-bold text-slate-400 tracking-wider">SUR</span>
-                    </div>
-                </div>
-
-                <!-- Detalles de la fase actual -->
-                <div class="w-full text-center mt-4">
-                    <h2 id="phase-name" class="text-2xl font-bold text-slate-100">Cargando fase...</h2>
-                    <div class="flex justify-center gap-3 mt-1.5 flex-wrap">
-                        <span id="moon-age" class="bg-slate-800 text-slate-300 text-xs px-2.5 py-1 rounded-full font-medium">Edad: 0.0 días</span>
-                        <span id="moon-illumination" class="bg-blue-900/50 text-blue-300 text-xs px-2.5 py-1 rounded-full font-medium border border-blue-800/30">Iluminación: 0%</span>
-                    </div>
-                    <!-- Explicación Sencilla de la Fase -->
-                    <p id="phase-short-desc" class="text-sm text-slate-300 mt-4 px-2 leading-relaxed bg-slate-950/50 p-3 rounded-xl border border-slate-850">
-                        --
-                    </p>
-                </div>
-            </div>
-
-            <!-- Panel de Controles deslizantes e interactivos -->
-            <div class="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
-                <div class="flex justify-between items-center">
-                    <h3 class="font-bold text-slate-200 flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-blue-400"></i>
-                        Ajustes de tiempo lunar
-                    </h3>
-                    <div class="flex gap-2">
-                        <button id="btn-play" type="button" aria-label="Reproducir o pausar la simulación" class="w-9 h-9 bg-blue-600 hover:bg-blue-500 text-white rounded-lg flex items-center justify-center transition focus:ring-2 focus:ring-blue-400">
-                            <i id="play-icon" class="fa-solid fa-play"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Deslizador de Edad de la Luna (0 a 29.53 días) -->
-                <div class="flex flex-col gap-2 mt-1">
-                    <div class="flex justify-between text-xs text-slate-400">
-                        <span>Día 0 (Luna nueva)</span>
-                        <span class="text-blue-400 font-bold" id="slider-val-display">Día 14.8 (Luna llena)</span>
-                        <span>Día 29.5 (ciclo completo)</span>
-                    </div>
-                    <input type="range" id="age-slider" aria-label="Edad de la Luna en días" min="0" max="29.53" step="0.05" value="14.77" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer border border-slate-800">
-                </div>
-
-                <!-- Selector de velocidad orbital -->
-                <div class="flex items-center justify-between text-xs bg-slate-950/40 p-2.5 rounded-lg border border-slate-850">
-                    <span class="text-slate-400">Velocidad de simulación:</span>
-                    <div class="flex gap-1" id="speed-controls">
-                        <button onclick="setSpeed(0.02)" class="speed-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Lento</button>
-                        <button onclick="setSpeed(0.08)" class="speed-btn px-2 py-1 rounded bg-blue-600 text-white font-semibold transition">Normal</button>
-                        <button onclick="setSpeed(0.25)" class="speed-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Rápido</button>
-                    </div>
-                </div>
-
-                <!-- Acceso Directo a Fases Clave -->
-                <div class="flex flex-col gap-2">
-                    <span class="text-xs text-slate-400">Saltar rápido a una fase lunar:</span>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs text-center">
-                        <button onclick="setAge(0)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-850 rounded-lg text-slate-300 font-medium transition">Nueva</button>
-                        <button onclick="setAge(7.38)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-850 rounded-lg text-slate-300 font-medium transition">Creciente</button>
-                        <button onclick="setAge(14.77)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-850 rounded-lg text-slate-300 font-medium transition">Llena</button>
-                        <button onclick="setAge(22.15)" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-850 rounded-lg text-slate-300 font-medium transition">Menguante</button>
-                    </div>
-                </div>
-            </div>
-
-        </section>
-    </main>
-
-    <!-- Contenedor inferior de Desafíos y Conceptos (Lectura Fácil) -->
-    <section class="max-w-7xl w-full mx-auto p-4 grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        
-        <!-- Tarjeta de Explicación de Lectura Fácil -->
-        <div class="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
-            <h3 class="text-lg font-bold text-blue-400 flex items-center gap-2">
-                <i class="fa-solid fa-circle-info"></i>
-                ¿Por qué vemos cambiar la Luna?
-            </h3>
-            <div class="text-sm space-y-3 text-slate-300 leading-relaxed">
-                <p>
-                    <strong class="text-slate-100">1. La luz viene del Sol:</strong> El Sol siempre ilumina exactamente <span class="underline decoration-amber-500 decoration-2">la mitad</span> de la Luna, igual que ilumina el día en la Tierra.
-                </p>
-                <p>
-                    <strong class="text-slate-100">2. Cambiamos de posición:</strong> Mientras la Luna gira alrededor de la Tierra, nosotros vemos partes diferentes de su mitad iluminada. No es la sombra de la Tierra la que causa las fases.
-                </p>
-                <p class="bg-blue-950/40 p-3 rounded-lg border border-blue-900/50 text-xs text-blue-300">
-                    <i class="fa-solid fa-lightbulb text-amber-400 mr-1.5"></i>
-                    <strong>Curiosidad del hemisferio sur:</strong> Al observar hacia el Norte en nuestro hemisferio, la Luna se ilumina por la izquierda. Por eso la Luna <strong>C</strong>reciente se ve con forma de <strong>C</strong> (de creciente) y la Luna decreciente o <strong>M</strong>enguante se ve con forma de <strong>D</strong> (de decreciente). ¡Al revés que en el norte!
-                </p>
-            </div>
-        </div>
-
-        <!-- Panel de Desafíos Educativos (Gamificación) -->
-        <div class="bg-slate-900/90 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
-            <h3 class="text-lg font-bold text-amber-500 flex items-center gap-2">
-                <i class="fa-solid fa-trophy"></i>
-                Desafíos de exploración lunar
-            </h3>
-            <p class="text-xs text-slate-400">Manipula los deslizadores temporales para completar los objetivos de aprendizaje:</p>
-            
-            <div class="space-y-3">
-                <!-- Desafío 1 -->
-                <div id="quest-1-box" class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center justify-between gap-3 transition-colors">
-                    <div>
-                        <p class="text-xs font-bold text-slate-200">1. Busca la Luna llena</p>
-                        <p class="text-[11px] text-slate-400">Alinea la Luna de forma que esté al 100% de brillo.</p>
-                    </div>
-                    <button onclick="checkQuest(1)" class="px-3 py-1 bg-amber-600/20 text-amber-400 border border-amber-500/30 rounded text-xs hover:bg-amber-600/30 transition whitespace-nowrap">
-                        <i class="fa-solid fa-check mr-1"></i> Verificar
-                    </button>
-                </div>
-
-                <!-- Desafío 2 -->
-                <div id="quest-2-box" class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center justify-between gap-3 transition-colors">
-                    <div>
-                        <p class="text-xs font-bold text-slate-200">2. Encuentra la Luna nueva (oscura)</p>
-                        <p class="text-[11px] text-slate-400">¿En qué día la Luna queda frente al Sol y no brilla nada?</p>
-                    </div>
-                    <button onclick="checkQuest(2)" class="px-3 py-1 bg-amber-600/20 text-amber-400 border border-amber-500/30 rounded text-xs hover:bg-amber-600/30 transition whitespace-nowrap">
-                        <i class="fa-solid fa-check mr-1"></i> Verificar
-                    </button>
-                </div>
-
-                <!-- Desafío 3 -->
-                <div id="quest-3-box" class="p-3 bg-slate-950/60 rounded-xl border border-slate-800 flex items-center justify-between gap-3 transition-colors">
-                    <div>
-                        <p class="text-xs font-bold text-slate-200">3. El cuarto menguante en el hemisferio sur</p>
-                        <p class="text-[11px] text-slate-400">Encuentra el día en que solo brilla la mitad derecha (forma de "D").</p>
-                    </div>
-                    <button onclick="checkQuest(3)" class="px-3 py-1 bg-amber-600/20 text-amber-400 border border-amber-500/30 rounded text-xs hover:bg-amber-600/30 transition whitespace-nowrap">
-                        <i class="fa-solid fa-check mr-1"></i> Verificar
-                    </button>
-                </div>
-            </div>
-        </div>
-
+      </div>
     </section>
 
-    <!-- Modal de Ayuda / Instructivo -->
-    <div id="help-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
-            <button type="button" onclick="closeHelp()" aria-label="Cerrar la guía" class="absolute top-4 right-4 text-slate-400 hover:text-slate-100 text-lg">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <h3 class="text-xl font-bold text-slate-100 flex items-center gap-2 mb-4">
-                <i class="fa-solid fa-book-open text-blue-500"></i>
-                Guía de uso del simulador
-            </h3>
-            <div class="space-y-4 text-sm text-slate-300 leading-relaxed">
-                <p>
-                    ¡Te damos la bienvenida al explorador lunar! Este simulador te ayuda a entender por qué la Luna parece cambiar de forma en nuestro cielo nocturno.
-                </p>
-                <div class="bg-slate-950 p-3 rounded-xl border border-slate-850">
-                    <p class="font-semibold text-slate-200 text-xs mb-1">🎮 Controla el espacio:</p>
-                    <ul class="list-disc pl-5 text-xs text-slate-400 space-y-1">
-                        <li>Usa tu ratón (o dedo en pantallas táctiles) para rotar la vista 3D del espacio.</li>
-                        <li>Haz zoom para acercarte a la Tierra y su satélite.</li>
-                    <li>Utiliza el <strong>deslizador de tiempo</strong> para avanzar en los días del ciclo lunar.</li>
-                    </ul>
-                </div>
-                <div class="bg-blue-950/20 border border-blue-900/40 p-3 rounded-xl">
-                    <p class="font-semibold text-blue-300 text-xs mb-1">🌍 Nota importante sobre escala:</p>
-                    <p class="text-xs text-slate-400">
-                        En el universo real, las distancias son inmensas. Para que puedas ver ambos cuerpos celestes en tu pantalla al mismo tiempo, hemos reducido la distancia Tierra-Luna de forma educativa. Los tamaños relativos de la Tierra y la Luna sí respetan la proporción real (la Luna es aproximadamente 1/4 del tamaño terrestre).
-                    </p>
-                </div>
-                <button onclick="closeHelp()" class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg transition mt-2">
-                    ¡Entendido, comencemos!
-                </button>
-            </div>
+    <div class="wrap l-app">
+      <section class="l-lab l-luna-espacio" aria-labelledby="espacio-t">
+        <div class="l-lab-barra">
+          <h2 class="l-lab-t" id="espacio-t">Vista espacial (interactiva: arrastra para girar)</h2>
+          <span class="l-leyenda-sol"><svg class="ico" aria-hidden="true"><use href="#i-sol"/></svg>Luz solar (amarillo)</span>
         </div>
+        <div id="space-container" class="l-luna-lienzo" tabindex="0" role="img" aria-label="Vista 3D de la Tierra y la Luna iluminadas por el Sol. Con el foco aquí, las flechas del teclado giran la vista y + y − acercan o alejan." aria-describedby="vista-ayuda"></div>
+        <p class="sr-only" id="vista-ayuda">También puedes usar los botones «Girar la vista» que están debajo.</p>
+        <div class="l-luna-girar" role="group" aria-label="Girar la vista">
+          <span class="l-luna-girar-t" aria-hidden="true">Girar la vista</span>
+          <button type="button" class="l-icono" data-girar="izq" aria-label="Girar a la izquierda"><svg class="ico" aria-hidden="true"><use href="#i-izq"/></svg></button>
+          <button type="button" class="l-icono" data-girar="der" aria-label="Girar a la derecha"><svg class="ico" aria-hidden="true"><use href="#i-der"/></svg></button>
+          <button type="button" class="l-icono" data-girar="arriba" aria-label="Girar hacia arriba"><svg class="ico" aria-hidden="true"><use href="#i-arriba"/></svg></button>
+          <button type="button" class="l-icono" data-girar="abajo" aria-label="Girar hacia abajo"><svg class="ico" aria-hidden="true"><use href="#i-abajo"/></svg></button>
+          <button type="button" class="l-icono" data-girar="acercar" aria-label="Acercar"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
+          <button type="button" class="l-icono" data-girar="alejar" aria-label="Alejar"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
+        </div>
+        <div class="l-luna-opciones">
+          <label class="l-interruptor"><input type="checkbox" id="toggle-orbit" checked><span>Ver órbita</span></label>
+          <label class="l-interruptor"><input type="checkbox" id="toggle-rays" checked><span>Ver rayos de luz</span></label>
+          <label class="l-interruptor"><input type="checkbox" id="toggle-earth-rot" checked><span>Rotar Tierra</span></label>
+          <button type="button" class="l-btn sec" id="btn-centrar"><svg class="ico" aria-hidden="true"><use href="#i-centrar"/></svg>Centrar cámara</button>
+        </div>
+      </section>
+
+      <div class="l-luna-lado">
+        <section class="l-lab l-luna-fase" aria-labelledby="fase-t">
+          <h2 class="l-lab-t" id="fase-t">Vista desde el hemisferio sur</h2>
+          <div class="l-luna-disco">
+            <div id="phase-container"></div>
+            <span class="l-card o">OESTE (Izq)</span>
+            <span class="l-card e">ESTE (Der)</span>
+            <span class="l-card n">NORTE</span>
+            <span class="l-card s">SUR</span>
+          </div>
+          <p id="phase-name" class="l-luna-nombre" aria-live="polite">Cargando fase...</p>
+          <div class="l-luna-datos">
+            <span id="moon-age">Edad: 0.0 días</span>
+            <span id="moon-illumination">Iluminación: 0%</span>
+          </div>
+          <p id="phase-short-desc" class="l-lab-guia">--</p>
+        </section>
+
+        <section class="l-lab" aria-labelledby="tiempo-t">
+          <div class="l-lab-barra">
+            <h2 class="l-lab-t" id="tiempo-t">Ajustes de tiempo lunar</h2>
+            <button id="btn-play" type="button" class="l-btn" aria-pressed="false"><svg class="ico" aria-hidden="true"><use id="play-icon" href="#i-play"/></svg><span id="play-txt">Reproducir</span></button>
+          </div>
+          <div class="l-control">
+            <label for="age-slider">Edad de la Luna <output id="slider-val-display" for="age-slider">Día 14.8</output></label>
+            <input type="range" id="age-slider" min="0" max="29.53" step="0.05" value="14.77">
+            <div class="l-rango-extremos" aria-hidden="true"><span>Día 0 (Luna nueva)</span><span>Día 29.5 (ciclo completo)</span></div>
+          </div>
+          <div class="l-control">
+            <p class="l-control-t" id="vel-t">Velocidad de simulación</p>
+            <div class="l-segmentos tres" role="group" aria-labelledby="vel-t">
+              <button type="button" class="speed-btn" data-speed="0.02" aria-pressed="false">Lento</button>
+              <button type="button" class="speed-btn" data-speed="0.08" aria-pressed="true">Normal</button>
+              <button type="button" class="speed-btn" data-speed="0.25" aria-pressed="false">Rápido</button>
+            </div>
+          </div>
+          <div class="l-control">
+            <p class="l-control-t" id="salto-t">Saltar rápido a una fase lunar</p>
+            <div class="l-segmentos cuatro" role="group" aria-labelledby="salto-t">
+              <button type="button" data-edad="0">Nueva</button>
+              <button type="button" data-edad="7.38">Creciente</button>
+              <button type="button" data-edad="14.77">Llena</button>
+              <button type="button" data-edad="22.15">Menguante</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <!-- Mensajes de Notificación personalizados (Reemplazo seguro de alert) -->
-    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 border border-blue-800 text-slate-100 px-4 py-3 rounded-xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-blue-400 text-lg"></i>
-        <span id="toast-text" class="text-sm">Notificación</span>
-    </div>
-    
-    <div class="w-full text-center px-4 mt-6 z-20 relative text-sm text-slate-300">
-        Para saber más, consulta el contenido de referencia <a href="https://aulas.uruguayeduca.edu.uy/course/view.php?id=107&section=4" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 underline transition-colors">Fases de la Luna</a> del Prof. Héctor Roldós en Portal Uruguay Educa.
+    <div class="wrap l-luna-abajo">
+      <section class="l-sec" aria-labelledby="porque-t">
+        <h2 id="porque-t">¿Por qué vemos cambiar la Luna?</h2>
+        <ol class="l-pasos">
+          <li><h3>La luz viene del Sol</h3><p>El Sol siempre ilumina exactamente <strong>la mitad</strong> de la Luna, igual que ilumina el día en la Tierra.</p></li>
+          <li><h3>Cambiamos de posición</h3><p>Mientras la Luna gira alrededor de la Tierra, nosotros vemos partes diferentes de su mitad iluminada. No es la sombra de la Tierra la que causa las fases.</p></li>
+        </ol>
+        <div class="l-nota tinta">
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-idea"/></svg>Curiosidad del hemisferio sur</h3>
+          <p>Al observar hacia el Norte en nuestro hemisferio, la Luna se ilumina por la izquierda. Por eso la Luna <strong>C</strong>reciente se ve con forma de <strong>C</strong> (de creciente) y la Luna decreciente o <strong>M</strong>enguante se ve con forma de <strong>D</strong> (de decreciente). ¡Al revés que en el norte!</p>
+        </div>
+      </section>
+
+      <section class="l-sec" aria-labelledby="desafios-t">
+        <h2 id="desafios-t">Desafíos de exploración lunar</h2>
+        <p>Mueve el deslizador «Edad de la Luna» hasta el día justo y pulsa <strong>Verificar</strong>.</p>
+        <ol class="l-desafios">
+          <li id="quest-1-box"><div><h3>Busca la Luna llena</h3><p>Alinea la Luna de forma que esté al 100% de brillo.</p></div><button type="button" class="l-btn sec" data-quest="1"><svg class="ico" aria-hidden="true"><use href="#i-bien"/></svg>Verificar</button></li>
+          <li id="quest-2-box"><div><h3>Encuentra la Luna nueva (oscura)</h3><p>¿En qué día la Luna queda frente al Sol y no brilla nada?</p></div><button type="button" class="l-btn sec" data-quest="2"><svg class="ico" aria-hidden="true"><use href="#i-bien"/></svg>Verificar</button></li>
+          <li id="quest-3-box"><div><h3>El cuarto menguante en el hemisferio sur</h3><p>Encuentra el día en que solo brilla la mitad derecha (forma de «D»).</p></div><button type="button" class="l-btn sec" data-quest="3"><svg class="ico" aria-hidden="true"><use href="#i-bien"/></svg>Verificar</button></li>
+        </ol>
+        <p class="l-desafio-msg" id="toast" role="status" aria-live="polite"><span id="toast-text"></span></p>
+      </section>
+
+      <p class="l-ejemplo l-luna-mas">Para saber más, consulta el contenido de referencia <a href="https://aulas.uruguayeduca.edu.uy/course/view.php?id=107&amp;section=4" target="_blank" rel="noopener noreferrer">Fases de la Luna<span class="sr-only"> (se abre en una pestaña nueva)</span></a> del Prof. Héctor Roldós en Portal Uruguay Educa.</p>
     </div>
 
-    <!-- Pie de Página Estandarizado con Logo -->
-    <footer class="mt-8 mb-4 w-full flex justify-center z-20 px-4">
-        <a 
-          href="https://uruguayeduca.anep.edu.uy/" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl w-full px-6 py-4 bg-[#0b1730] rounded-2xl border border-blue-900/30 backdrop-blur-sm group hover:border-yellow-500/30 transition-all"
-        >
-          <img 
-            src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" 
-            alt="Logo Uruguay Educa" 
-            class="h-10 md:h-12 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
-            onerror="this.onerror=null; this.style.display='none';"
-          />
-          <span class="text-xs md:text-sm text-[#cdd6e8] group-hover:text-yellow-300 text-center sm:text-left transition-colors tracking-wide leading-relaxed">
-            Portal Uruguay Educa (ANEP-DGES-EDyTIC) - Contenidistas de Astronomía 2026. - Herramienta de uso libre. - Desarrollado con asistencia de IA.
-          </span>
-        </a>
-    </footer>
+    <dialog class="l-dialogo" id="help-modal" aria-labelledby="ayuda-t">
+      <h2 id="ayuda-t"><svg class="ico" aria-hidden="true"><use href="#i-ayuda"/></svg>Guía de uso del simulador</h2>
+      <p>¡Te damos la bienvenida al explorador lunar! Este simulador te ayuda a entender por qué la Luna parece cambiar de forma en nuestro cielo nocturno.</p>
+      <h3>Controla el espacio</h3>
+      <ul>
+        <li>Usa tu ratón (o dedo en pantallas táctiles) para rotar la vista 3D del espacio.</li>
+        <li>Haz zoom para acercarte a la Tierra y su satélite.</li>
+        <li>Sin arrastrar: usa los botones «Girar la vista», o pon el foco en la vista 3D y usa las flechas del teclado y las teclas + y −.</li>
+        <li>Utiliza el <strong>deslizador de tiempo</strong> para avanzar en los días del ciclo lunar.</li>
+      </ul>
+      <h3>Nota importante sobre escala</h3>
+      <p>En el universo real, las distancias son inmensas. Para que puedas ver ambos cuerpos celestes en tu pantalla al mismo tiempo, hemos reducido la distancia Tierra-Luna de forma educativa. Los tamaños relativos de la Tierra y la Luna sí respetan la proporción real (la Luna es aproximadamente 1/4 del tamaño terrestre).</p>
+      <p>Los puntitos que se mueven cerca de la Tierra y la Luna no son objetos reales: solo están ahí para que notes mejor el movimiento.</p>
+      <form method="dialog"><button class="l-btn" type="submit">¡Entendido, comencemos!</button></form>
+    </dialog>
 
-    <script>
+  </main>
+
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="../img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA. <a href="../index.html">Volver a la portada</a></p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Three.js para la simulación 3D y OrbitControls para girar la cámara -->
+  <script src="../js/vendor/three/three.min.js"></script>
+  <script src="../js/vendor/three/OrbitControls.js"></script>
+  <script>
         // Variables globales del simulador
         let moonAge = 14.77; // Edad inicial (Luna Llena aprox)
         let isPlaying = false;
@@ -435,6 +231,12 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         const phaseDescDisplay = document.getElementById('phase-short-desc');
         const btnPlay = document.getElementById('btn-play');
         const playIcon = document.getElementById('play-icon');
+        const playTxt = document.getElementById('play-txt');
+        function setPlay(on) {
+            playIcon.setAttribute('href', on ? '#i-pausa' : '#i-play');
+            playTxt.textContent = on ? 'Pausar' : 'Reproducir';
+            btnPlay.setAttribute('aria-pressed', String(on));
+        }
 
         /* Función para generar una textura de la Tierra de forma procedimental (Canvas 2D).
            Esto nos ahorra llamadas CORS externas de imágenes y asegura que el simulador sea 100% autónomo.
@@ -633,6 +435,31 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         controls.dampingFactor = 0.05;
         controls.maxDistance = 45;
         controls.minDistance = 6;
+
+        // Girar y acercar sin arrastrar: botones y teclado (WCAG 2.1.1 y 2.5.7)
+        function moverVista(accion) {
+            const paso = Math.PI / 12;
+            const off = mainCamera.position.clone().sub(controls.target);
+            const esf = new THREE.Spherical().setFromVector3(off);
+            if (accion === 'izq') esf.theta -= paso;
+            if (accion === 'der') esf.theta += paso;
+            if (accion === 'arriba') esf.phi = Math.max(0.15, esf.phi - paso);
+            if (accion === 'abajo') esf.phi = Math.min(Math.PI - 0.15, esf.phi + paso);
+            if (accion === 'acercar') esf.radius = Math.max(controls.minDistance, esf.radius * 0.85);
+            if (accion === 'alejar') esf.radius = Math.min(controls.maxDistance, esf.radius / 0.85);
+            off.setFromSpherical(esf);
+            mainCamera.position.copy(controls.target).add(off);
+            mainCamera.lookAt(controls.target);
+            controls.update();
+        }
+        document.querySelectorAll('[data-girar]').forEach(b => b.addEventListener('click', () => moverVista(b.dataset.girar)));
+        const teclasVista = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', '+': 'acercar', '=': 'acercar', '-': 'alejar', '_': 'alejar' };
+        spaceContainer.addEventListener('keydown', e => {
+            const accion = teclasVista[e.key];
+            if (!accion) return;
+            e.preventDefault();
+            moverVista(accion);
+        });
 
         // Añadir fondo estelar
         const starGeometry = new THREE.BufferGeometry();
@@ -902,7 +729,7 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         ageSlider.addEventListener('input', (e) => {
             moonAge = parseFloat(e.target.value);
             isPlaying = false; // Pausar simulación al interactuar manualmente
-            playIcon.className = "fa-solid fa-play";
+            setPlay(false);
             updateSimulation();
         });
 
@@ -910,33 +737,26 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         btnPlay.addEventListener('click', () => {
             isPlaying = !isPlaying;
             if (isPlaying) {
-                playIcon.className = "fa-solid fa-pause";
-                showToast("Órbita iniciada. Observa el viaje de la Luna al rededor de la Tierra.", "fa-play");
+                setPlay(true);
             } else {
-                playIcon.className = "fa-solid fa-play";
-                showToast("Simulación pausada.", "fa-pause");
+                setPlay(false);
             }
         });
 
         // Ajustar la velocidad de la órbita
-        function setSpeed(speed) {
+        function setSpeed(speed, btn) {
             playSpeed = speed;
-            // Actualizar aspecto visual de los botones de velocidad
-            const buttons = document.querySelectorAll('.speed-btn');
-            buttons.forEach(btn => {
-                btn.className = "speed-btn px-2 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-xs";
-            });
-            event.target.className = "speed-btn px-2 py-1 rounded bg-blue-600 text-white font-semibold transition text-xs";
-            showToast(`Velocidad ajustada a: ${event.target.innerText}`, "fa-gauge-high");
+            document.querySelectorAll('.speed-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
         }
+        document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.speed), b)));
+        document.querySelectorAll('[data-edad]').forEach(b => b.addEventListener('click', () => setAge(parseFloat(b.dataset.edad))));
 
         // Fijar una edad específica de forma instantánea
         function setAge(age) {
             moonAge = age;
             isPlaying = false;
-            playIcon.className = "fa-solid fa-play";
+            setPlay(false);
             updateSimulation();
-            showToast(`Viajando en el tiempo al día ${age}`, "fa-clock");
         }
 
         // Mostrar u ocultar la órbita
@@ -953,7 +773,6 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         function resetCamera() {
             controls.reset();
             mainCamera.position.set(0, 14, 18);
-            showToast("Cámara restablecida al punto inicial.", "fa-arrows-to-eye");
         }
 
         // -------------------------------------------------------------
@@ -961,22 +780,11 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
         // -------------------------------------------------------------
         
         // Muestra avisos emergentes sin interrumpir la experiencia con un alert() molesto
-        function showToast(text, iconClass = "fa-circle-check") {
+        // Respuesta de los desafíos, debajo de la lista (no tapa la simulación)
+        function showToast(text, ok) {
             const toast = document.getElementById('toast');
-            const toastText = document.getElementById('toast-text');
-            const toastIcon = document.getElementById('toast-icon');
-
-            toastText.innerText = text;
-            toastIcon.className = `fa-solid ${iconClass} text-blue-400 text-lg`;
-            
-            // Animación CSS de entrada
-            toast.style.transform = "translateY(0)";
-            toast.style.opacity = "1";
-
-            setTimeout(() => {
-                toast.style.transform = "translateY(80px)";
-                toast.style.opacity = "0";
-            }, 3000);
+            document.getElementById('toast-text').textContent = text;
+            toast.dataset.estado = ok ? 'ok' : 'intenta';
         }
 
         // Comprobación de retos educativos interactivos
@@ -1000,36 +808,32 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
                     success = true;
                     feedback = "¡Perfecto! En Luna Nueva, nuestro satélite queda alineado frente al Sol. Toda la luz le da a su cara oculta.";
                 } else {
-                    feedback = "Inténtalo de nuevo. Busca el momento donde el visor del hemisferio sur se quede complemente a oscuras.";
+                    feedback = "Inténtalo de nuevo. Busca el momento donde el visor del hemisferio sur se quede completamente a oscuras.";
                 }
             } else if (questNum === 3) {
                 // Cuarto Menguante: día 21.0 a 23.2 aprox en hemisferio sur
                 if (moonAge >= 21.0 && moonAge <= 23.2) {
                     success = true;
-                    feedback = "¡Logrado! El Cuarto Menguante nos muestra luz por el lado derecho. Forma una letra 'D' perfecta.";
+                    feedback = "¡Logrado! El Cuarto Menguante nos muestra luz por el lado derecho. Forma una letra «D» perfecta.";
                 } else {
                     feedback = `Sigue buscando. Mueve el deslizador cerca del día 22 para ver brillar solo la mitad derecha de la Luna.`;
                 }
             }
 
             if (success) {
-                box.classList.remove('border-slate-800');
-                box.classList.add('border-emerald-500/80', 'bg-emerald-950/20');
-                showToast(feedback, "fa-trophy");
+                box.classList.add('logrado');
+                showToast(feedback, true);
             } else {
-                box.classList.add('animate-shake');
-                setTimeout(() => box.classList.remove('animate-shake'), 400);
-                showToast(feedback, "fa-triangle-exclamation");
+                box.classList.add('sacudir');
+                setTimeout(() => box.classList.remove('sacudir'), 400);
+                showToast(feedback);
             }
         }
 
         // Controladores del Modal de Ayuda
-        function openHelp() {
-            document.getElementById('help-modal').classList.remove('hidden');
-        }
-        function closeHelp() {
-            document.getElementById('help-modal').classList.add('hidden');
-        }
+        document.getElementById('btn-ayuda').addEventListener('click', () => document.getElementById('help-modal').showModal());
+        document.querySelectorAll('[data-quest]').forEach(b => b.addEventListener('click', () => checkQuest(Number(b.dataset.quest))));
+        document.getElementById('btn-centrar').addEventListener('click', () => resetCamera());
 
         // Ajuste fluido ante cambios de tamaño de pantalla (Diseño Responsivo)
         window.addEventListener('resize', () => {
@@ -1049,93 +853,12 @@ html[data-theme="light"] #age-slider{background-color:#cbd2de !important}
             // Inicializar simulación con Luna Llena teórica por defecto
             updateSimulation();
             animate();
-            
-            // Mensaje de bienvenida sutil
-            setTimeout(() => {
-                showToast("¡Simulador lunar listo! Explora arrastrando la Tierra.", "fa-circle-info");
-            }, 800);
         };
-    </script>
-<!-- Código de analítica GoatCounter -->
-<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<script id="a11y-general">
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
-  function limitar(){
-    if(!document.getAnimations) return;
-    document.getAnimations().forEach(function(a){
-      try{
-        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
-        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
-        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
-        a.effect.updateTiming({iterations: reduce?1:3});
-      }catch(e){}
-    });
-  }
-  document.addEventListener('animationstart', limitar, true);
-  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
-  function nombrar(){
-    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
-      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
-      if(el.hasAttribute('data-a11y-puntero')) return;
-      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
-      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
-    });
-    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
-  }
-  document.addEventListener('keydown', function(e){
-    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
-    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
-  });
-  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
-  function puntero(el){
-    if(el.__mira) return; el.__mira=true;
-    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
-    var x=.5,y=.5, m=document.createElement('div');
-    m.setAttribute('aria-hidden','true');
-    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
-    document.body.appendChild(m);
-    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
-    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
-      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
-    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
-    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
-    el.addEventListener('keydown',function(e){
-      var s=e.shiftKey?.05:.01, k=e.key;
-      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
-      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
-      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
-      else return;
-      e.preventDefault(); show();
-    });
-  }
-  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
-  document.addEventListener('focusin', function(e){
-    var el=e.target; if(!el.getBoundingClientRect) return;
-    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
-    document.querySelectorAll('body *').forEach(function(b){
-      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
-      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
-      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
-      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
-    });
-    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
-  });
-  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
-  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
-   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
-   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
-    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
-  });
-  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  addEventListener('load',limitar);
-})();
-</script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+  </script>
+  <script src="../js/tema.js"></script>
+  <script src="../js/lectura.js"></script>
+
+  <!-- Código de analítica GoatCounter -->
+  <script data-goatcounter="https://danielgastelu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

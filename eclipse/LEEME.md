@@ -4,7 +4,7 @@ Aplicación web instalable (PWA) que convierte en sonido el eclipse solar anular
 que cualquier persona pueda seguirlo, y en especial las personas ciegas y con baja visión.
 
 Forma parte del portal de recursos de astronomía de ANEP - DGES, Inspección de Astronomía, Espacio de Educación
-y TIC (EDyTIC). En la página de entrada del portal (`../index.html`) tiene su tarjeta: «Eclipse sonoro 2027».
+y TIC (EDyTIC). La portada del portal (`../index.html`) la enlaza desde la sección «Laboratorios y juegos».
 
 ## Qué es
 El eclipse se «escucha»: un tono agudo representa el Sol descubierto y baja a medida que la Luna lo cubre; vuelve
@@ -78,7 +78,7 @@ Fallas, correcciones o sugerencias: recursosastronomia@uruguayeduca.edu.uy, con 
 - `assets/`: animación global de Espenak & Zeiler en MP4 y WebM (mismo contenido que el GIF original, sin alteraciones; ~4 MB cada uno, el navegador descarga solo uno) y la imagen de portada.
 - `img/logos/`: logotipo ANEP · Educación Secundaria · Espacio de Educación y TIC (archivo oficial del sitio de EDyTIC, versión en blanco para fondo oscuro) y logotipo de EDyTIC con contraste ajustado (oscuro para fondo claro y claro para alto contraste).
 - `img/fotos/` y `assets/timelapse-anular-2019.*`: fotografías y time-lapse de Wikimedia Commons (créditos y licencias en la sección Créditos de la app). El time-lapse (CC BY-SA 4.0) está recortado alrededor del Sol y recodificado, y se distribuye con la misma licencia.
-- `fonts/`: tipografías Fraunces (títulos) y Atkinson Hyperlegible (texto), las mismas del portal «Astronomía para todos»; ambas con licencia SIL OFL (`fonts/OFL-*.txt`). Los archivos `source-sans-3-*` y `OFL.txt` son de la versión anterior y ya no se usan: se pueden borrar.
+- `fonts/`: tipografías Bricolage Grotesque (títulos) y Atkinson Hyperlegible (texto), las mismas del portal «Astronomía para todos»; ambas con licencia SIL OFL (`fonts/OFL-*.txt`). Los archivos `source-sans-3-*` y `OFL.txt` son de la versión anterior y ya no se usan: se pueden borrar.
 - `legacy/v1.6/`: copia de la versión 1.6 completa (HTML, CSS y scripts) tal como estaba antes del rediseño.
 - `eclipse2027.html`: redirige a `index.html` (el archivo anterior quedó en `legacy/`).
 
@@ -108,21 +108,15 @@ Fallas, correcciones o sugerencias: recursosastronomia@uruguayeduca.edu.uy, con 
   (TalkBack, VoiceOver, NVDA), que ninguna herramienta automática reemplaza.
 - Las cifras de Lighthouse de más abajo son de la versión 1.6 y no se volvieron a medir.
 
-## Versión 3.3 (noviembre de 2026): declaración de accesibilidad al pie
-- Al final de la página, junto al aviso de licencia CC BY-SA 4.0, se agrega la frase común a todo el portal:
-  «Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.» (en los seis idiomas, clave `a11y.decl`).
-- Se mantienen las tipografías propias en `fonts/` para que la app funcione como aplicación independiente.
-
-## Versión 3.2 (noviembre de 2026): un solo modo visual para todo el portal
-- **Modo heredado entre secciones:** el modo claro, el modo noche y el alto contraste se guardan ahora con las
-  claves comunes del portal (`ue.theme` y `ue.hc`, ver `../ue/ue.js`). Si se elige un modo en la portada o en otra
-  sección, la app abre con ese mismo modo, y al revés. Se siguen escribiendo `eclipse.theme` y `eclipse.hc` para
-  no perder lo elegido con versiones anteriores. La app **no depende** de la carpeta `ue/`: sigue funcionando sola.
-- **Tipografía de títulos:** Fraunces (la de Misión Helios y el resto del portal) en lugar de Bricolage Grotesque.
-  El archivo `fonts/bricolage-grotesque-latin-wght-normal.woff2` ya no se usa y puede borrarse.
-- **Barra superior** en azul tinta `#14264b`, igual que en las demás secciones.
+## Versión 3.3 (noviembre de 2026, versión p1 del portal)
+- El modo claro, el modo noche y el alto contraste se guardan con las claves comunes del portal p1
+  (`astro-tema` y `astro-contraste`, las mismas de `js/tema.js`): la elección se mantiene al ir y volver de la portada.
+  Si no existen, se toman las anteriores de la app (`eclipse.theme`, `eclipse.hc`).
+- Al pie: declaración de accesibilidad (WCAG 2.2, nivel AA) y licencia CC BY-SA 4.0, en los seis idiomas.
 
 ## Versión 3.1 (noviembre de 2026)
+- La app vive en `p1/eclipse/` y la portada `p1/index.html` la enlaza desde «Laboratorios y juegos», con la
+  etiqueta «Nuevo» hasta el 6 de febrero de 2027.
 - Botón «Inicio» en el encabezado, que vuelve a la portada (`../index.html`). Se ve en la versión web y se oculta
   cuando la app está instalada (consulta `display-mode` y, en iPhone, `navigator.standalone`).
 
@@ -194,7 +188,7 @@ Fallas, correcciones o sugerencias: recursosastronomia@uruguayeduca.edu.uy, con 
 - **Íconos de la barra inferior:** más grandes (26 px), con sus trazos definidos en el propio ícono (no dependen
   de la hoja de estilos) y un escudo con tilde para «Seguridad» en lugar de los anteojos, que no se distinguían.
 - **Actualizaciones sin desajustes:** `index.html` pide los estilos y scripts con un número de versión
-  (`styles.css?v=3.2`, etc.). Antes, en la primera visita después de publicar, podía mostrarse la página nueva
+  (`styles.css?v=3.1`, etc.). Antes, en la primera visita después de publicar, podía mostrarse la página nueva
   con estilos o scripts viejos guardados en el teléfono. **Al publicar cambios:** subir ese número en
   `index.html` y en la lista `SHELL` de `sw.js` (deben coincidir), además de `CACHE_VERSION`.
 

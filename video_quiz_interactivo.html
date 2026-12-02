@@ -1,282 +1,167 @@
 <!DOCTYPE html>
-<html lang="es" data-ue-blue-neutral>
+<html class="astro lectura" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video quiz interactivo</title>
-    <!-- Tailwind CSS -->
-    <script src="ue/vendor/tailwindcss/tailwindcss-play-3.4.5.js"></script>
-    <!-- Paleta y tipografías del portal para las clases de Tailwind (ver ue/ue-tailwind.js) -->
-    <script src="ue/ue-tailwind.js"></script>
-    <script>tailwind.config = UE_TW.config({ neutral: ['slate', 'gray', 'blue'] });</script>
-    <!-- SheetJS (Excel) -->
-    <script src="ue/vendor/xlsx/xlsx.full.min.js"></script>
-    <!-- YouTube IFrame API (Cargada dinámicamente en JS) -->
-    
-    <style>
-        body {
-            font-family: var(--ue-font-ui);
-            background-color: var(--ue-bg);
-            color: var(--ue-fg);
-            overflow-x: hidden;
-        }
-
-        .glass-panel {
-            background: var(--ue-surface);
-            border: 1px solid var(--ue-line);
-        }
-
-        /* Ocultar elementos */
-        .hidden-element {
-            display: none !important;
-        }
-
-        /* Animación de pulso para el tiempo crítico */
-        @keyframes pulse-red {
-            0%, 100% { color: #ef4444; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
-            50% { color: #f87171; text-shadow: 0 0 40px rgba(239, 68, 68, 0.8); }
-        }
-        .time-critical {
-            animation: pulse-red 1s infinite;
-        }
-
-        /* Contenedor de video responsivo */
-        .video-container {
-            position: relative;
-            width: 100%;
-            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-            background: #000;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-        .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* overlay de pregunta muy por encima de youtube */
-        #question-overlay {
-            z-index: 100;
-        }
-    </style>
-<style id="a11y-base">
-/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
-:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
-.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
-</style>
- <style>
-    /* Escenario oscuro del video: paneles translúcidos como en el diseño original */
-    .ue-ondark .glass-panel { background: rgba(20, 38, 75, .72); border: 1px solid rgba(238, 242, 250, .16); }
-  </style>
-<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
-<link rel="stylesheet" href="ue/ue.css">
-<script src="ue/ue.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <title>Video quiz · Astronomía para todos</title>
+  <meta name="description" content="Video quiz interactivo: un video de YouTube que se detiene para hacer preguntas en clase. Descarga la plantilla de Excel, completa tus preguntas y juega.">
+  <meta name="theme-color" content="#0b1730">
+  <script>
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/astro.css">
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blue-500 selection:text-white">
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-    <!-- PANTALLA DE CONFIGURACIÓN (SETUP) -->
-    <main id="setup-screen" class="min-h-screen flex flex-col justify-between p-4">
-        <nav aria-label="Portal" class="ue-appbar -mx-4 -mt-4 px-4 py-3">
-         <div class="ue-appbar-in">
-          <div class="ue-brand-row">
-            <a href="index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-            </a>
-            <div class="ue-brand">
-              <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
-              <span class="ue-brand-sep" aria-hidden="true"></span>
-              <span class="ue-brand-text">
-                <span class="ue-brand-title">Astronomía para todos</span>
-                <span class="ue-brand-sub">DGES - EDyTIC</span>
-              </span>
-            </div>
-          </div>
-          <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ue/ue.js) -->
-          <div data-ue-tools></div>
-         </div>
-        </nav>
-        
-        <!-- Contenido principal de configuración -->
-        <div class="flex-grow flex items-center justify-center w-full my-4">
-            <div class="glass-panel p-8 md:p-12 rounded-3xl w-full max-w-2xl shadow-2xl relative overflow-hidden">
-                <!-- Deco -->
-                <div class="absolute top-[-50px] right-[-50px] w-32 h-32 bg-blue-500 rounded-full blur-3xl opacity-20"></div>
-                <div class="absolute bottom-[-50px] left-[-50px] w-32 h-32 bg-cyan-500 rounded-full blur-3xl opacity-20"></div>
-                
-                <h1 class="text-4xl md:text-5xl font-extrabold text-center mb-4 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-300">
-                    Video quiz interactivo
-                </h1>
-                <p class="text-slate-300 text-center mb-10 text-lg">
-                    Genera tu plantilla, llénala de preguntas y cárgala para comenzar a jugar.
-                </p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-mal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-otra-vez" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 12H4M8 8l-4 4 4 4M13 4h6v16h-6"/></symbol>
+    <symbol id="i-volver" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  </svg>
 
-                <div class="space-y-6">
-                    <!-- Paso 1 -->
-                    <div class="bg-blue-900/30 p-6 rounded-2xl border border-blue-500/20 transition hover:border-blue-500/50">
-                        <h2 class="text-xl font-bold text-blue-200 mb-2">1. Obtén la plantilla</h2>
-                        <p class="text-sm text-slate-400 mb-4">Descarga el archivo Excel estructurado para añadir tu vídeo y preguntas.</p>
-                        <button onclick="downloadTemplate()" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            Descargar Plantilla .xlsx
-                        </button>
-                    </div>
-
-                    <!-- Paso 2 -->
-                    <div class="bg-blue-900/30 p-6 rounded-2xl border border-blue-500/20 transition hover:border-blue-500/50">
-                        <h2 class="text-xl font-bold text-blue-200 mb-2">2. Carga tu actividad</h2>
-                        <p class="text-sm text-slate-400 mb-4">Sube el archivo Excel que acabas de completar.</p>
-                        
-                        <div class="relative">
-                            <input type="file" id="excel-file" accept=".xlsx, .xls" class="hidden" onchange="handleFile(event)">
-                            <label for="excel-file" class="w-full flex flex-col items-center justify-center px-4 py-8 bg-slate-950/40 border-2 border-dashed border-blue-400/50 rounded-xl cursor-pointer hover:bg-slate-950/70 hover:border-cyan-400 transition group">
-                                <svg class="w-10 h-10 text-blue-400 group-hover:text-cyan-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                                <span class="text-blue-300 font-medium text-lg text-center" id="file-name-display">Haz clic para subir archivo</span>
-                                <span class="text-xs text-slate-400 mt-1">Solo .xlsx</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Error Message -->
-                    <div id="error-message" class="hidden-element text-red-400 bg-red-900/20 p-4 rounded-xl border border-red-500/20 text-center font-medium">
-                    </div>
-
-                    <!-- Botón Jugar (Se muestra al cargar válido) -->
-                    <div id="start-container" class="hidden-element text-center pt-4">
-                        <button onclick="startGame()" class="w-full px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-xl rounded-2xl transition shadow-xl shadow-amber-500/20 transform hover:scale-105 flex items-center justify-center gap-3">
-                            <svg class="w-7 h-7" fill="solid" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="currentColor" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            INICIAR ACTIVIDAD
-                        </button>
-                    </div>
-                </div>
-            </div>
+  <header class="l-barra">
+    <div class="wrap l-barra-in">
+      <div class="ue-brand-row">
+        <a href="index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES · EDyTIC</span>
+          </span>
         </div>
+      </div>
+      <div class="l-barra-acciones">
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+      </div>
+    </div>
+    <span class="l-progreso" id="progreso" aria-hidden="true"></span>
+  </header>
 
-        <!-- PIE DE PÁGINA (MENÚ CON LOGO) -->
-        <footer class="mt-8 mb-4 w-full flex justify-center z-20">
-            <a 
-              href="https://uruguayeduca.anep.edu.uy/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl px-4 py-3 bg-slate-950/40 rounded-2xl border border-blue-900/30 backdrop-blur-sm group hover:border-yellow-500/30 transition-all"
-            >
-              <img 
-                src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" 
-                alt="Logo Uruguay Educa" 
-                class="h-10 md:h-12 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
-                onerror="this.style.display='none';"
-              />
-              <span class="text-xs md:text-sm text-slate-400 group-hover:text-yellow-400 text-center sm:text-left transition-colors tracking-wide leading-relaxed">
-                Portal Uruguay Educa (ANEP-DGES) - Contenidistas de Astronomía 2026 - Herramienta de uso libre - Desarrollado con asistencia de IA - Preguntas y respuestas responsabilidad de docente aplicador
-              </span>
-            </a>
-        </footer>
-    </main>
+  <main id="contenido" class="q-app">
+    <!-- PANTALLA DE CONFIGURACIÓN -->
+    <div id="setup-screen">
+      <section class="l-portada l-portada-corta" aria-labelledby="titulo">
+        <div class="wrap">
+          <div class="l-portada-in">
+            <h1 id="titulo">Video quiz interactivo</h1>
+            <p class="l-lead">Genera tu plantilla, llénala de preguntas y cárgala para comenzar a jugar.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap q-menu">
+        <section class="q-opcion destacada" aria-labelledby="demo-t">
+          <h2 id="demo-t">Pruébalo antes de armar el tuyo</h2>
+          <p>Una demostración lista para jugar: un video corto sobre internet que se detiene tres veces para hacer preguntas. Es el mismo ejemplo que trae la plantilla.</p>
+          <button type="button" id="btn-demo" onclick="loadDemo()" class="l-btn"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Probar la demostración</button>
+        </section>
+
+        <p class="q-o">O arma tu propio video quiz en dos pasos:</p>
+
+        <ol class="q-pasos">
+          <li class="q-opcion">
+            <h2>Obtén la plantilla</h2>
+            <p>Descarga el archivo Excel estructurado para añadir tu video y preguntas.</p>
+            <button type="button" onclick="downloadTemplate()" class="l-btn sec"><svg class="ico" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar plantilla .xlsx</button>
+          </li>
+          <li class="q-opcion">
+            <h2>Carga tu actividad</h2>
+            <p>Sube el archivo Excel que acabas de completar.</p>
+            <label class="v-subir">
+              <input type="file" id="excel-file" accept=".xlsx, .xls" class="sr-only" onchange="handleFile(event)">
+              <svg class="ico" aria-hidden="true"><use href="#i-subir"/></svg>
+              <span id="file-name-display">Haz clic para subir archivo</span>
+              <span class="v-subir-nota">Solo .xlsx</span>
+            </label>
+          </li>
+        </ol>
+
+        <div id="error-message" class="hidden-element q-error" role="alert"></div>
+
+        <div id="start-container" class="hidden-element v-iniciar">
+          <button type="button" onclick="startGame()" class="l-btn q-grande"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Iniciar actividad</button>
+        </div>
+      </div>
+    </div>
 
     <!-- PANTALLA DE JUEGO -->
-    <main id="game-screen" class="ue-ondark hidden-element flex-1 flex flex-col min-h-screen w-screen absolute inset-0 bg-black z-10 overflow-y-auto justify-between">
-        
-        <div class="w-full flex flex-col">
-            <!-- Header -->
-            <header class="glass-panel p-4 md:p-6 flex justify-between items-center z-20">
-                <h2 id="activity-title" class="text-2xl md:text-3xl font-bold text-white truncate max-w-[60%]">Título</h2>
-                <div class="flex items-center gap-4">
-                    <div class="text-right">
-                        <p class="text-xs text-blue-300 uppercase tracking-wider font-bold">Puntuación</p>
-                        <p id="score-display" class="text-3xl md:text-5xl font-black text-cyan-400">0</p>
-                    </div>
-                    <button onclick="exitGame()" class="p-3 bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white rounded-xl transition" title="Salir">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                </div>
-            </header>
-
-            <!-- Contenedor del video -->
-            <div class="flex-1 flex items-center justify-center p-4 bg-black relative">
-                <div class="video-container max-w-6xl w-full mx-auto shadow-2xl shadow-blue-900/20">
-                    <div id="player-wrapper">
-                        <div id="player"></div>
-                    </div>
-                </div>
-            </div>
+    <div id="game-screen" class="hidden-element v-juego">
+      <header class="v-juego-cab">
+        <h2 id="activity-title" class="v-juego-titulo">Título</h2>
+        <div class="v-juego-puntos">
+          <p class="l-control-t">Puntuación</p>
+          <p id="score-display" class="v-puntos" aria-live="polite">0</p>
         </div>
-
-        <!-- PIE DE PÁGINA (TABLERO JUEGO CON LOGO) -->
-        <footer class="mt-8 mb-4 w-full flex justify-center z-20">
-            <a 
-              href="https://uruguayeduca.anep.edu.uy/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl px-4 py-3 bg-slate-950/40 rounded-2xl border border-blue-900/30 backdrop-blur-sm group hover:border-yellow-500/30 transition-all"
-            >
-              <img 
-                src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" 
-                alt="Logo Uruguay Educa" 
-                class="h-10 md:h-12 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
-                onerror="this.style.display='none';"
-              />
-              <span class="text-xs md:text-sm text-slate-400 group-hover:text-yellow-400 text-center sm:text-left transition-colors tracking-wide leading-relaxed">
-                Portal Uruguay Educa (ANEP) - Contenidistas de Astronomía 2026 - Herramienta de uso libre
-              </span>
-            </a>
-        </footer>
-
-        <!-- OVERLAY DE PREGUNTA -->
-        <div id="question-overlay" class="ue-ondark hidden-element fixed inset-0 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
-            
-            <div class="max-w-5xl w-full flex flex-col items-center gap-8">
-                
-                <!-- Cronómetro -->
-                <div class="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center rounded-full border-4 border-slate-700 bg-slate-900/80 shadow-2xl">
-                    <div id="timer-display" class="text-5xl md:text-7xl font-mono font-black text-cyan-400">30</div>
-                </div>
-
-                <!-- Pregunta -->
-                <div class="glass-panel w-full p-8 md:p-12 rounded-3xl border-t border-b border-blue-500/30">
-                    <p class="text-blue-400 font-bold uppercase tracking-widest mb-4 text-sm md:text-base">Por <span id="current-q-score"></span> puntos</p>
-                    <h2 id="question-text" class="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight">
-                        ¿Pregunta?
-                    </h2>
-                    
-                    <!-- Respuesta (Oculta al inicio) -->
-                    <div id="answer-container" class="hidden-element mt-8 md:mt-12 p-6 bg-green-900/30 border border-green-500/40 rounded-2xl">
-                        <p class="text-green-400 font-bold uppercase tracking-widest mb-2 text-sm">Respuesta correcta:</p>
-                        <h3 id="answer-text" class="text-3xl md:text-5xl font-bold text-white">
-                            Respuesta
-                        </h3>
-                    </div>
-                </div>
-
-                <!-- Controles -->
-                <div class="flex flex-col sm:flex-row gap-4 w-full max-w-3xl justify-center mt-4">
-                    
-                    <!-- Botón Mostrar respuesta -->
-                    <button id="btn-show-answer" onclick="revealAnswer()" class="w-full py-5 px-8 bg-blue-600 hover:bg-blue-500 text-white text-2xl md:text-3xl font-bold rounded-2xl transition shadow-[0_0_30px_-5px_rgba(37,99,235,0.6)]">
-                        Ver respuesta
-                    </button>
-
-                    <!-- Botones de Veredicto (Ocultos al inicio) -->
-                    <div id="verdict-buttons" class="hidden-element w-full flex flex-col sm:flex-row gap-4">
-                        <button onclick="handleVerdict(true)" class="flex-1 py-5 px-4 bg-green-600 hover:bg-green-500 text-white text-xl md:text-2xl font-bold rounded-2xl transition shadow-[0_0_30px_-5px_rgba(22,163,74,0.6)] flex items-center justify-center gap-2">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            ¡Correcto! (+<span id="btn-score-val"></span>)
-                        </button>
-                        <button onclick="handleVerdict(false)" class="flex-1 py-5 px-4 bg-red-600 hover:bg-red-500 text-white text-xl md:text-2xl font-bold rounded-2xl transition shadow-[0_0_30px_-5px_rgba(220,38,38,0.6)] flex items-center justify-center gap-2">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            Incorrecto (0)
-                        </button>
-                    </div>
-
-                </div>
-            </div>
+        <button type="button" onclick="exitGame()" class="l-btn sec"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Salir</button>
+      </header>
+      <div class="v-juego-video">
+        <div class="l-video v-video">
+          <div id="player-wrapper">
+            <div id="player"></div>
+          </div>
         </div>
+      </div>
 
-    </main>
+      <!-- PREGUNTA SOBRE EL VIDEO -->
+      <div id="question-overlay" class="hidden-element v-pregunta-velo" role="dialog" aria-modal="true" aria-labelledby="question-text">
+        <div class="v-pregunta">
+          <div id="timer-display" class="q-reloj v-reloj">30</div>
+          <p class="v-pregunta-pts">Por <span id="current-q-score"></span> puntos</p>
+          <h2 id="question-text" class="q-pregunta">¿Pregunta?</h2>
+          <div id="answer-container" class="hidden-element">
+            <p id="answer-text" class="q-respuesta-txt" tabindex="-1">Respuesta</p>
+          </div>
+          <div class="v-pregunta-botones">
+            <button type="button" id="btn-show-answer" onclick="revealAnswer()" class="l-btn q-grande">Ver respuesta</button>
+            <div id="verdict-buttons" class="hidden-element v-veredicto">
+              <button type="button" onclick="handleVerdict(true)" class="l-btn q-grande v-bien"><svg class="ico" aria-hidden="true"><use href="#i-bien"/></svg><span>¡Correcto! (+<span id="btn-score-val"></span>)</span></button>
+              <button type="button" onclick="handleVerdict(false)" class="l-btn sec q-grande"><svg class="ico" aria-hidden="true"><use href="#i-mal"/></svg>Incorrecto (0)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA. <a href="index.html">Volver a la portada</a></p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Librería para leer y crear archivos Excel -->
+  <script src="js/vendor/xlsx/xlsx.full.min.js"></script>
     <!-- INYECCIÓN DEL SCRIPT DE YOUTUBE -->
     <script>
         var tag = document.createElement('script');
@@ -306,10 +191,8 @@
             console.log("YouTube API Ready");
         }
 
-        // --- 1. GENERAR PLANTILLA EXCEL ---
-        function downloadTemplate() {
-            const wb = XLSX.utils.book_new();
-            const wsData = [
+        // Ejemplo de la plantilla; también es la demostración
+        const DEMO_ROWS = [
                 ["Configuración", "Valor", "", "Instrucciones:"],
                 ["Título de la Actividad", "¿Qué es internet?", "", "1. Rellena el Título y pega un enlace de YouTube válido."],
                 ["Enlace de YouTube", "https://www.youtube.com/watch?v=-JVdH8ne-2s", "", "2. Los tiempos pueden ser en segundos (ej: 45) o formato M:SS (ej: 1:30)."],
@@ -318,9 +201,19 @@
                 ["0:29", "¿De qué palabras en inglés proviene el nombre 'internet'?", "Interconnected Networks", 10],
                 ["1:01", "¿Cómo se llama el sistema de numeración de dos estados (ceros y unos)?", "Sistema binario", 15],
                 ["1:22", "¿En qué año se realizó la primera conexión entre computadoras (origen de internet)?", "1969", 20]
-            ];
+        ];
 
-            const ws = XLSX.utils.aoa_to_sheet(wsData);
+        function loadDemo() {
+            document.getElementById('error-message').classList.add('hidden-element');
+            parseGameData(DEMO_ROWS);
+            startGame();
+        }
+
+        // --- 1. GENERAR PLANTILLA EXCEL ---
+        function downloadTemplate() {
+            if (typeof XLSX === 'undefined') { showError("No se pudo cargar la herramienta de Excel. Revisa la conexión y vuelve a intentarlo. La demostración funciona igual."); return; }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(DEMO_ROWS);
             
             // Ajustar anchos de columna para que el texto encaje mejor al abrir Excel
             ws['!cols'] = [{wch: 20}, {wch: 75}, {wch: 35}, {wch: 10}];
@@ -335,7 +228,6 @@
             if (!file) return;
 
             document.getElementById('file-name-display').innerText = file.name;
-            document.getElementById('file-name-display').classList.add('text-cyan-300');
             document.getElementById('error-message').classList.add('hidden-element');
 
             const reader = new FileReader();
@@ -439,14 +331,14 @@
         // --- 3. LÓGICA DEL JUEGO Y YOUTUBE ---
         async function startGame() {
             if (!ytReady) {
-                alert("YouTube está cargando, intenta en un segundo...");
+                showError("YouTube todavía está cargando. Prueba de nuevo en unos segundos.");
                 return;
             }
 
             // Verificar si el video permite embedding antes de iniciar
             const canEmbed = await checkEmbedAllowed(gameData.videoId);
             if (!canEmbed) {
-                showError("⚠️ Este vídeo tiene bloqueada la reproducción externa. El dueño del vídeo no permite incrustarlo fuera de YouTube. Por favor, elige otro vídeo y actualiza la plantilla Excel.");
+                showError("Este video tiene bloqueada la reproducción externa. El dueño del video no permite incrustarlo fuera de YouTube. Por favor, elige otro video y actualiza la plantilla Excel.");
                 return;
             }
 
@@ -490,16 +382,16 @@
             if (!modal) {
                 modal = document.createElement('div');
                 modal.id = 'game-error-modal';
-                modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;padding:2rem;';
+                modal.className = 'q-velo';
+                modal.setAttribute('role', 'alertdialog');
+                modal.setAttribute('aria-labelledby', 'game-error-t');
                 modal.innerHTML = `
-                    <div style="background:#1c3260;border:1px solid #ef4444;border-radius:1.5rem;padding:2.5rem;max-width:520px;width:100%;text-align:center;box-shadow:0 0 60px rgba(239,68,68,0.2);">
-                        <div style="font-size:3rem;margin-bottom:1rem;">⚠️</div>
-                        <h3 style="color:#ef4444;font-size:1.4rem;font-weight:800;margin-bottom:1rem;">Error de reproducción</h3>
-                        <p id="game-error-text" style="color:#cdd6e8;font-size:1rem;line-height:1.6;margin-bottom:2rem;"></p>
-                        <button onclick="document.getElementById('game-error-modal').remove(); exitGame();" 
-                            style="background:#ffb627;color:white;font-weight:700;padding:0.75rem 2rem;border-radius:0.75rem;border:none;cursor:pointer;font-size:1rem;">
-                            Volver al inicio
-                        </button>
+                    <div class="q-dialogo">
+                        <h2 id="game-error-t">Error de reproducción</h2>
+                        <p id="game-error-text" style="white-space:pre-line"></p>
+                        <div class="q-dialogo-botones">
+                            <button type="button" class="l-btn" onclick="document.getElementById('game-error-modal').remove(); exitGame();">Volver al inicio</button>
+                        </div>
                     </div>`;
                 document.body.appendChild(modal);
             }
@@ -509,14 +401,14 @@
         function onPlayerError(event) {
             let errorMsg = "Error desconocido del reproductor.";
             switch(event.data) {
-                case 2: errorMsg = "El enlace del vídeo no es válido o está mal escrito. Verifica el enlace en la plantilla Excel."; break;
+                case 2: errorMsg = "El enlace del video no es válido o está mal escrito. Verifica el enlace en la plantilla Excel."; break;
                 case 5: errorMsg = "Error en el reproductor web. Prueba recargar la página."; break;
-                case 100: errorMsg = "El vídeo no existe o es privado. Solo funcionan videos públicos o no listados."; break;
+                case 100: errorMsg = "El video no existe o es privado. Solo funcionan videos públicos o no listados."; break;
                 case 101:
                 case 150: 
                 case 153:
-                    errorMsg = "El creador de este vídeo tiene bloqueada la reproducción en páginas externas a YouTube.\n\nSolución: busca otro video en YouTube. Para saber si un video permite embedding antes de usarlo, puedes probar accediendo a:\nhttps://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=VIDEO_ID\nSi responde con datos JSON, el video sí permite embedding."; break;
-                default: errorMsg = "Error código " + event.data + ". Intenta con otro vídeo de YouTube.";
+                    errorMsg = "El creador de este video tiene bloqueada la reproducción en páginas externas a YouTube.\n\nSolución: busca otro video en YouTube. Para saber si un video permite embedding antes de usarlo, puedes probar accediendo a:\nhttps://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=VIDEO_ID\nSi responde con datos JSON, el video sí permite embedding."; break;
+                default: errorMsg = "Error código " + event.data + ". Intenta con otro video de YouTube.";
             }
             showGameError(errorMsg);
         }
@@ -552,6 +444,12 @@
         }
 
         // --- 4. LÓGICA DE PREGUNTAS Y UI ---
+        // La pregunta es una pantalla modal: lo demás queda inerte y el foco entra en ella
+        function bloquearFondo(el, on) {
+            [...document.body.children].forEach(n => { if (!n.contains(el)) n.inert = on; });
+            [...el.parentElement.children].forEach(n => { if (n !== el) n.inert = on; });
+        }
+
         function triggerQuestion(index) {
             clearInterval(timeCheckerInterval); // Detener el chequeo
             player.pauseVideo(); // Pausar Youtube
@@ -572,10 +470,13 @@
             
             const timerDisplay = document.getElementById('timer-display');
             timerDisplay.classList.remove('time-critical');
-            timerDisplay.style.color = '#ffc85a'; // ámbar del portal
+            timerDisplay.style.color = '';
 
-            // Mostrar Overlay
-            document.getElementById('question-overlay').classList.remove('hidden-element');
+            // Mostrar Overlay (el foco va a «Ver respuesta»; se anuncia la pregunta)
+            const overlay = document.getElementById('question-overlay');
+            overlay.classList.remove('hidden-element');
+            bloquearFondo(overlay, true);
+            document.getElementById('btn-show-answer').focus();
 
             // Iniciar Cronómetro
             timeLeft = 30;
@@ -598,7 +499,7 @@
                 clearInterval(timerInterval);
                 timerDisplay.innerText = "0";
                 timerDisplay.classList.remove('time-critical');
-                timerDisplay.style.color = '#ef4444'; // red-500
+                timerDisplay.style.color = '#ef8f86';
                 // Al llegar al tiempo 0 no revelar la respuesta. El usuario tendrá que pulsar un botón.
             }
         }
@@ -615,6 +516,8 @@
             document.getElementById('btn-show-answer').classList.add('hidden-element');
             document.getElementById('answer-container').classList.remove('hidden-element');
             document.getElementById('verdict-buttons').classList.remove('hidden-element');
+            // El botón enfocado desapareció: el foco pasa a la respuesta
+            document.getElementById('answer-text').focus();
         }
 
         function handleVerdict(isCorrect) {
@@ -628,8 +531,12 @@
             // Marcar como respondida para que no vuelva a salir
             q.answered = true;
 
-            // Ocultar overlay
-            document.getElementById('question-overlay').classList.add('hidden-element');
+            // Ocultar overlay y devolver el foco al video
+            const overlay = document.getElementById('question-overlay');
+            overlay.classList.add('hidden-element');
+            bloquearFondo(overlay, false);
+            const video = document.querySelector('#player-wrapper iframe');
+            if (video) video.focus();
 
             // Reanudar video y reanudar el chequeo de tiempo
             player.playVideo();
@@ -667,86 +574,10 @@
             }
         }
     </script>
-<!-- Código de analítica GoatCounter -->
-<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<script id="a11y-general">
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
-  function limitar(){
-    if(!document.getAnimations) return;
-    document.getAnimations().forEach(function(a){
-      try{
-        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
-        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
-        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
-        a.effect.updateTiming({iterations: reduce?1:3});
-      }catch(e){}
-    });
-  }
-  document.addEventListener('animationstart', limitar, true);
-  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
-  function nombrar(){
-    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
-      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
-      if(el.hasAttribute('data-a11y-puntero')) return;
-      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
-      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
-    });
-    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
-  }
-  document.addEventListener('keydown', function(e){
-    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
-    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
-  });
-  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
-  function puntero(el){
-    if(el.__mira) return; el.__mira=true;
-    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
-    var x=.5,y=.5, m=document.createElement('div');
-    m.setAttribute('aria-hidden','true');
-    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
-    document.body.appendChild(m);
-    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
-    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
-      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
-    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
-    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
-    el.addEventListener('keydown',function(e){
-      var s=e.shiftKey?.05:.01, k=e.key;
-      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
-      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
-      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
-      else return;
-      e.preventDefault(); show();
-    });
-  }
-  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
-  document.addEventListener('focusin', function(e){
-    var el=e.target; if(!el.getBoundingClientRect) return;
-    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
-    document.querySelectorAll('body *').forEach(function(b){
-      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
-      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
-      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
-      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
-    });
-    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
-  });
-  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
-  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
-   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
-   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
-    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
-  });
-  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  addEventListener('load',limitar);
-})();
-</script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+  <script src="js/tema.js"></script>
+  <script src="js/lectura.js"></script>
+
+  <!-- Código de analítica GoatCounter -->
+  <script data-goatcounter="https://danielgastelu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

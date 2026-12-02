@@ -1,7 +1,9 @@
 # SeleneDrive 90S
 
-- `index.html` — portada (finalidad, cómo se usa, retos, medallero de este navegador). Estilo del portal (`../../ue/`).
-- `juego.html` — el simulador.
+- `index.html` — portada (finalidad, cómo se usa, retos, medallero de este navegador). Estilo de la versión p1 del portal: `css/base.css`, `fonts/` y `js/tema.js` (modo noche y alto contraste con las claves comunes de p1, `astro-tema` y `astro-contraste`).
+- `juego.html` — el simulador (interfaz oscura propia, pensada para conducir; no cambia con el modo del portal).
+
+**Versión p1** (migrada desde `GithubUE/sims/SeleneDrive` el 2/12/2026): copia completa e independiente, incluidos los 104 MB de relieve de `data/dem/`. No depende de la carpeta `../../ue/`. El service worker usa caché `selenedrive-p1-…` y solo borra sus propias versiones viejas. No incluye `_lola_raw/` (datos crudos, fuera del repositorio) ni la música de prueba.
 
 Simulador educativo de conducción de un rover en el Polo Sur lunar (80° S – 90° S), en 3D, para celular, tablet, laptop y PC. Funciona sin servidor ni conexión (PWA), sin registro y sin datos personales.
 

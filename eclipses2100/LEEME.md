@@ -10,7 +10,9 @@ DGES – EDyTIC – Contenidistas de Astronomía 2026 · recursosastronomia@urug
 | Archivo | Qué hace |
 |---|---|
 | `index.html` | Todas las pantallas (lugar, lista, escuchar, qué es un eclipse, seguridad, acerca de) |
-| `css/app.css` | Estilos propios; usa las variables `--ue-*` de `../ue/ue.css` (tema claro/oscuro/alto contraste del portal) |
+| `css/base.css` | Capa base de la versión p1: tipografías de p1 (en `fonts/`), paleta y variables `--ue-*` para claro / noche / alto contraste, barra y botones de modo |
+| `css/app.css` | Estilos propios; usa las variables `--ue-*` de `css/base.css` |
+| `js/tema.js` | Botones de modo noche y alto contraste (claves `astro-tema` y `astro-contraste`, las mismas que el resto de p1) |
 | `js/strings.js` | Textos en los seis idiomas (mismas claves en todos) |
 | `js/cities.js` | 233 ciudades de 100 países (incluye las 19 capitales departamentales de Uruguay y Punta del Este) |
 | `js/eclipses.js` | Cálculo de eclipses y de la vista en cada instante |
@@ -20,11 +22,13 @@ DGES – EDyTIC – Contenidistas de Astronomía 2026 · recursosastronomia@urug
 | `js/app.js` | Interfaz, idioma, rutas, ubicación, imagen del Sol |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Instalación y uso sin conexión |
 
-Depende de la carpeta compartida `../ue/` (ue.css, ue.js). Debe publicarse junto al resto de GithubUE.
+**Versión p1:** no depende de la carpeta `../ue/` de la versión actual del sitio. Tipografías (`fonts/`, con sus licencias OFL),
+paleta y modos están dentro de la carpeta de la app, como en el resto de las apps de p1. Migrada desde `GithubUE/eclipses2100`
+el 18/11/2026 (versión 1.4.3 → 1.5.0 de p1).
 
 ## Al modificar algo
 
-Subir `VERSION` en `sw.js` (por ejemplo `sombras-1.0.1`). Así los dispositivos que ya la instalaron
+Subir `VERSION` en `sw.js` (por ejemplo `sombras-p1-1.5.1`; el prefijo `sombras-p1-` evita borrar la caché de la versión actual del sitio). Así los dispositivos que ya la instalaron
 reciben la versión nueva y ven el aviso «Actualizar».
 
 ## Cálculo
@@ -58,6 +62,6 @@ anuncios por lector de pantalla (fases, porcentaje); voz y vibración opcionales
 
 ## Portada y licencia
 
-Enlazada desde la portada del portal (`../index.html`) en segundo lugar, como «Sombras sonoras hasta 2100».
+Enlazada desde la portada de p1 (`../index.html`), en «Novedades», como «Sombras sonoras hasta 2100».
 Los contenidos se comparten bajo licencia CC BY-SA 4.0 (política de Uruguay Educa), salvo las imágenes de terceros,
-que conservan la licencia indicada en sus créditos. El aviso lo agrega `../ue/ue-licencia.js` al pie de la app.
+que conservan la licencia indicada en sus créditos. El aviso está al pie de la app (`index.html`, clave `lic_html` en los seis idiomas).

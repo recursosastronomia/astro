@@ -1746,13 +1746,20 @@ const I18N_V31 = {
 };
 for (const l in I18N_V31) Object.assign(I18N[l], I18N_V31[l]);
 
-/* Versión 3.3: declaración de accesibilidad al pie, igual que en el resto del portal. */
+/* Versión 3.3 (p1): declaración de accesibilidad y licencia CC BY-SA 4.0 al pie, como en el resto del portal. */
+const LIC_A = (lang, txt) => '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.' + lang + '" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0<span class="lic-sr"> ' + txt + '</span></a>';
 const I18N_V33 = {
-  es: { 'a11y.decl': 'Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.' },
-  pt: { 'a11y.decl': 'Acessibilidade: cumpre as diretrizes WCAG 2.2, nível AA. Novembro de 2026.' },
-  en: { 'a11y.decl': 'Accessibility: meets WCAG 2.2 guidelines, level AA. November 2026.' },
-  fr: { 'a11y.decl': 'Accessibilité : conforme aux règles WCAG 2.2, niveau AA. Novembre 2026.' },
-  it: { 'a11y.decl': 'Accessibilità: conforme alle linee guida WCAG 2.2, livello AA. Novembre 2026.' },
-  de: { 'a11y.decl': 'Barrierefreiheit: erfüllt die Richtlinien WCAG 2.2, Stufe AA. November 2026.' }
+  es: { 'a11y.decl': 'Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.',
+        'a11y.lic_html': 'Contenidos bajo licencia ' + LIC_A('es', '(se abre en una pestaña nueva)') + ', salvo que se indique otra cosa.' },
+  pt: { 'a11y.decl': 'Acessibilidade: nosso objetivo é cumprir as diretrizes WCAG 2.2, nível AA.',
+        'a11y.lic_html': 'Conteúdo sob licença ' + LIC_A('pt', '(abre em uma nova aba)') + ', salvo indicação em contrário.' },
+  en: { 'a11y.decl': 'Accessibility: our goal is to meet the WCAG 2.2 guidelines, level AA.',
+        'a11y.lic_html': 'Content licensed under ' + LIC_A('en', '(opens in a new tab)') + ', unless otherwise stated.' },
+  fr: { 'a11y.decl': 'Accessibilité : notre objectif est de respecter les règles WCAG 2.2, niveau AA.',
+        'a11y.lic_html': 'Contenus sous licence ' + LIC_A('fr', '(s’ouvre dans un nouvel onglet)') + ', sauf mention contraire.' },
+  it: { 'a11y.decl': 'Accessibilità: il nostro obiettivo è rispettare le linee guida WCAG 2.2, livello AA.',
+        'a11y.lic_html': 'Contenuti con licenza ' + LIC_A('it', '(si apre in una nuova scheda)') + ', salvo diversa indicazione.' },
+  de: { 'a11y.decl': 'Barrierefreiheit: Unser Ziel ist es, die Richtlinien WCAG 2.2, Stufe AA, zu erfüllen.',
+        'a11y.lic_html': 'Inhalte unter der Lizenz ' + LIC_A('de', '(öffnet in einem neuen Tab)') + ', sofern nicht anders angegeben.' }
 };
 for (const l in I18N_V33) Object.assign(I18N[l], I18N_V33[l]);

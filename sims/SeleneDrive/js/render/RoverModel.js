@@ -168,7 +168,7 @@ export class RoverModel {
     tube(V(-0.92, 0.05, 0.62), V(-0.92, 1.4, 0.62), 0.024); tube(V(0.92, 0.05, 0.62), V(0.92, 1.4, 0.62), 0.024);
     tube(V(-0.92, 1.4, 0.62), V(0.92, 1.4, 0.62), 0.024);
     tube(V(-0.92, 0.05, -1.2), V(-0.84, 1.36, -0.45), 0.018); tube(V(0.92, 0.05, -1.2), V(0.84, 1.36, -0.45), 0.018);
-    tube(V(-0.84, 1.36, -0.45), V(0.84, 1.36, -0.45), 0.018);
+    this.frontBar = tube(V(-0.84, 1.36, -0.45), V(0.84, 1.36, -0.45), 0.018); // se oculta en la vista de cabina
     tube(V(-0.84, 1.36, -0.45), V(-0.92, 1.4, 0.62), 0.018); tube(V(0.84, 1.36, -0.45), V(0.92, 1.4, 0.62), 0.018);
 
     // ── comunicaciones: antena paraguas, baja ganancia, cámara de TV ───
@@ -287,12 +287,12 @@ export class RoverModel {
   }
 
   /** En la vista de cabina se oculta la cabeza del conductor (la cámara está dentro del casco). */
-  setCockpitView(on) { this.driver.head.visible = !on; }
+  setCockpitView(on) { this.driver.head.visible = !on; if (this.frontBar) this.frontBar.visible = !on; }
 
-  /** Sincroniza con el motor físico. */
   /** Muestra u oculta los guardabarros (el polvo usa la misma opción). */
   setFenders(on) { for (const w of this.wheelGroups || []) if (w.fender) w.fender.visible = on; }
 
+  /** Sincroniza con el motor físico. */
   update(physics, scenePos, antennaDirWorld, sunDirWorld, dt = 1 / 60) {
     this._t += dt;
     this.root.position.copy(scenePos);

@@ -8,12 +8,24 @@
 <meta name="theme-color" content="#14264b">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="../ue/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../ue/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../ue/fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<!-- Capa compartida del portal: inicio, modo claro / noche / alto contraste y licencia CC BY-SA -->
-<link rel="stylesheet" href="../ue/ue.css">
-<script src="../ue/ue.js"></script>
+<!-- Modo noche y alto contraste: la misma elección que el resto del portal p1 (astro-tema, astro-contraste).
+     Se aplica antes de pintar para que no parpadee; los botones los maneja js/tema.js. -->
+<script>
+(function () {
+  var r = document.documentElement, t = null, hc = null;
+  try { t = localStorage.getItem('astro-tema'); hc = localStorage.getItem('astro-contraste'); } catch (e) {}
+  var noche = hc === '1' || t === 'noche' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (noche) r.setAttribute('data-theme', 'dark');
+  if (hc === '1') r.setAttribute('data-contrast', 'alto');
+  r.setAttribute('data-ue-theme', hc === '1' ? 'hc' : (noche ? 'dark' : 'light'));
+})();
+</script>
+<!-- Tipografías y paleta de p1, guardadas en la carpeta de la app para funcionar sin conexión -->
+<link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<script src="js/tema.js"></script>
 <style>
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--ue-bg);color:var(--ue-fg);font:16px/1.55 var(--ue-font-ui);overflow-x:clip}
@@ -33,7 +45,7 @@ button,select,input{font:inherit;color:inherit}
 .tabs{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
 .tab{min-height:40px;padding:.35rem .8rem;border-radius:10px;border:1px solid var(--ue-bar-line);background:rgba(255,255,255,.06);color:var(--ue-bar-fg);font-weight:700;font-size:.9rem;cursor:pointer}
 .tab[aria-current=page]{background:var(--ue-amber);color:var(--ue-ink-deep);border-color:var(--ue-amber)}
-[data-ue-theme=hc] .tab[aria-current=page]{background:#00ffff;border-color:#00ffff;color:#000}
+[data-ue-theme=hc] .tab[aria-current=page]{background:#ffb627;border-color:#ffb627;color:#000}
 @media(max-width:700px){.appbar{position:static}.appbar [data-ue-tools]{margin-inline-start:auto}.tabs{order:3;width:100%;margin:0}.tab{flex:1;padding:.35rem .4rem}.brand small{display:none}.brand b{font-size:16px}.brand svg{width:28px;height:28px}.appbar-in{gap:.6rem .5rem}}
 
 /* ---------- comunes ---------- */
@@ -89,7 +101,7 @@ details{margin-top:20px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .slot.activa .tag{background:var(--ue-amber);color:var(--ue-ink-deep);border-color:var(--ue-amber)}
 .slot:not(.activa){cursor:pointer}
 .slot:not(.activa) button.st{cursor:pointer}
-[data-ue-theme=hc] .slot.activa .tag{background:#00ffff;color:#000}
+[data-ue-theme=hc] .slot.activa .tag{background:#ffb627;color:#000}
 .slot .back{max-width:none;width:100%}
 .nav{position:absolute;top:50%;translate:0 -50%;z-index:20;width:44px;height:44px;border-radius:50%;border:1px solid var(--ue-control-line);background:var(--ue-surface);color:var(--ue-fg);font:700 22px/1 var(--ue-font-ui);cursor:pointer;box-shadow:0 4px 14px #0003}
 .nav.prev{left:4px}.nav.next{right:4px}
@@ -120,8 +132,8 @@ details{margin-top:20px}summary{cursor:pointer;min-height:44px;display:flex;alig
 @keyframes entraI{from{transform:translateX(-40px);opacity:0}}@keyframes entraD{from{transform:translateX(40px);opacity:0}}
 @keyframes pop{from{transform:scale(0) rotate(-25deg)}}
 [data-ue-theme=hc] .mini{background:#fff;padding:3px}[data-ue-theme=hc] .mini-in{background:#000}
-[data-ue-theme=hc] .mini-n,[data-ue-theme=hc] .mini-k,[data-ue-theme=hc] .mini-v,[data-ue-theme=hc] .mini-v small{color:#ffff00}
-[data-ue-theme=hc] .lado.gana .mini{box-shadow:0 0 0 4px #00ff00}[data-ue-theme=hc] .lado.pierde .mini{filter:none;opacity:1}
+[data-ue-theme=hc] .mini-n,[data-ue-theme=hc] .mini-k,[data-ue-theme=hc] .mini-v,[data-ue-theme=hc] .mini-v small{color:#fff}
+[data-ue-theme=hc] .lado.gana .mini{box-shadow:0 0 0 4px #7dffb0}[data-ue-theme=hc] .lado.pierde .mini{filter:none;opacity:1}
 @media(max-width:600px){.score{font-size:32px}.sala{grid-template-columns:1fr;justify-items:center;text-align:center}#qr img,#qr canvas{width:200px;height:200px}.vs{font-size:20px}.duelo{gap:6px}}
 @media(prefers-reduced-motion:reduce){.anim .lado,.anim .badge{animation:none}}
 
@@ -147,7 +159,7 @@ details{margin-top:20px}summary{cursor:pointer;min-height:44px;display:flex;alig
 .st.hot .v{color:#ffa07a}.st.cold .v{color:#9fd0ff}
 button.st{cursor:pointer}button.st:hover{background:#262833}
 .card :focus-visible,.card:focus-visible{outline:3px solid #ffb627;outline-offset:-3px}
-[data-ue-theme=hc] .card :focus-visible,[data-ue-theme=hc] .card:focus-visible{outline-color:#00ffff}
+[data-ue-theme=hc] .card :focus-visible,[data-ue-theme=hc] .card:focus-visible{outline-color:#ffb627}
 .st.sel{background:#3a3220;box-shadow:inset 0 0 0 2px var(--ue-amber)}
 .st.win{background:#12402f;box-shadow:inset 0 0 0 2px #6dd5b9}.st.lose{background:#4a1d1a;box-shadow:inset 0 0 0 2px #ef8f86}
 .c-foot{display:flex;justify-content:space-between;align-items:center;padding:7px 12px 8px;font-size:11px;color:#ffffff88;letter-spacing:.06em;text-transform:uppercase}
@@ -155,9 +167,9 @@ button.st{cursor:pointer}button.st:hover{background:#262833}
 .back{aspect-ratio:5/7;max-width:380px;margin:auto;border-radius:18px;border:8px solid var(--ue-amber);background:repeating-linear-gradient(45deg,#14264b 0 10px,#1c3260 10px 20px);display:grid;place-items:center;box-shadow:0 18px 40px -18px #000a}
 .back svg{width:42%}
 [data-ue-theme=hc] .card{background:#fff;padding:3px}[data-ue-theme=hc] .card-in{background:#000}
-[data-ue-theme=hc] .c-name,[data-ue-theme=hc] .st .v,[data-ue-theme=hc] .st .l,[data-ue-theme=hc] .c-sub,[data-ue-theme=hc] .c-no,[data-ue-theme=hc] .c-foot{color:#ffff00}
-[data-ue-theme=hc] .st{background:#000}[data-ue-theme=hc] .c-type,[data-ue-theme=hc] .c-host{background:#ffff00;color:#000}
-[data-ue-theme=hc] .st.win{background:#000;box-shadow:inset 0 0 0 3px #00ff00}[data-ue-theme=hc] .st.lose{background:#000;box-shadow:inset 0 0 0 3px #ff8080}[data-ue-theme=hc] .st.sel{background:#000;box-shadow:inset 0 0 0 3px #00ffff}
+[data-ue-theme=hc] .c-name,[data-ue-theme=hc] .st .v,[data-ue-theme=hc] .st .l,[data-ue-theme=hc] .c-sub,[data-ue-theme=hc] .c-no,[data-ue-theme=hc] .c-foot{color:#fff}
+[data-ue-theme=hc] .st{background:#000}[data-ue-theme=hc] .c-type,[data-ue-theme=hc] .c-host{background:#ffb627;color:#000}
+[data-ue-theme=hc] .st.win{background:#000;box-shadow:inset 0 0 0 3px #7dffb0}[data-ue-theme=hc] .st.lose{background:#000;box-shadow:inset 0 0 0 3px #ff9e9e}[data-ue-theme=hc] .st.sel{background:#000;box-shadow:inset 0 0 0 3px #ffb627}
 [data-ue-theme=hc] .back{border-color:#fff;background:#000}
 /* efecto de naipe: inclinación leve y brillo al pasar el mouse o tocar */
 .card,.mini{position:relative;transition:transform .35s ease,box-shadow .35s ease}
@@ -191,8 +203,8 @@ button.st{cursor:pointer}button.st:hover{background:#262833}
 .rk-lista li.yo.llego{animation:brilla 1.2s 2}
 @keyframes brilla{50%{transform:scale(1.04)}}
 .rk-controles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-[data-ue-theme=hc] .creditos{background:#000;color:#ffff00}[data-ue-theme=hc] .rk-lista .pos,[data-ue-theme=hc] .rk-lista .dat,[data-ue-theme=hc] .rk-lista .dat b,[data-ue-theme=hc] .rk-lista .fe{color:#ffff00}
-[data-ue-theme=hc] .rk-lista li.yo{background:#00ffff;color:#000}
+[data-ue-theme=hc] .creditos{background:#000;color:#fff}[data-ue-theme=hc] .rk-lista .pos,[data-ue-theme=hc] .rk-lista .dat,[data-ue-theme=hc] .rk-lista .dat b,[data-ue-theme=hc] .rk-lista .fe{color:#fff}
+[data-ue-theme=hc] .rk-lista li.yo{background:#ffb627;color:#000}
 [data-ue-theme=light] .creditos{box-shadow:0 10px 30px -12px #14264b88}
 @media(max-width:600px){.rk-lista li{grid-template-columns:2.6em 3.8em 1fr;padding:0 12px}.rk-lista .fe{display:none}}
 @media(prefers-reduced-motion:reduce){.rk-lista li.yo.llego{animation:none}}
@@ -223,6 +235,8 @@ dialog::backdrop{background:#05060acc}
 .credits-in{max-width:72rem;margin:auto;display:grid;gap:6px;font-size:15px}
 .credits b{font-weight:700}.credits a{color:var(--ue-link)}
 .credits .inst{color:var(--ue-muted)}
+.credits .a11y-declaracion{margin:.4rem 0 0;font-size:.8125rem;color:var(--ue-muted)}
+.credits .lic-linea{justify-content:flex-start;margin:0;padding:0;text-align:left}
 @media(prefers-reduced-motion:reduce){.flip,.wait{animation:none}}
 
 /* ---------- impresión de naipes (63 × 88 mm) ---------- */
@@ -257,7 +271,10 @@ dialog::backdrop{background:#05060acc}
       <button class="tab" type="button" data-v="ranking">Ranking</button>
       <button class="tab" type="button" data-v="reglas">Cómo se juega</button>
     </nav>
-    <div data-ue-tools></div>
+    <div class="ue-tools" data-ue-tools>
+      <button type="button" id="tema-btn" class="ue-tool" aria-pressed="false" aria-label="Modo noche" title="Modo noche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      <button type="button" id="hc-btn" class="ue-tool" aria-pressed="false" aria-label="Alto contraste" title="Alto contraste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -398,7 +415,8 @@ dialog::backdrop{background:#05060acc}
     <p style="margin:0"><b>Naipes y mecánica de juego:</b> Prof. Adrián Basedas <span class="inst">· DGES - Observatorio Astronómico Liceo n°9</span></p>
     <p style="margin:0"><b>Juego entre dispositivos:</b> con la colaboración del plantel UE <span class="inst">· Astronomía para todos · DGES - EDyTIC</span></p>
     <p style="margin:0" class="inst">Fallas, correcciones o sugerencias: <a href="mailto:recursosastronomia@uruguayeduca.edu.uy?subject=Cartas%20astron%C3%B3micas">recursosastronomia@uruguayeduca.edu.uy</a></p>
-    <div data-ue-license></div>
+    <p class="a11y-declaracion">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.</p>
+    <p class="lic-linea"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0<span class="ue-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
   </div>
 </footer>
 
@@ -409,7 +427,8 @@ dialog::backdrop{background:#05060acc}
 
 <script src="config.js"></script>
 <script src="data.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- Generador de QR (qrcodejs 1.0.0, MIT, davidshimjs): copia local, sin depender de internet -->
+<script src="js/vendor/qrcode.min.js"></script>
 <script>
 {
 /* La URL del servidor se configura en config.js (una sola vez, la docente). */

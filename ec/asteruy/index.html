@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Uruguayos en el espacio</title>
     <meta name="description" content="Álbum de cromos de los asteroides con nombres vinculados al Uruguay. Encuentra los códigos misterio y completa tu colección.">
-    <meta name="theme-color" content="#14264b">
+    <meta name="theme-color" content="#0b1730">
 
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
@@ -15,10 +15,28 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Asteroides UY">
 
-    <!-- Capa compartida del portal: tipografías, botón Inicio, botones de modo y modo claro / noche / alto contraste -->
-    <link rel="stylesheet" href="../../ue/ue.css">
-    <script src="../../ue/ue.js"></script>
+    <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/styles.css">
+    <script>
+        // Modo noche y alto contraste: la misma preferencia que el resto del portal (antes de pintar, para que no parpadee).
+        // Se eligen con los botones del encabezado o en las demás páginas del portal; aquí se vuelve a aplicar
+        // al volver con «Atrás» o cuando cambia en otra pestaña, para que el álbum nunca quede con el modo viejo.
+        (function () {
+            function aplicar() {
+                var t = null; try { t = localStorage.getItem('astro-tema'); } catch (e) {}
+                var hc = null; try { hc = localStorage.getItem('astro-contraste'); } catch (e) {}
+                var r = document.documentElement;
+                if (hc === '1' || t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) r.setAttribute('data-theme', 'dark');
+                else r.removeAttribute('data-theme');
+                if (hc === '1') r.setAttribute('data-contrast', 'alto'); else r.removeAttribute('data-contrast');
+            }
+            aplicar();
+            addEventListener('pageshow', aplicar);
+            addEventListener('storage', function (e) { if (e.key === 'astro-tema' || e.key === 'astro-contraste') aplicar(); });
+            window.astroAplicarTema = aplicar;
+        })();
+    </script>
 </head>
 <body>
 
@@ -65,7 +83,13 @@
                 <button id="install-btn" class="chip-btn" type="button" hidden>
                     <svg class="icon" aria-hidden="true"><use href="#i-install"/></svg> <span data-i18n="install">Instalar</span>
                 </button>
-                <div data-ue-tools class="ue-tools-compact"></div>
+                <!-- Modo noche y alto contraste: la misma elección que el resto del portal (astro-tema, astro-contraste) -->
+                <button id="tema-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Modo noche" title="Modo noche" data-i18n-aria="themeAria" data-i18n-title="themeAria">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+                </button>
+                <button id="hc-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Alto contraste" title="Alto contraste" data-i18n-aria="hcAria" data-i18n-title="hcAria">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+                </button>
                 <label class="lang">
                     <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
                     <span class="sr-only" data-i18n="language">Idioma</span>
@@ -91,8 +115,8 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg><span data-i18n="open">Abrir</span>
                 </button>
             </form>
+            <p id="code-help" class="code-help" data-i18n="codeHelp">Escribe aquí los códigos misterio que te dio tu docente o que encontraste en una feria de ciencias para descubrir asteroides.</p>
         </div>
-        <p id="code-help" class="sr-only" data-i18n="codeHelp">Busca los códigos misterio en la feria y escríbelos aquí para descubrir asteroides.</p>
     </header>
 
     <p class="offline-pill"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"/></svg> <span data-i18n="offline">Sin conexión: el álbum funciona igual</span></p>
@@ -108,7 +132,8 @@
         <button class="link-btn link-btn--danger" type="button" id="simulate-btn" data-i18n="simulate" hidden>Simular instalación (prueba)</button>
         <button class="link-btn link-btn--danger" type="button" id="reset-btn" data-i18n="reset" hidden>Reiniciar álbum (prueba)</button>
     </footer>
-    <p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.</p>
+    <p class="a11y-declaracion" lang="es">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.</p>
+    <p class="lic-linea"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span data-i18n-html="licenseHtml">Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0<span class="sr-only"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
 
     <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="false"></div>
 

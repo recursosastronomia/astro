@@ -1,6 +1,6 @@
 /* =========================================================================
-   SeleneDrive 90S — portada (landing). Usa la capa visual del portal
-   ../../ue/ue.css: tipografías Fraunces + Atkinson Hyperlegible, paleta
+   SeleneDrive 90S — portada (landing), versión p1 del portal. Usa css/base.css:
+   tipografías de p1 (Bricolage Grotesque + Atkinson Hyperlegible), paleta
    tinta / ámbar y modos claro, noche y alto contraste.
    ========================================================================= */
 * { box-sizing: border-box; }
@@ -73,9 +73,9 @@ a { color: var(--ue-link); }
 
 /* Tarjetas */
 .sd-cards { display: grid; gap: 1rem; }
-.sd-cards-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-.sd-cards-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.sd-cards-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sd-cards-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.sd-cards-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.sd-cards-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .sd-card { background: var(--ue-surface); border: 1px solid var(--ue-line); border-radius: 14px; padding: 1.2rem 1.3rem; }
 .sd-card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
 .sd-card p { margin: 0; color: var(--ue-muted); }
@@ -84,7 +84,7 @@ a { color: var(--ue-link); }
 kbd { font-family: var(--ue-font-ui); font-weight: 700; font-size: .85rem; padding: .1rem .45rem; border-radius: 6px; border: 1px solid var(--ue-control-line); background: var(--ue-surface-2); color: var(--ue-fg); }
 
 /* Pasos */
-.sd-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
+.sd-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; }
 .sd-steps li { counter-increment: s; background: var(--ue-surface); border: 1px solid var(--ue-line); border-radius: 14px; padding: 1.1rem 1.2rem 1.1rem 3.6rem; position: relative; color: var(--ue-muted); }
 .sd-steps li::before { content: counter(s); position: absolute; left: 1rem; top: 1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ue-primary-bg); color: var(--ue-primary-fg); font-weight: 700; display: grid; place-items: center; }
 .sd-steps b { color: var(--ue-fg); }
@@ -97,7 +97,7 @@ kbd { font-family: var(--ue-font-ui); font-weight: 700; font-size: .85rem; paddi
 .sd-gallery figcaption b { color: var(--ue-fg); }
 
 /* Retos */
-.sd-retos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.sd-retos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
 .sd-reto { background: var(--ue-surface); border: 1px solid var(--ue-line); border-left: 5px solid var(--ue-amber); border-radius: 14px; padding: 1.1rem 1.2rem; display: grid; grid-template-columns: auto 1fr; gap: .2rem .9rem; }
 .sd-reto .ico { font-size: 1.9rem; grid-row: span 3; line-height: 1.2; }
 .sd-reto h3 { margin: 0; font-size: 1.12rem; }
@@ -148,7 +148,7 @@ kbd { font-family: var(--ue-font-ui); font-weight: 700; font-size: .85rem; paddi
 
 /* Alto contraste: medallas sin degradados */
 :root[data-ue-theme="hc"] .sd-medal .disc { background: #000 !important; border-color: #fff !important; }
-:root[data-ue-theme="hc"] .sd-track i { background: #ffff00 !important; }
+:root[data-ue-theme="hc"] .sd-track i { background: #ffb627 !important; }
 
 /* ── Acerca de ── */
 .sd-about .about { max-width: 70ch; }
@@ -161,7 +161,22 @@ kbd { font-family: var(--ue-font-ui); font-weight: 700; font-size: .85rem; paddi
 .sd-about .about-kv dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
 .sd-about .about-ai { background: var(--ue-surface); border: 1px solid var(--ue-line); border-left: 4px solid var(--ue-link); border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1rem 0; }
 .sd-about .about-ai-lead { font-size: 1.1rem; font-weight: 600; }
-.sd-about .about-ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.sd-about .about-ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
 .sd-about .credits .ref { padding-left: 2em; text-indent: -2em; font-size: .92rem; margin: 0 0 .55rem; }
 .sd-about .credits a, .sd-about .about a { overflow-wrap: anywhere; }
 .sd-about .about-foot { color: var(--ue-muted); font-size: .85rem; }
+
+/* Licencia CC BY-SA 4.0 al pie, en la misma franja que la declaración de accesibilidad */
+.a11y-declaracion.lic-linea { display: flex !important; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem .5rem; border-top: 0 !important; padding-top: 0 !important; }
+.a11y-declaracion.lic-linea a { color: #ffd27a; font-weight: 700; }
+.a11y-declaracion.lic-linea .lic-ico { color: #a3a9b3; }
+:root[data-ue-theme="hc"] .a11y-declaracion { background: #000 !important; color: #fff !important; border-top-color: #fff !important; }
+:root[data-ue-theme="hc"] .a11y-declaracion.lic-linea a { color: #ffe14d; }
+:root[data-ue-theme="hc"] .a11y-declaracion.lic-linea .lic-ico { color: #fff; }
+
+/* Pantallas muy angostas (hasta 360 px): barra con márgenes ajustados para que entre sin desbordar */
+@media (max-width: 22.5rem) { .sd-bar { padding: .5rem .6rem; } .sd-bar-in { gap: .4rem; } }
+/* La columna de la portada no se ensancha más que la pantalla (antes desbordaba a 320 px) */
+.sd-hero-grid > * { min-width: 0; }
+@media (max-width: 900px) { .sd-hero-grid { grid-template-columns: minmax(0, 1fr); } }
+.sd-cta-row { flex-wrap: wrap; }

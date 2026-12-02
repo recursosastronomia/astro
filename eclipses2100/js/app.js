@@ -3,7 +3,7 @@
    Rutas: #/  #/eclipses  #/escuchar/<id>  #/eclipse  #/seguridad  #/acerca */
 (function () {
   'use strict';
-  var APP = { version: '1.4', year: 2026 };
+  var APP = { version: '1.5', year: 2026 };
   var $ = function (id) { return document.getElementById(id); };
   var qsa = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -51,7 +51,7 @@
   function setLang(code, persist) {
     lang = STRINGS[code] ? code : 'es';
     if (persist) store.set('lang', lang);
-    document.documentElement.lang = langInfo().tag;   // ue.js traduce sus botones al ver este cambio
+    document.documentElement.lang = langInfo().tag;   // también define el idioma de los avisos de js/tema.js
     applyI18n();
     $('lang-select').value = lang;
     fillCountrySelect();

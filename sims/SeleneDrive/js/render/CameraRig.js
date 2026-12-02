@@ -61,8 +61,12 @@ export class CameraRig {
       // resorte vertical que amortigua los rebotes
       if (this.cockpitPrevY === null) this.cockpitPrevY = eye.y;
       const target = eye.y;
-      const a = 140 * (target - this.cockpitPrevY) - 18 * this.cockpitBobV;
-      this.cockpitBobV += a * dt; this.cockpitPrevY += this.cockpitBobV * dt;
+      // subpasos fijos (≤ 1/120 s): con cuadros largos (equipos lentos) el resorte no oscila
+      const nb = Math.max(1, Math.ceil(dt * 120)), hb = dt / nb;
+      for (let i = 0; i < nb; i++) {
+        const a = 140 * (target - this.cockpitPrevY) - 18 * this.cockpitBobV;
+        this.cockpitBobV += a * hb; this.cockpitPrevY += this.cockpitBobV * hb;
+      }
       if (Math.abs(target - this.cockpitPrevY) > 0.25) this.cockpitPrevY = target - Math.sign(target - this.cockpitPrevY) * 0.25;
       cam.position.set(eye.x, this.cockpitPrevY, eye.z);
       const qLook = new THREE.Quaternion().setFromEuler(new THREE.Euler(this.look.pitch - 0.06, this.look.yaw, 0, 'YXZ'));
@@ -84,8 +88,11 @@ export class CameraRig {
       if (!C.init) { C.pos.copy(desired); C.vel.set(0, 0, 0); C.init = true; }
       // resorte-amortiguador crítico
       const ks = 28, cd = 2 * Math.sqrt(ks);
-      const acc = desired.clone().sub(C.pos).multiplyScalar(ks).addScaledVector(C.vel, -cd);
-      C.vel.addScaledVector(acc, dt); C.pos.addScaledVector(C.vel, dt);
+      const nc = Math.max(1, Math.ceil(dt * 120)), hc = dt / nc, acc = new THREE.Vector3();
+      for (let i = 0; i < nc; i++) {
+        acc.copy(desired).sub(C.pos).multiplyScalar(ks).addScaledVector(C.vel, -cd);
+        C.vel.addScaledVector(acc, hc); C.pos.addScaledVector(C.vel, hc);
+      }
       // colisión con el terreno
       const g = groundAt(C.pos.x, C.pos.z) + 1.1;
       if (C.pos.y < g) { C.pos.y = g; if (C.vel.y < 0) C.vel.y = 0; }

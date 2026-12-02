@@ -1,15 +1,14 @@
 // Service worker de Misión Helios: guarda la app para usarla sin conexión.
 // Las imágenes del Sol (NASA) y cualquier otro origen NO se guardan: siempre van a la red.
 // La lista de archivos y la versión las escribe tools/stamp_sw.js; no las edites a mano.
-const VERSION = /*VERSION*/'helios-dbb358fbcd'/*END_VERSION*/;
+const VERSION = /*VERSION*/'helios-cd8f562c43'/*END_VERSION*/;
 const SHELL = /*SHELL*/[
   "./",
   "css/app.css",
   "fonts/atkinson-hyperlegible-latin-400-italic.woff2",
   "fonts/atkinson-hyperlegible-latin-400-normal.woff2",
   "fonts/atkinson-hyperlegible-latin-700-normal.woff2",
-  "fonts/fraunces-latin-wght-italic.woff2",
-  "fonts/fraunces-latin-wght-normal.woff2",
+  "fonts/bricolage-grotesque-latin-opsz-normal.woff2",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -42,10 +41,7 @@ const SHELL = /*SHELL*/[
   "js/store.js",
   "js/strings.js",
   "js/sun.js",
-  "manifest.webmanifest",
-  "../ue/ue.css",
-  "../ue/ue.js",
-  "../ue/ue-licencia.js"
+  "manifest.webmanifest"
 ]/*END_SHELL*/;
 
 self.addEventListener('install', event => {

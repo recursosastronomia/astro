@@ -15,7 +15,6 @@ const SHELL = [
 /* Complementarios (fuentes e imágenes): si alguno falta o falla, la app se instala igual.
    Los íconos de la app no se guardan aquí: el navegador los obtiene del manifiesto al instalar. */
 const EXTRAS = [
-  '../ue/ue-licencia.js',
   './img/cc-by-nd.svg',
   './assets/poster.jpg',
   './img/sol/sdo-hmi-2026-11-16.jpg',
@@ -28,7 +27,7 @@ const EXTRAS = [
   './fonts/atkinson-hyperlegible-latin-400-normal.woff2',
   './fonts/atkinson-hyperlegible-latin-400-italic.woff2',
   './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
-  './fonts/fraunces-latin-wght-normal.woff2'
+  './fonts/bricolage-grotesque-latin-wght-normal.woff2'
 ];
 /* Los videos (MP4 o WebM, ≈4 MB) no se precargan aquí: la página pide el formato
    que el navegador puede reproducir y el service worker lo guarda al primer uso. */

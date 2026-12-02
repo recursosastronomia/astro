@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de astronomía - Recursos educativos</title>
+  
+
+  <!-- Tailwind CSS -->
+  <script src="ue/vendor/tailwindcss/tailwindcss-play-3.4.5.js"></script>
+  <!-- Paleta y tipografías del portal para las clases de Tailwind (ver ue/ue-tailwind.js) -->
+  <script src="ue/ue-tailwind.js"></script>
+  <script>
+    /* Grises = tinta del portal (valores fijos: el modo claro lo resuelve la capa «html[data-ue-theme="light"]» de esta página);
+       todos los colores de acento = ámbar del portal */
+    tailwind.config = UE_TW.config({ fixed: true });
+  </script>
+  
+<style>
+    body {
+      font-family: var(--ue-font-ui);
+      background-color: #0b1730;
+      background-image:
+          radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
+          radial-gradient(white, rgba(255,255,255,.1) 1.5px, transparent 3.5px);
+      background-size: 350px 350px, 200px 200px;
+      background-position: 0 0, 40px 60px;
+    }
+    .text-shadow-glow {
+      text-shadow: 0 0 15px rgba(255, 200, 90, 0.5);
+    }
+    /* Cinta diagonal "Nuevo" (esquina superior derecha) */
+    .ribbon-new {
+      position: absolute;
+      top: 18px;
+      right: -38px;
+      z-index: 10;
+      width: 150px;
+      padding: 5px 0;
+      transform: rotate(45deg);
+      background: #15803d;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-align: center;
+      box-shadow: 0 0 14px rgba(34, 197, 94, .55), 0 2px 6px rgba(0, 0, 0, .45);
+      border-top: 1px solid rgba(134, 239, 172, .6);
+      border-bottom: 1px solid rgba(20, 83, 45, .9);
+      pointer-events: none;
+    }
+    .ribbon-new[hidden] { display: none; }
+    /* Deja libre la esquina para la cinta mientras está visible */
+    .has-ribbon .card-emoji { margin-right: 2.75rem; }
+    .card-zoom:hover img {
+      transform: scale(1.05);
+    }
+  </style>
+<style id="tema-claro">
+/* Modo claro: mismos colores de papel y tinta que «Astronomía para todos».
+   Solo afecta al encabezado y al contenido; el cuadro de códigos para docentes sigue oscuro. */
+html[data-ue-theme="light"] { color-scheme: light; }
+html[data-ue-theme="light"] body { background: #f1f3f6; color: #14264b; }
+html[data-ue-theme="light"] header .text-slate-300, html[data-ue-theme="light"] main .text-slate-300, html[data-ue-theme="light"] main .text-slate-400 { color: #3b4a66; }
+html[data-ue-theme="light"] main .text-white, html[data-ue-theme="light"] main .text-slate-100, html[data-ue-theme="light"] main .text-slate-200 { color: #14264b; }
+html[data-ue-theme="light"] main .text-shadow-glow { text-shadow: none; }
+/* Tarjetas */
+html[data-ue-theme="light"] main .resource-card { background-color: #ffffff; border-color: #cbd2de; }
+html[data-ue-theme="light"] main .resource-card:hover { background-color: #ffffff; border-color: #c98a0f; }
+html[data-ue-theme="light"] main .group:hover .group-hover\:text-sky-400 { color: #7a4800; }
+/* Botón principal de cada tarjeta: azul tinta con texto claro */
+html[data-ue-theme="light"] main a.bg-slate-800 { background-color: #14264b; color: #ffffff; }
+html[data-ue-theme="light"] main a.bg-slate-800:hover { background-color: #ffb627; color: #0b1730; }
+/* Botones secundarios, filtros sin elegir y enlace del encabezado */
+html[data-ue-theme="light"] main .bg-transparent, html[data-ue-theme="light"] .filter-btn.bg-slate-900, html[data-ue-theme="light"] header .bg-slate-900\/80 {
+  background-color: #ffffff; color: #14264b; border: 1px solid #66758f;
+}
+html[data-ue-theme="light"] main .bg-transparent:hover, html[data-ue-theme="light"] .filter-btn.bg-slate-900:hover, html[data-ue-theme="light"] header .bg-slate-900\/80:hover {
+  background-color: #e1e6ee; color: #14264b;
+}
+/* Etiquetas de color: tonos oscuros para que se lean sobre blanco (contraste ≥ 4,5:1) */
+html[data-ue-theme="light"] main .text-sky-400 { color: #7a4800; }
+html[data-ue-theme="light"] main .text-emerald-400 { color: #065f46; }
+html[data-ue-theme="light"] main .text-violet-300 { color: #7a4800; }
+html[data-ue-theme="light"] main .text-amber-400 { color: #7a4800; }
+html[data-ue-theme="light"] main .text-indigo-400 { color: #7a4800; }
+html[data-ue-theme="light"] main .text-rose-400 { color: #9f1239; }
+html[data-ue-theme="light"] main .text-orange-300 { color: #7a4800; }
+/* Enlace de respaldo del pie (solo aparece si el pie no carga) */
+html[data-ue-theme="light"] #footer-container > div > a.text-slate-400 { color: #3b4a66; }
+html[data-ue-theme="light"] #footer-container > div > a.text-slate-400:hover { color: #14264b; }
+/* Foco: aro oscuro sobre fondo claro */
+html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; box-shadow: 0 0 0 5px rgba(255,255,255,.9) !important; }
+</style>
+<style id="a11y-base">
+/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
+:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
+</style>
+<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
+<link rel="stylesheet" href="ue/ue.css">
+<script src="ue/ue.js"></script>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- CABECERA -->
+  <header class="ue-appbar sticky top-0 z-40 py-3 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Marca del portal (misma que en las actividades; sin botón "Inicio" porque esta es la portada) -->
+      <div class="ue-brand">
+        <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+        <span class="ue-brand-sep" aria-hidden="true"></span>
+        <span class="ue-brand-text">
+          <span class="ue-brand-title">Astronomía para todos</span>
+          <span class="ue-brand-sub">DGES - EDyTIC</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+      <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ue/ue.js; iguales en todo el portal) -->
+      <div data-ue-tools></div>
+      <!-- Enlace ANEP / Uruguay Educa - EDyTIC -->
+      <a 
+        href="https://edytic.ces.edu.uy/index.php/inicio" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        class="ue-tool ue-wide-only"
+      >
+        <span>Portal Uruguay Educa - EDyTIC</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+      </a>
+      </div>
+      
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 flex-grow">
+    
+    <!-- Hero / Presentación -->
+    <section class="text-center max-w-3xl mx-auto mb-12">
+      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-sky-500/10 text-sky-400 rounded-full border border-sky-500/30">
+        Recursos de astronomía 2026
+      </span>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mt-4 mb-4 text-white leading-tight">
+        Explora los misterios <br class="hidden sm:inline"> del Cosmos
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
+        Bienvenido al portal de herramientas interactivas de astronomía. Diseñadas especialmente para estudiantes y docentes de Uruguay, estas aplicaciones combinan simulaciones físicas, gamificación y análisis didáctico.
+      </p>
+    </section>
+
+    <!-- Filtros de Categorías -->
+    <section class="flex flex-wrap justify-center gap-2 mb-10" aria-label="Filtros de recursos">
+      <button onclick="filterResources('all')" id="btn-all" aria-pressed="true" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-sky-500 text-slate-950 transition-all shadow-lg shadow-sky-500/10">
+        Todos los recursos
+      </button>
+      <button onclick="filterResources('simuladores')" id="btn-simuladores" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        🌌 Simuladores 3D
+      </button>
+      <button onclick="filterResources('modulos')" id="btn-modulos" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        📖 Módulos educativos
+      </button>
+      <button onclick="filterResources('evaluaciones')" id="btn-evaluaciones" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+        🎮 Trivias y evaluaciones
+      </button>
+    </section>
+
+    <!-- Rejilla de Recursos -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid">
+      
+      <!-- Eclipse sonoro 2027 - Sonificación accesible del eclipse anular (app en eclipse/) -->
+      <article data-category="simuladores" data-new-until="2027-02-06" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
+        <span class="ribbon-new" hidden>Nuevo</span>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 rounded-md border border-orange-500/20">Experiencia accesible</span>
+            <svg class="card-emoji" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="17" fill="#f97316"/><circle cx="18" cy="18" r="12.5" fill="#000"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Eclipse sonoro 2027 - Escucha el eclipse anular</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            El 6 de febrero de 2027 habrá un eclipse anular de Sol visible desde Uruguay. Esta aplicación lo convierte en sonido: el tono cambia a medida que la Luna cubre el Sol, con relato por voz y una simulación del disco solar. Pensada para personas ciegas y con baja visión, calcula los horarios para tu ciudad o tu ubicación. Funciona sin conexión y en seis idiomas.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="eclipse/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Escuchar el eclipse</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Sombras sonoras hasta 2100 - Eclipses de Sol y de Luna para escuchar (app en eclipses2100/) -->
+      <article data-category="simuladores" data-new-until="2027-01-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
+        <span class="ribbon-new" hidden>Nuevo</span>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 rounded-md border border-orange-500/20">Experiencia accesible</span>
+            <svg class="card-emoji" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="14" cy="18" r="11" fill="#f97316"/><circle cx="17.5" cy="16" r="9.5" fill="#000"/><path d="M28 12.5a8 8 0 0 1 0 11M31.5 9a13 13 0 0 1 0 18" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Sombras sonoras hasta 2100</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Permite escuchar todos los eclipses de Sol y de Luna visibles desde cualquier lugar del mundo entre 2020 y 2100. La melodía se vuelve más grave a medida que el astro se cubre, en proporción al porcentaje de cobertura, y un sonido propio marca el comienzo, el máximo, la totalidad o el anillo y el final. Cada eclipse se puede repasar en forma acelerada o seguir en vivo, con voz y vibración opcionales, mientras se ve el disco del Sol o de la Luna con su orientación real. Pensada para personas ciegas y con baja visión, funciona sin conexión y en seis idiomas.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="eclipses2100/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Escuchar los eclipses</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Uruguayos en el espacio - Álbum de cromos de asteroides (app en ec/asteruy/) -->
+      <article data-category="evaluaciones" data-new-until="2026-12-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
+        <span class="ribbon-new" hidden>Nuevo</span>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-violet-500/15 text-violet-300 rounded-md border border-violet-500/20">Álbum de cromos</span>
+            <span class="card-emoji text-3xl" aria-hidden="true">🌠</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Uruguayos en el espacio - Álbum de asteroides</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Entre Marte y Júpiter giran 39 asteroides cuyos nombres homenajean a astrónomas, artistas, educadores, lugares e historia del Uruguay. Cada cromo se descubre con un código misterio de 4 letras y trae los datos del asteroide, su órbita en 3D y la historia de quien lo inspira. Funciona sin conexión y en seis idiomas.
+          </p>
+          <p class="text-xs text-slate-400 leading-relaxed mt-3">
+            <strong class="text-slate-200">Para docentes:</strong> comparta el enlace al álbum y entregue los códigos como recompensa o desafío en su curso, o escóndalos en una muestra para que el público los busque.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2 flex flex-col gap-2">
+          <a href="ec/asteruy/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Abrir el álbum</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+          <button type="button" id="codes-btn" aria-haspopup="dialog" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-slate-700 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2"></rect><path stroke-linecap="round" stroke-width="2" d="M8 11V7a4 4 0 018 0v4"></path></svg>
+            <span>Descargar códigos para docentes (PDF)</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Helios - Laboratorio de actividad solar (app en mhp/) -->
+      <article data-category="simuladores" data-new-until="2026-12-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
+        <span class="ribbon-new" hidden>Nuevo</span>
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Laboratorio interactivo</span>
+            <span class="card-emoji text-3xl" aria-hidden="true">☀️</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Helios - Laboratorio de actividad solar</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Observa imágenes reales del Sol tomadas por satélites de la NASA, marca manchas y grupos solares y calcula el número de Wolf. Compara tus registros con la serie histórica de SILSO, descubre el ciclo solar y gana medallas. Funciona sin conexión y en seis idiomas.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="mhp/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Iniciar Misión Helios</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Fases Lunares -->
+      <article data-category="simuladores" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-400 rounded-md border border-indigo-500/20">Simulador 3D</span>
+            <span class="text-3xl" aria-hidden="true">🌙</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Simulador de fases lunares</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Un simulador interactivo en tres dimensiones adaptado al hemisferio sur. Manipula la posición orbital de la luna y pon a prueba tus conocimientos en astronomía de observación.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/luna001.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Iniciar simulación</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Sondas Voyager -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
+            <span class="text-3xl" aria-hidden="true">🚀</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Sondas Voyager</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Descubre en qué consisten estas "botellas al mar" cósmicas. Explora la historia y el legado de los objetos más lejanos creados por la Humanidad que viajan hacia el espacio interestelar.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/sondas_voyager.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Explorar Misión</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Contaminación lumínica -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo de contenido</span>
+            <span class="text-3xl" aria-hidden="true">🔭</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Contaminación lumínica</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Aprende sobre las consecuencias de la luz ineficiente en la salud, biodiversidad y el cielo nocturno. Incluye un módulo deslizador comparativo (antes/después) y una trivia gamificada.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/contlumv1.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Explorar módulo</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Exoplanetas -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
+            <span class="text-3xl" aria-hidden="true">🪐</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Explorador de exoplanetas</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Sumérgete en el descubrimiento de mundos más allá de nuestro Sistema Solar. Conoce los principales métodos científicos de búsqueda y pon a prueba tu destreza como exocazador.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/exoplanetas.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Explorar exoplanetas</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Movimiento general diario (MGD) -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
+            <span class="text-3xl" aria-hidden="true">🌀</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Movimiento general diario</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Estudia el viaje aparente del Sol, la Luna y las estrellas en un ciclo de 24 horas. Incluye un simulador de trazos de larga exposición (star trails) para hemisferio Sur y Norte.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/movimientogeneraldiario.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Explorar MGD</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Constelaciones, tomado de Movimiento general diario (MGD) -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
+            <span class="text-3xl" aria-hidden="true">🌌</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Constelaciones</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Explora el origen de las constelaciones y como unir estrellas para formar figuras imaginarias es tan antiguo como la Humanidad. Incluye un simulador para explorar como es en volumen el conjunto de estrellas de Orión.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/constelacionesV3.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Explorar constelaciones</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- NUEVA FICHA: Astrofotografía con celular -->
+      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Guía práctica</span>
+            <span class="text-3xl" aria-hidden="true">📱</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Astrofotografía con celular</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            ¡Convierte tu smartphone en un observatorio de bolsillo! Aprende técnicas y trucos sencillos para fotografiar la Vía Láctea, la Luna y las estrellas usando solo la cámara de tu teléfono. Anímate a registrar el paisaje astronómico de forma increíble.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="ec/astrocelular.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Ver guía</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Quiz Show -->
+      <article data-category="evaluaciones" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Trivia grupal</span>
+            <span class="text-3xl" aria-hidden="true">🏆</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Quiz Show dinámico</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Una plataforma de evaluación tipo Jeopardy para jugar en equipos en el aula. Genera dinámicamente tus preguntas utilizando planillas estándar de Excel descargables.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="quizV5.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Abrir Quiz Show</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Video Quiz -->
+      <article data-category="evaluaciones" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Video cuestionario</span>
+            <span class="text-3xl" aria-hidden="true">🎬</span>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Video quiz interactivo</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Combina contenido audiovisual con interactividad. Sube una plantilla Excel con tiempos específicos y detén automáticamente videos educativos para evaluar a tus estudiantes.
+          </p>
+        </div>
+        <div class="px-6 pb-6 pt-2">
+          <a href="video_quiz_interactivo.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
+            <span>Lanzar video quiz</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </a>
+        </div>
+      </article>
+
+    </section>
+
+  </main>
+
+  <!-- Descarga de los códigos del álbum: solo con el PIN docente.
+       El PDF se publica cifrado (AES-GCM; clave derivada del PIN con PBKDF2-SHA256).
+       Ni el PIN ni el archivo legible están en el código de esta página. -->
+  <dialog id="codes-dialog" aria-labelledby="codes-title" aria-describedby="codes-desc" class="codes-dialog">
+    <form id="codes-form" method="dialog" novalidate>
+      <h2 id="codes-title" class="text-lg font-bold text-white mb-2">Códigos para docentes</h2>
+      <p id="codes-desc" class="text-sm text-slate-300 leading-relaxed mb-4">El archivo con los códigos del álbum está reservado para docentes. Escriba el PIN de 8 números para descargarlo.</p>
+      <label for="codes-pin" class="block text-sm font-semibold text-slate-200 mb-1">PIN docente</label>
+      <input id="codes-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="codes-msg"
+        class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border-2 border-slate-500 text-white text-lg tracking-[.3em] focus:border-sky-400">
+      <p id="codes-msg" class="text-sm mt-2 min-h-[1.25rem] text-slate-300" role="status" aria-live="polite"></p>
+      <div class="flex flex-wrap justify-end gap-2 mt-4">
+        <button type="button" id="codes-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 border border-slate-600 hover:bg-slate-800">Cancelar</button>
+        <button type="submit" id="codes-ok" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500 text-slate-950 hover:bg-sky-400">Descargar PDF</button>
+      </div>
+    </form>
+  </dialog>
+  <style>
+    .codes-dialog{width:min(26rem,calc(100% - 32px));padding:24px;border-radius:16px;background:#14264b;color:#eef2fa;border:1px solid #2e4472;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+    .codes-dialog::backdrop{background:rgba(11,23,48,.75)}
+  </style>
+  <script>
+    (() => {
+      const FILE = 'ec/asteruy/docentes.bin';
+      const NAME = 'codigos-album-asteroides.pdf';
+      const dlg = document.getElementById('codes-dialog');
+      const form = document.getElementById('codes-form');
+      const pin = document.getElementById('codes-pin');
+      const msg = document.getElementById('codes-msg');
+      const ok = document.getElementById('codes-ok');
+      const say = (text, error) => { msg.textContent = text; msg.style.color = error ? '#fca5a5' : ''; pin.setAttribute('aria-invalid', String(!!error)); };
+
+      document.getElementById('codes-btn').addEventListener('click', () => {
+        pin.value = ''; say('', false); dlg.showModal(); pin.focus();
+      });
+      document.getElementById('codes-cancel').addEventListener('click', () => dlg.close());
+      pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, '').slice(0, 8); });
+
+      async function decrypt(buf, code) {
+        const b = new Uint8Array(buf);
+        const iter = new DataView(buf).getUint32(4);
+        const salt = b.slice(8, 24), iv = b.slice(24, 36), data = b.slice(36);
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const code = pin.value;
+        if (!/^\d{8}$/.test(code)) { say('El PIN tiene 8 números.', true); pin.focus(); return; }
+        if (!window.crypto || !crypto.subtle) { say('Este navegador no permite la descarga. Pruebe con otro navegador actualizado.', true); return; }
+        ok.disabled = true; say('Comprobando…', false);
+        try {
+          const res = await fetch(FILE, { cache: 'no-store' });
+          if (!res.ok) throw new Error('red');
+          const buf = await res.arrayBuffer();
+          let pdf;
+          try { pdf = await decrypt(buf, code); }
+          catch { say('PIN incorrecto. Vuelva a intentarlo.', true); pin.select(); return; }
+          const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+          const a = Object.assign(document.createElement('a'), { href: url, download: NAME });
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          say('Listo: el PDF se está descargando.', false);
+          setTimeout(() => dlg.close(), 1500);
+        } catch {
+          say('No se pudo obtener el archivo. Revise la conexión e intente de nuevo.', true);
+        } finally { ok.disabled = false; }
+      });
+    })();
+  </script>
+
+
+  <!-- Cinta "Nuevo": visible hasta el final del día indicado en data-new-until (hora local) -->
+  <script>
+    document.querySelectorAll('[data-new-until]').forEach(card => {
+      const [y, m, d] = card.dataset.newUntil.split('-').map(Number);
+      const expires = new Date(y, m - 1, d + 1); // inicio del día siguiente
+      const ribbon = card.querySelector('.ribbon-new');
+      if (ribbon && new Date() < expires) {
+        ribbon.hidden = false;
+        card.classList.add('has-ribbon');
+      }
+    });
+  </script>
+
+  <!-- Lógica de Filtrado -->
+  <script>
+    function filterResources(category) {
+      const cards = document.querySelectorAll('.resource-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+      
+      // Actualizar estado activo de los botones de filtro
+      buttons.forEach(btn => {
+        btn.className = "filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all";
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      
+      const activeBtn = document.getElementById(`btn-${category}`);
+      if(activeBtn) {
+        activeBtn.className = "filter-btn px-4 py-2 rounded-full text-xs font-bold bg-sky-500 text-slate-950 transition-all shadow-lg shadow-sky-500/10";
+        activeBtn.setAttribute('aria-pressed', 'true');
+      }
+
+      // Filtrar tarjetas con una transición suave de opacidad
+      cards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (category === 'all' || cardCat === category) {
+          card.classList.remove('hidden');
+          // Forzar reflujo de animación
+          void card.offsetWidth;
+          card.style.opacity = '1';
+        } else {
+          card.style.opacity = '0';
+          card.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+
+  <!-- Contenedor dinámico del Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Script para inyectar dinámicamente el contenido del Footer -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      fetch('https://danielgastelu.github.io/web/footer_uruguay_educa.html')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Error al cargar el footer: ' + response.statusText);
+          }
+          return response.text();
+        })
+        .then(html => {
+          document.getElementById('footer-container').innerHTML = html;
+        })
+        .catch(error => {
+          console.warn('No se pudo cargar el footer dinámico. Usando respaldo de seguridad.', error);
+          document.getElementById('footer-container').innerHTML = 
+            '<div class="w-full flex justify-center py-4"><a href="https://uruguayeduca.anep.edu.uy/" target="_blank" class="text-xs text-slate-400 hover:text-white transition-colors">Portal Uruguay Educa (enlace de respaldo)</a></div>';
+        });
+    });
+  </script>
+
+<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script id="a11y-general">
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
+  function limitar(){
+    if(!document.getAnimations) return;
+    document.getAnimations().forEach(function(a){
+      try{
+        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
+        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
+        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
+        a.effect.updateTiming({iterations: reduce?1:3});
+      }catch(e){}
+    });
+  }
+  document.addEventListener('animationstart', limitar, true);
+  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
+    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
+  function nombrar(){
+    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
+      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
+      if(el.hasAttribute('data-a11y-puntero')) return;
+      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
+      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
+    });
+    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
+  }
+  document.addEventListener('keydown', function(e){
+    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
+    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
+  });
+  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
+  function puntero(el){
+    if(el.__mira) return; el.__mira=true;
+    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
+    var x=.5,y=.5, m=document.createElement('div');
+    m.setAttribute('aria-hidden','true');
+    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
+    document.body.appendChild(m);
+    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
+    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
+      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
+    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
+    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
+    el.addEventListener('keydown',function(e){
+      var s=e.shiftKey?.05:.01, k=e.key;
+      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
+      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
+      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
+      else return;
+      e.preventDefault(); show();
+    });
+  }
+  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
+  document.addEventListener('focusin', function(e){
+    var el=e.target; if(!el.getBoundingClientRect) return;
+    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
+    document.querySelectorAll('body *').forEach(function(b){
+      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
+      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
+      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
+      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
+    });
+    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
+  });
+  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
+  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
+   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
+   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
+    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
+  });
+  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  addEventListener('load',limitar);
+})();
+</script>
+<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+</body>
+</html>

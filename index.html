@@ -1,477 +1,417 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" class="portal">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal de astronomía - Recursos educativos</title>
-  
-
-  <!-- Tailwind CSS -->
-  <script src="ue/vendor/tailwindcss/tailwindcss-play-3.4.5.js"></script>
-  <!-- Paleta y tipografías del portal para las clases de Tailwind (ver ue/ue-tailwind.js) -->
-  <script src="ue/ue-tailwind.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <title>Astronomía para todos · Uruguay Educa</title>
+  <meta name="description" content="Simuladores, laboratorios, lecturas y juegos de astronomía y astronáutica hechos en Uruguay, para aprender en clase, en casa o por pura curiosidad.">
+  <meta name="theme-color" content="#0b1730">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/astro.css">
   <script>
-    /* Grises = tinta del portal (valores fijos: el modo claro lo resuelve la capa «html[data-ue-theme="light"]» de esta página);
-       todos los colores de acento = ámbar del portal */
-    tailwind.config = UE_TW.config({ fixed: true });
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
   </script>
-  
-<style>
-    body {
-      font-family: var(--ue-font-ui);
-      background-color: #0b1730;
-      background-image:
-          radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
-          radial-gradient(white, rgba(255,255,255,.1) 1.5px, transparent 3.5px);
-      background-size: 350px 350px, 200px 200px;
-      background-position: 0 0, 40px 60px;
-    }
-    .text-shadow-glow {
-      text-shadow: 0 0 15px rgba(255, 200, 90, 0.5);
-    }
-    /* Cinta diagonal "Nuevo" (esquina superior derecha) */
-    .ribbon-new {
-      position: absolute;
-      top: 18px;
-      right: -38px;
-      z-index: 10;
-      width: 150px;
-      padding: 5px 0;
-      transform: rotate(45deg);
-      background: #15803d;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-      text-align: center;
-      box-shadow: 0 0 14px rgba(34, 197, 94, .55), 0 2px 6px rgba(0, 0, 0, .45);
-      border-top: 1px solid rgba(134, 239, 172, .6);
-      border-bottom: 1px solid rgba(20, 83, 45, .9);
-      pointer-events: none;
-    }
-    .ribbon-new[hidden] { display: none; }
-    /* Deja libre la esquina para la cinta mientras está visible */
-    .has-ribbon .card-emoji { margin-right: 2.75rem; }
-    .card-zoom:hover img {
-      transform: scale(1.05);
-    }
-  </style>
-<style id="tema-claro">
-/* Modo claro: mismos colores de papel y tinta que «Astronomía para todos».
-   Solo afecta al encabezado y al contenido; el cuadro de códigos para docentes sigue oscuro. */
-html[data-ue-theme="light"] { color-scheme: light; }
-html[data-ue-theme="light"] body { background: #f1f3f6; color: #14264b; }
-html[data-ue-theme="light"] header .text-slate-300, html[data-ue-theme="light"] main .text-slate-300, html[data-ue-theme="light"] main .text-slate-400 { color: #3b4a66; }
-html[data-ue-theme="light"] main .text-white, html[data-ue-theme="light"] main .text-slate-100, html[data-ue-theme="light"] main .text-slate-200 { color: #14264b; }
-html[data-ue-theme="light"] main .text-shadow-glow { text-shadow: none; }
-/* Tarjetas */
-html[data-ue-theme="light"] main .resource-card { background-color: #ffffff; border-color: #cbd2de; }
-html[data-ue-theme="light"] main .resource-card:hover { background-color: #ffffff; border-color: #c98a0f; }
-html[data-ue-theme="light"] main .group:hover .group-hover\:text-sky-400 { color: #7a4800; }
-/* Botón principal de cada tarjeta: azul tinta con texto claro */
-html[data-ue-theme="light"] main a.bg-slate-800 { background-color: #14264b; color: #ffffff; }
-html[data-ue-theme="light"] main a.bg-slate-800:hover { background-color: #ffb627; color: #0b1730; }
-/* Botones secundarios, filtros sin elegir y enlace del encabezado */
-html[data-ue-theme="light"] main .bg-transparent, html[data-ue-theme="light"] .filter-btn.bg-slate-900, html[data-ue-theme="light"] header .bg-slate-900\/80 {
-  background-color: #ffffff; color: #14264b; border: 1px solid #66758f;
-}
-html[data-ue-theme="light"] main .bg-transparent:hover, html[data-ue-theme="light"] .filter-btn.bg-slate-900:hover, html[data-ue-theme="light"] header .bg-slate-900\/80:hover {
-  background-color: #e1e6ee; color: #14264b;
-}
-/* Etiquetas de color: tonos oscuros para que se lean sobre blanco (contraste ≥ 4,5:1) */
-html[data-ue-theme="light"] main .text-sky-400 { color: #7a4800; }
-html[data-ue-theme="light"] main .text-emerald-400 { color: #065f46; }
-html[data-ue-theme="light"] main .text-violet-300 { color: #7a4800; }
-html[data-ue-theme="light"] main .text-amber-400 { color: #7a4800; }
-html[data-ue-theme="light"] main .text-indigo-400 { color: #7a4800; }
-html[data-ue-theme="light"] main .text-rose-400 { color: #9f1239; }
-html[data-ue-theme="light"] main .text-orange-300 { color: #7a4800; }
-/* Enlace de respaldo del pie (solo aparece si el pie no carga) */
-html[data-ue-theme="light"] #footer-container > div > a.text-slate-400 { color: #3b4a66; }
-html[data-ue-theme="light"] #footer-container > div > a.text-slate-400:hover { color: #14264b; }
-/* Foco: aro oscuro sobre fondo claro */
-html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; box-shadow: 0 0 0 5px rgba(255,255,255,.9) !important; }
-</style>
-<style id="a11y-base">
-/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
-:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
-.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
-</style>
-<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
-<link rel="stylesheet" href="ue/ue.css">
-<script src="ue/ue.js"></script>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-slate-950">
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <!-- CABECERA -->
-  <header class="ue-appbar sticky top-0 z-40 py-3 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
-      
-      <!-- Marca del portal (misma que en las actividades; sin botón "Inicio" porque esta es la portada) -->
+  <!-- Íconos (trazo de 1,75 en una grilla de 24) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-sonda" viewBox="0 0 24 24"><path d="M3.5 9.5a8 8 0 0 0 11 11"/><path d="M3.5 9.5l11 11"/><path d="M9 15l3.5-3.5"/><circle cx="13.5" cy="10.5" r="1.4"/><path d="M15.5 8.5l3-3M16.5 3.5l4 4"/></symbol>
+    <symbol id="i-farol" viewBox="0 0 24 24"><path d="M7 21V8a4 4 0 0 1 4-4h3"/><path d="M13 4h6l-1.5 3h-3z"/><path d="M16 10v2.5M13 11.5l-1.2 1.8M19 11.5l1.2 1.8"/><path d="M4 21h6"/></symbol>
+    <symbol id="i-planeta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M5.4 15.6C2.7 17.5 1.6 19.3 2.3 20.2c1.2 1.6 7.3-.9 13.6-5.6s10.3-9.9 9.1-11.5c-.7-.9-2.8-.6-5.6.7"/><circle cx="4" cy="5" r=".6" fill="currentColor"/></symbol>
+    <symbol id="i-constelacion" viewBox="0 0 24 24"><circle cx="5" cy="18" r="1.6"/><circle cx="10" cy="8.5" r="1.6"/><circle cx="17" cy="11.5" r="1.6"/><circle cx="19" cy="4" r="1.6"/><path d="M5.8 16.5 9.2 10M11.6 9.1l3.9 1.8M17.4 9.9l1.2-4.3"/></symbol>
+    <symbol id="i-trazos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 7.5a4.5 4.5 0 0 1 4.5 4.5M12 4a8 8 0 0 1 8 8M7.5 12a4.5 4.5 0 0 0 4.5 4.5M4 12a8 8 0 0 0 8 8"/></symbol>
+    <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="10" r="3"/><path d="M10.5 18h3"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/><circle cx="10.6" cy="11.2" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-luna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17a4.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
+    <symbol id="i-cromo" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M9 8.6c1.3-1.8 4.3-2 5.6-.5s.9 4-1.1 4.9-4.6.4-4.7-1.4c0-1 .5-1.9.2-3z"/><path d="M8 17h8"/></symbol>
+    <symbol id="i-tablero" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16M15 4v16"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13.5" height="13" rx="2"/><path d="M16 10.5l5.5-3.2v9.4L16 13.5z"/><path d="M7.5 9.5v5l4-2.5z"/></symbol>
+    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></symbol>
+  </svg>
+
+  <header class="barra">
+    <div class="wrap barra-in">
       <div class="ue-brand">
         <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
         <span class="ue-brand-sep" aria-hidden="true"></span>
         <span class="ue-brand-text">
           <span class="ue-brand-title">Astronomía para todos</span>
-          <span class="ue-brand-sub">DGES - EDyTIC</span>
+          <span class="ue-brand-sub">DGES · EDyTIC</span>
         </span>
       </div>
-
-      <div class="flex items-center gap-2">
-      <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ue/ue.js; iguales en todo el portal) -->
-      <div data-ue-tools></div>
-      <!-- Enlace ANEP / Uruguay Educa - EDyTIC -->
-      <a 
-        href="https://edytic.ces.edu.uy/index.php/inicio" 
-        target="_blank" 
-        rel="noopener noreferrer" 
-        class="ue-tool ue-wide-only"
-      >
-        <span>Portal Uruguay Educa - EDyTIC</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-      </a>
+      <div class="barra-acciones">
+        <div class="busca">
+          <button type="button" class="l-tema busca-btn" aria-expanded="false" aria-controls="busca-panel" title="Buscar recursos (tecla /)">
+            <svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg><span class="l-tema-txt">Buscar</span>
+          </button>
+          <form class="busca-panel" id="busca-panel" action="buscador.html" method="get" role="search" hidden>
+            <label for="busca-q">Buscar recursos por título</label>
+            <div class="busca-fila">
+              <input id="busca-q" name="q" type="search" autocomplete="off" placeholder="Por ejemplo: eclipse, Luna…" aria-describedby="busca-ayuda">
+              <button type="submit" class="busca-ir" aria-label="Buscar"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg></button>
+            </div>
+            <p class="busca-ayuda" id="busca-ayuda">Al menos 4 letras. Busca en recursos, videos, audios y libros libres.</p>
+            <a class="busca-todo" href="buscador.html">Abrir el buscador con filtros</a>
+          </form>
+        </div>
+        <a class="l-medallas" href="medallero.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3h8l-2 6h-4z"/><circle cx="12" cy="15" r="6"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="l-tema-txt">Mi medallero</span></a>
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+        <a class="barra-link" href="https://edytic.ces.edu.uy/index.php/inicio" target="_blank" rel="noopener noreferrer">
+          <span><span class="largo">Portal </span>EDyTIC</span>
+          <svg class="ico" aria-hidden="true"><use href="#i-externo"/></svg>
+          <span class="visually-hidden">(se abre en una pestaña nueva)</span>
+        </a>
       </div>
-      
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 flex-grow">
-    
-    <!-- Hero / Presentación -->
-    <section class="text-center max-w-3xl mx-auto mb-12">
-      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-sky-500/10 text-sky-400 rounded-full border border-sky-500/30">
-        Recursos de astronomía 2026
-      </span>
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mt-4 mb-4 text-white leading-tight">
-        Explora los misterios <br class="hidden sm:inline"> del Cosmos
-      </h1>
-      <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-2xl mx-auto">
-        Bienvenido al portal de herramientas interactivas de astronomía. Diseñadas especialmente para estudiantes y docentes de Uruguay, estas aplicaciones combinan simulaciones físicas, gamificación y análisis didáctico.
-      </p>
+  <main id="contenido">
+    <section class="portada" aria-labelledby="titulo">
+      <div class="wrap portada-grid">
+        <div class="portada-texto">
+          <h1 id="titulo">Astronomía para todos <em>desde el cielo del sur</em></h1>
+          <p class="lead">Simuladores, laboratorios y juegos de astronomía hechos en Uruguay, para aprender en clase, en casa o por pura curiosidad.</p>
+          <div class="portada-acciones">
+            <a class="btn btn-primary" href="ec/astronomia.html">Descubre qué es la astronomía <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+            <a class="btn btn-ghost" href="#temas">Ver todas las actividades</a>
+          </div>
+        </div>
+
+        <div class="portada-foto">
+          <img src="img/fotos/vlt-via-lactea-640.webp" srcset="img/fotos/vlt-via-lactea-640.webp 640w, img/fotos/vlt-via-lactea-1280.webp 1280w" sizes="(min-width: 56rem) 34rem, calc(100vw - 2rem)" width="1280" height="1236" alt="Los telescopios del Observatorio Paranal, en Chile, bajo el centro de la Vía Láctea en el cielo del sur." fetchpriority="high">
+        </div>
+      </div>
     </section>
 
-    <!-- Filtros de Categorías -->
-    <section class="flex flex-wrap justify-center gap-2 mb-10" aria-label="Filtros de recursos">
-      <button onclick="filterResources('all')" id="btn-all" aria-pressed="true" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-sky-500 text-slate-950 transition-all shadow-lg shadow-sky-500/10">
-        Todos los recursos
-      </button>
-      <button onclick="filterResources('simuladores')" id="btn-simuladores" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        🌌 Simuladores 3D
-      </button>
-      <button onclick="filterResources('modulos')" id="btn-modulos" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        📖 Módulos educativos
-      </button>
-      <button onclick="filterResources('evaluaciones')" id="btn-evaluaciones" aria-pressed="false" class="filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-        🎮 Trivias y evaluaciones
-      </button>
+    <nav class="indice" aria-label="Secciones de la portada">
+      <ul class="wrap">
+        <li><a href="#empeza">Empieza aquí</a></li>
+        <li><a href="#temas">Temas<span class="indice-n">7</span></a></li>
+        <li><a href="#laboratorios">Laboratorios y juegos<span class="indice-n">4</span></a></li>
+        <li><a href="#sur">Encuentra el sur</a></li>
+        <li><a href="#docentes">Para docentes<span class="indice-n">4</span></a></li>
+        <li><a href="#grandes-ideas">Grandes ideas<span class="indice-n">20</span></a></li>
+      </ul>
+    </nav>
+    <section class="seccion" id="empeza" aria-labelledby="empeza-t">
+      <div class="wrap">
+        <div class="seccion-cab">
+          <h2 id="empeza-t">Empieza aquí</h2>
+          <p>Si es tu primera vez, comienza por lo esencial: qué estudia la astronomía y cómo sabemos lo que sabemos del cielo.</p>
+        </div>
+        <article class="hoja">
+          <div class="hoja-texto">
+            <h3>¿Qué es la astronomía?</h3>
+            <p>Una ciencia que empezó mirando hacia arriba. Qué estudia, en qué se diferencia de la astrología y cómo se construye el conocimiento sobre el cielo, con la mirada puesta en Uruguay y la región.</p>
+            <ul class="hoja-datos" aria-label="Datos de la guía">
+              <li class="dato">Lectura interactiva</li>
+              <li class="dato">15 minutos</li>
+              <li class="dato">Trivia al final</li>
+            </ul>
+            <a class="btn btn-primary" href="ec/astronomia.html">Abrir la guía <svg class="ico" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+          </div>
+          <div>
+            <p class="hoja-lista-t" id="en-guia">En esta guía vas a…</p>
+            <ol class="hoja-lista" aria-labelledby="en-guia">
+              <li>Anotar qué piensas antes de empezar, y revisarlo al final.</li>
+              <li>Distinguir astronomía de astrología con un detector de pseudociencia.</li>
+              <li>Seguir cómo el Sol pasó al centro: del ojo al telescopio espacial.</li>
+              <li>Conocer la astronomía que se hace en Uruguay y la región.</li>
+            </ol>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <!-- Rejilla de Recursos -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="resources-grid">
-      
-      <!-- Eclipse sonoro 2027 - Sonificación accesible del eclipse anular (app en eclipse/) -->
-      <article data-category="simuladores" data-new-until="2027-02-06" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
-        <span class="ribbon-new" hidden>Nuevo</span>
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 rounded-md border border-orange-500/20">Experiencia accesible</span>
-            <svg class="card-emoji" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="18" cy="18" r="17" fill="#f97316"/><circle cx="18" cy="18" r="12.5" fill="#000"/></svg>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Eclipse sonoro 2027 - Escucha el eclipse anular</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            El 6 de febrero de 2027 habrá un eclipse anular de Sol visible desde Uruguay. Esta aplicación lo convierte en sonido: el tono cambia a medida que la Luna cubre el Sol, con relato por voz y una simulación del disco solar. Pensada para personas ciegas y con baja visión, calcula los horarios para tu ciudad o tu ubicación. Funciona sin conexión y en seis idiomas.
-          </p>
+    <section class="seccion" id="temas" aria-labelledby="temas-t">
+      <div class="wrap">
+        <div class="seccion-cab">
+          <h2 id="temas-t">Temas</h2>
+          <p>Lecturas interactivas con simuladores y preguntas para comprobar lo que aprendiste.</p>
         </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="eclipse/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Escuchar el eclipse</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Sombras sonoras hasta 2100 - Eclipses de Sol y de Luna para escuchar (app en eclipses2100/) -->
-      <article data-category="simuladores" data-new-until="2027-01-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
-        <span class="ribbon-new" hidden>Nuevo</span>
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-orange-500/15 text-orange-300 rounded-md border border-orange-500/20">Experiencia accesible</span>
-            <svg class="card-emoji" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle cx="14" cy="18" r="11" fill="#f97316"/><circle cx="17.5" cy="16" r="9.5" fill="#000"/><path d="M28 12.5a8 8 0 0 1 0 11M31.5 9a13 13 0 0 1 0 18" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/></svg>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Sombras sonoras hasta 2100</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Permite escuchar todos los eclipses de Sol y de Luna visibles desde cualquier lugar del mundo entre 2020 y 2100. La melodía se vuelve más grave a medida que el astro se cubre, en proporción al porcentaje de cobertura, y un sonido propio marca el comienzo, el máximo, la totalidad o el anillo y el final. Cada eclipse se puede repasar en forma acelerada o seguir en vivo, con voz y vibración opcionales, mientras se ve el disco del Sol o de la Luna con su orientación real. Pensada para personas ciegas y con baja visión, funciona sin conexión y en seis idiomas.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="eclipses2100/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Escuchar los eclipses</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Uruguayos en el espacio - Álbum de cromos de asteroides (app en ec/asteruy/) -->
-      <article data-category="evaluaciones" data-new-until="2026-12-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
-        <span class="ribbon-new" hidden>Nuevo</span>
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-violet-500/15 text-violet-300 rounded-md border border-violet-500/20">Álbum de cromos</span>
-            <span class="card-emoji text-3xl" aria-hidden="true">🌠</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Uruguayos en el espacio - Álbum de asteroides</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Entre Marte y Júpiter giran 39 asteroides cuyos nombres homenajean a astrónomas, artistas, educadores, lugares e historia del Uruguay. Cada cromo se descubre con un código misterio de 4 letras y trae los datos del asteroide, su órbita en 3D y la historia de quien lo inspira. Funciona sin conexión y en seis idiomas.
-          </p>
-          <p class="text-xs text-slate-400 leading-relaxed mt-3">
-            <strong class="text-slate-200">Para docentes:</strong> comparta el enlace al álbum y entregue los códigos como recompensa o desafío en su curso, o escóndalos en una muestra para que el público los busque.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2 flex flex-col gap-2">
-          <a href="ec/asteruy/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Abrir el álbum</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-          <button type="button" id="codes-btn" aria-haspopup="dialog" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-transparent hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-slate-700 transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" stroke-width="2"></rect><path stroke-linecap="round" stroke-width="2" d="M8 11V7a4 4 0 018 0v4"></path></svg>
-            <span>Descargar códigos para docentes (PDF)</span>
-          </button>
-        </div>
-      </article>
-
-      <!-- Helios - Laboratorio de actividad solar (app en mhp/) -->
-      <article data-category="simuladores" data-new-until="2026-12-31" class="resource-card relative group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <!-- Cinta "Nuevo": oculta por defecto; el script la muestra hasta la fecha de data-new-until (inclusive) -->
-        <span class="ribbon-new" hidden>Nuevo</span>
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Laboratorio interactivo</span>
-            <span class="card-emoji text-3xl" aria-hidden="true">☀️</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Helios - Laboratorio de actividad solar</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Observa imágenes reales del Sol tomadas por satélites de la NASA, marca manchas y grupos solares y calcula el número de Wolf. Compara tus registros con la serie histórica de SILSO, descubre el ciclo solar y gana medallas. Funciona sin conexión y en seis idiomas.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="mhp/index.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Iniciar Misión Helios</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Fases Lunares -->
-      <article data-category="simuladores" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/15 text-indigo-400 rounded-md border border-indigo-500/20">Simulador 3D</span>
-            <span class="text-3xl" aria-hidden="true">🌙</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Simulador de fases lunares</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Un simulador interactivo en tres dimensiones adaptado al hemisferio sur. Manipula la posición orbital de la luna y pon a prueba tus conocimientos en astronomía de observación.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/luna001.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Iniciar simulación</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Sondas Voyager -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
-            <span class="text-3xl" aria-hidden="true">🚀</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Sondas Voyager</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Descubre en qué consisten estas "botellas al mar" cósmicas. Explora la historia y el legado de los objetos más lejanos creados por la Humanidad que viajan hacia el espacio interestelar.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/sondas_voyager.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Explorar Misión</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Contaminación lumínica -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo de contenido</span>
-            <span class="text-3xl" aria-hidden="true">🔭</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Contaminación lumínica</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Aprende sobre las consecuencias de la luz ineficiente en la salud, biodiversidad y el cielo nocturno. Incluye un módulo deslizador comparativo (antes/después) y una trivia gamificada.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/contlumv1.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Explorar módulo</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Exoplanetas -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
-            <span class="text-3xl" aria-hidden="true">🪐</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Explorador de exoplanetas</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Sumérgete en el descubrimiento de mundos más allá de nuestro Sistema Solar. Conoce los principales métodos científicos de búsqueda y pon a prueba tu destreza como exocazador.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/exoplanetas.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Explorar exoplanetas</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Movimiento general diario (MGD) -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
-            <span class="text-3xl" aria-hidden="true">🌀</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Movimiento general diario</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Estudia el viaje aparente del Sol, la Luna y las estrellas en un ciclo de 24 horas. Incluye un simulador de trazos de larga exposición (star trails) para hemisferio Sur y Norte.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/movimientogeneraldiario.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Explorar MGD</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Constelaciones, tomado de Movimiento general diario (MGD) -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Módulo interactivo</span>
-            <span class="text-3xl" aria-hidden="true">🌌</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Constelaciones</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Explora el origen de las constelaciones y como unir estrellas para formar figuras imaginarias es tan antiguo como la Humanidad. Incluye un simulador para explorar como es en volumen el conjunto de estrellas de Orión.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/constelacionesV3.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Explorar constelaciones</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- NUEVA FICHA: Astrofotografía con celular -->
-      <article data-category="modulos" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Guía práctica</span>
-            <span class="text-3xl" aria-hidden="true">📱</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Astrofotografía con celular</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            ¡Convierte tu smartphone en un observatorio de bolsillo! Aprende técnicas y trucos sencillos para fotografiar la Vía Láctea, la Luna y las estrellas usando solo la cámara de tu teléfono. Anímate a registrar el paisaje astronómico de forma increíble.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="ec/astrocelular.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Ver guía</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Quiz Show -->
-      <article data-category="evaluaciones" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Trivia grupal</span>
-            <span class="text-3xl" aria-hidden="true">🏆</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Quiz Show dinámico</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Una plataforma de evaluación tipo Jeopardy para jugar en equipos en el aula. Genera dinámicamente tus preguntas utilizando planillas estándar de Excel descargables.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="quizV5.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Abrir Quiz Show</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
-      <!-- Video Quiz -->
-      <article data-category="evaluaciones" class="resource-card group bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 rounded-2xl overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:border-sky-500/30 flex flex-col justify-between">
-        <div class="p-6">
-          <div class="flex items-center justify-between mb-4">
-            <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 rounded-md border border-amber-500/20">Video cuestionario</span>
-            <span class="text-3xl" aria-hidden="true">🎬</span>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-sky-400 transition-colors">Video quiz interactivo</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Combina contenido audiovisual con interactividad. Sube una plantilla Excel con tiempos específicos y detén automáticamente videos educativos para evaluar a tus estudiantes.
-          </p>
-        </div>
-        <div class="px-6 pb-6 pt-2">
-          <a href="video_quiz_interactivo.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-sky-500 hover:text-slate-950 text-white text-xs font-bold rounded-xl transition-all shadow-md group-hover:shadow-sky-500/5">
-            <span>Lanzar video quiz</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          </a>
-        </div>
-      </article>
-
+        <ul class="registro dos">
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/nebra-640.webp" width="640" height="630" alt="El disco celeste de Nebra, de bronce y oro, con el Sol o la Luna llena, una luna creciente y estrellas." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/biia11to16version.html">Los orígenes de la observación del cielo<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Cómo la humanidad empezó a mirar el cielo: constelaciones de distintas culturas, calendarios para sembrar y navegación con las estrellas.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Historia</li><li class="dato">Trivia</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/voyager-jpl-640.webp" width="640" height="640" alt="Una de las sondas Voyager durante las pruebas en el laboratorio de la NASA, en 1977." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/sondas_voyager.html">Sondas Voyager<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Qué son estas «botellas al mar» cósmicas, su historia y su legado: los objetos hechos por la humanidad que más lejos llegaron.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Astronáutica</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/cielo-contaminado-640.webp" width="640" height="640" alt="El resplandor naranja de una ciudad tapa las estrellas sobre el horizonte." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/contlumv1.html">Contaminación lumínica<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Cómo la luz mal usada afecta la salud, la biodiversidad y el cielo nocturno. Con un comparador antes/después y una trivia.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Comparador</li><li class="dato">Trivia</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/kepler-640.webp" width="640" height="640" alt="El telescopio espacial Kepler, que encontró miles de exoplanetas, antes de su lanzamiento." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/exoplanetas.html">Exoplanetas<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Mundos más allá del sistema solar: cómo se buscan y qué métodos usa la ciencia. Al final, pon a prueba tu destreza para encontrarlos.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Desafío</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/orion-640.webp" width="640" height="640" alt="La constelación de Orión fotografiada con larga exposición." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/constelacionesV3.html">Constelaciones<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Por qué unir estrellas en figuras es tan antiguo como la humanidad, y cómo se ven en volumen las estrellas de Orión.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Simulador 3D</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/estelas-alma-640.webp" width="640" height="640" alt="Estelas de estrellas girando alrededor del polo sur celeste sobre las antenas de ALMA, en Chile." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/movimientogeneraldiario.html">Movimiento general diario<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>El recorrido aparente del Sol, la Luna y las estrellas en 24 horas, con un simulador de trazos de estrellas como en una foto de larga exposición.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Simulador</li><li class="dato">Hemisferio sur y norte</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/paranal-noche-640.webp" width="640" height="640" alt="Cielo estrellado sobre el desierto de Atacama visto desde el Observatorio Paranal." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/astrocelular.html">Astrofotografía con celular<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Técnicas sencillas para fotografiar la Luna, las estrellas y la Vía Láctea con la cámara de tu teléfono.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Guía práctica</li></ul>
+          </li>
+        </ul>
+      </div>
     </section>
 
+    <section class="seccion" id="laboratorios" aria-labelledby="laboratorios-t">
+      <div class="wrap">
+        <div class="seccion-cab">
+          <h2 id="laboratorios-t">Laboratorios y juegos</h2>
+          <p>Trabaja con datos reales, mueve la Luna, completa un álbum o junta medallas con las trivias.</p>
+        </div>
+        <ul class="registro dos">
+          <li class="entrada" data-new-until="2027-02-06">
+            <span class="entrada-foto"><img src="eclipse/img/fotos/anillo-hinode-2011.jpg" width="800" height="800" alt="Anillo de fuego: un aro de luz anaranjada rodea por completo el disco negro de la Luna." loading="lazy" decoding="async"></span>
+            <h3><a href="eclipse/index.html">Eclipse sonoro 2027<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>El 6 de febrero de 2027 habrá un eclipse anular de Sol. Escúchalo: el tono cambia a medida que la Luna cubre el Sol, con relato por voz y horarios para tu ciudad. Pensada para personas ciegas y con baja visión.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Accesible</li><li class="dato">6 idiomas</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2027-01-31">
+            <span class="entrada-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="6.5"/><path d="M11.5 6.5a6.5 6.5 0 0 1 0 11" fill="currentColor" stroke="none"/><path d="M18 9a4.5 4.5 0 0 1 0 6M20.5 6.5a8 8 0 0 1 0 11"/></svg></span>
+            <h3><a href="eclipses2100/index.html">Sombras sonoras hasta 2100<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Escucha todos los eclipses de Sol y de Luna visibles desde cualquier lugar del mundo entre 2020 y 2100. La melodía se vuelve más grave a medida que el astro se cubre y un sonido propio marca el comienzo, el máximo y el final. Pensada para personas ciegas y con baja visión.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Accesible</li><li class="dato">6 idiomas</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2027-01-31">
+            <span class="entrada-foto"><img src="sims/SeleneDrive/img/sd-cresta.jpg" width="1280" height="720" alt="El rover lunar sobre la Cresta de Conexión, con las paredes del cráter Shackleton al fondo." loading="lazy" decoding="async"></span>
+            <h3><a href="sims/SeleneDrive/index.html">SeleneDrive 90S<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Conduce un rover sobre el relieve real del Polo Sur de la Luna, medido por la sonda LRO. Cumple misiones del punto A al punto B con la gravedad lunar, cuida la batería y explora cráteres en sombra permanente.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Simulador 3D</li><li class="dato">Relieve real</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2027-01-31">
+            <span class="entrada-foto"><img src="naipes/img/jupiter.jpg" width="1024" height="1024" alt="El planeta Júpiter con sus bandas de nubes." loading="lazy" decoding="async"></span>
+            <h3><a href="naipes/index.html">Cartas astronómicas<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Un duelo de datos con 30 astros del Sistema Solar para jugar entre dos celulares, que se invitan con un código QR. También se puede practicar contra la computadora, ver el catálogo e imprimir los naipes. Naipes y mecánica del Prof. Adrián Basedas.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Juego de naipes</li><li class="dato">2 celulares</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2026-12-31">
+            <span class="entrada-ico"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3h8l-2 6h-4z"/><circle cx="12" cy="15" r="6"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg></span>
+            <h3><a href="medallero.html">Mi medallero<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Gana medallas de bronce, plata y oro con las trivias de las guías, desbloquea logros y sube de rango, de Polvo de estrellas a Supercúmulo. Descarga un resumen en PDF para tu docente.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">27 trivias</li><li class="dato">Resumen en PDF</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2026-12-31">
+            <span class="entrada-foto"><img src="img/fotos/sol-manchas-640.webp" width="640" height="640" alt="El Sol con un grupo de manchas solares visible cerca del centro." loading="lazy" decoding="async"></span>
+            <h3><a href="mhp/index.html">Misión Helios<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Marca manchas solares en imágenes reales tomadas desde el espacio, calcula el número de Wolf y compáralo con la serie histórica SILSO. Ganas medallas por el camino.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Laboratorio</li><li class="dato">6 idiomas</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-foto"><img src="img/fotos/luna-llena-640.webp" width="640" height="640" alt="La Luna llena con sus mares y cráteres." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/luna001.html">Fases de la Luna<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Mueve la Luna en su órbita y observa cómo cambia su fase vista desde el hemisferio sur. Después, pon a prueba lo que observaste.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Simulador 3D</li><li class="dato">Hemisferio sur</li></ul>
+          </li>
+          <li class="entrada" data-new-until="2026-12-31">
+            <span class="entrada-foto"><img src="img/fotos/bennu-640.webp" width="640" height="640" alt="El asteroide Bennu fotografiado por la sonda OSIRIS-REx." loading="lazy" decoding="async"></span>
+            <h3><a href="ec/asteruy/index.html">Uruguayos en el espacio<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>39 asteroides llevan nombres de astrónomas, artistas, docentes, lugares e historia del Uruguay. Desbloquea cada cromo con un código de 4 letras: te los da tu docente o los encuentras en ferias de ciencia.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato dato-nuevo" hidden>Nuevo</li><li class="dato">Álbum de cromos</li><li class="dato">6 idiomas</li></ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion sur" id="sur" aria-labelledby="sur-t">
+      <div class="wrap sur-grid">
+        <div class="sur-texto">
+          <h2 id="sur-t">Encuentra el sur con la Cruz del Sur</h2>
+          <p class="sur-lead">Desde Uruguay, la Cruz del Sur nunca se oculta: está en el cielo todas las noches del año. Con ella puedes encontrar el sur sin brújula.</p>
+          <ol class="sur-pasos">
+            <li><span><strong>Busca la cruz.</strong> Cuatro estrellas brillantes en forma de cometa y, a su lado, dos estrellas aún más brillantes: los punteros, Alfa y Beta Centauri.</span></li>
+            <li><span><strong>Prolonga el palo largo.</strong> Mide la distancia de Gacrux a Acrux y extiéndela unas cuatro veces y media en dirección hacia la estrella de la base de la Cruz.</span></li>
+            <li><span><strong>Ese punto sin estrellas es el polo sur celeste.</strong>  Justo debajo, proyectando verticalmente hacia abajo al horizonte, está el punto cardinal sur.</span></li>
+          </ol>
+          <p class="sur-sigue">Para ver cómo gira el cielo alrededor de ese punto, abre <a href="ec/movimientogeneraldiario.html">Movimiento general diario</a>.</p>
+        </div>
+        <figure class="carta">
+          <svg viewBox="0 0 360 330" role="img" aria-labelledby="carta-t carta-d">
+            <title id="carta-t">Carta de la Cruz del Sur</title>
+            <desc id="carta-d">Las cinco estrellas de la Cruz del Sur (Gacrux, Mimosa, Imai, Ginan y Acrux) y, a su izquierda, los punteros Alfa y Beta Centauri. Una línea punteada sigue el palo largo de la cruz hacia abajo, en dirección al polo sur celeste.</desc>
+            <g class="reticula">
+              <path d="M0 34H360M0 82H360M0 130H360"/>
+              <path d="M111 0V250M229 0V250M288.5 0V250"/>
+            </g>
+            <text class="reticula-txt" x="152" y="78">−60°</text>
+            <text class="reticula-txt" x="152" y="30">−57°</text>
+            <text class="reticula-txt" x="152" y="126">−63°</text>
+
+            <line class="linea" x1="33.2" y1="95.3" x2="103.6" y2="87.9" style="--len:71;--d:.9s"/>
+            <line class="linea" x1="286.2" y1="35.8" x2="295.1" y2="131.6" style="--len:97;--d:.2s"/>
+            <line class="linea" x1="253.5" y1="77" x2="317.7" y2="62" style="--len:66;--d:.55s"/>
+
+            <g class="polo-guia">
+              <line class="polo" x1="297" y1="148" x2="309.5" y2="286"/>
+              <path class="polo" d="M303 278l6.5 9 5-10" style="stroke-dasharray:none"/>
+            </g>
+
+            <circle class="anillo" cx="295.1" cy="131.6" r="11"/>
+            <circle class="estrella" cx="33.2" cy="95.3" r="7"/>
+            <circle class="estrella" cx="103.6" cy="87.9" r="5.8"/>
+            <circle class="estrella" cx="295.1" cy="131.6" r="5.6"/>
+            <circle class="estrella" cx="253.5" cy="77" r="4.8"/>
+            <circle class="estrella calida" cx="286.2" cy="35.8" r="4.4"/>
+            <circle class="estrella" cx="317.7" cy="62" r="2.8"/>
+            <circle class="estrella" cx="305.5" cy="88.4" r="2"/>
+
+            <text class="nombre" x="297" y="33">Gacrux</text>
+            <text class="nombre" x="243" y="81" text-anchor="end">Mimosa</text>
+            <text class="nombre" x="325" y="60">Imai</text>
+            <text class="nombre-sec" x="313" y="98">Ginan</text>
+            <text class="nombre" x="280" y="136" text-anchor="end">Acrux</text>
+            <text class="nombre" x="10" y="120">α Centauri</text>
+            <text class="nombre" x="104" y="72" text-anchor="middle">β Centauri</text>
+            <text class="nombre-sec" x="10" y="138">los punteros</text>
+            <text class="nombre-polo" x="356" y="306" text-anchor="end">Hacia el polo sur celeste</text>
+            <text class="nombre-sec" x="356" y="324" text-anchor="end">a unas 4½ cruces de distancia</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="seccion docentes" id="docentes" aria-labelledby="docentes-t">
+      <div class="wrap">
+        <div class="seccion-cab">
+          <h2 id="docentes-t">Para docentes</h2>
+          <p>Herramientas para preparar y jugar en clase. Las preguntas se cargan con hojas de cálculo de Excel.</p>
+        </div>
+        <ul class="registro dos">
+          <li class="entrada">
+            <span class="entrada-ico"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg></span>
+            <h3><a href="buscador.html">Buscador de recursos<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Todos los recursos de Uruguay Educa, videos, programas de radio, podcasts y libros libres de astronomía en un solo lugar. Busca por título y filtra por sección, categoría, fuente, programa o año.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Más de 180 recursos</li><li class="dato">Videos sin salir de la página</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-ico"><svg class="ico" aria-hidden="true"><use href="#i-tablero"/></svg></span>
+            <h3><a href="quizV5.html">Quiz Show<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Juego de preguntas por equipos, al estilo Jeopardy, para el aula. Cargas tus preguntas con una hoja de cálculo de Excel que puedes descargar.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Trivia por equipos</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-ico"><svg class="ico" aria-hidden="true"><use href="#i-video"/></svg></span>
+            <h3><a href="video_quiz_interactivo.html">Video quiz<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></a></h3>
+            <p>Un video que se detiene solo en los momentos que elijas para hacer preguntas. Los tiempos y las preguntas van en una hoja de cálculo de Excel.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">Video con preguntas</li></ul>
+          </li>
+          <li class="entrada">
+            <span class="entrada-ico"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg></span>
+            <h3><button type="button" id="codes-btn" aria-haspopup="dialog">Códigos del álbum de asteroides<svg class="ico flecha" aria-hidden="true"><use href="#i-flecha"/></svg></button></h3>
+            <p>PDF con los códigos de «Uruguayos en el espacio» para darlos como premio o desafío, o esconderlos en una muestra. Necesitas el PIN docente de 8 números, que el equipo de Astronomía para todos entrega a docentes.</p>
+            <ul class="datos" aria-label="Datos"><li class="dato">PDF</li><li class="dato">Con PIN</li></ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion" id="grandes-ideas" aria-labelledby="gi-t">
+      <div class="wrap">
+        <div class="seccion-cab">
+          <h2 id="gi-t">Grandes ideas de la Astronomía (UAI)</h2>
+          <p>«Grandes ideas de la Astronomía» es una propuesta de la Unión Astronómica Internacional (UAI) que resume en 11 grandes ideas lo que toda persona debería saber sobre astronomía, desde sus orígenes como una de las ciencias más antiguas hasta la responsabilidad de cuidar la Tierra. Cada gran idea se desarrolla en puntos más concretos. Aquí las recorremos en 20 guías de lectura; cada una termina con una trivia de 7 preguntas para ganar estrellas y descargar un certificado.</p>
+        </div>
+        <div class="revision-wrap">
+          <table class="revision gi">
+            <caption>Las 20 guías, en el orden del documento. Debajo de cada título se indica qué puntos de las grandes ideas cubre.</caption>
+            <thead><tr><th scope="col"><span class="sr-only">Imagen</span></th><th scope="col">Guía</th><th scope="col">Síntesis</th></tr></thead>
+            <tbody>
+              <tr><td class="gi-mini"><img src="img/fotos/nebra-640.webp" srcset="img/fotos/nebra-640.webp 1x, img/fotos/nebra-640.webp 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia11to16version.html">Los orígenes de la observación del cielo</a><span class="gi-tramo">Grandes ideas 1.1 a 1.6</span></td><td>Cómo los pueblos antiguos usaron el cielo como reloj y calendario: constelaciones de distintas culturas, la astronomía en el arte, la navegación con estrellas y la diferencia con la astrología.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cellarius_ptolemaic_system.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Cellarius_ptolemaic_system.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Cellarius_ptolemaic_system.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia17to110version.html">De la Tierra al Sol: cambiar el centro del Universo</a><span class="gi-tramo">Grandes ideas 1.7 a 1.10</span></td><td>Del modelo de Ptolomeo al heliocentrismo de Copérnico, las observaciones de Galileo con el telescopio y cómo Eratóstenes midió el tamaño de la Tierra con sombras.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Solar_eclipse_1999_4.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Solar_eclipse_1999_4.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Solar_eclipse_1999_4.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia21to25version.html">El cielo de todos los días</a><span class="gi-tramo">Grandes ideas 2.1 a 2.5</span></td><td>El día y la noche, las estaciones, las fases de la Luna, los eclipses y las mareas, explicados desde el hemisferio sur.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Australis_Over_the_Tasman_Sea_from_SouthWest_National_Park.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Australis_Over_the_Tasman_Sea_from_SouthWest_National_Park.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Australis_Over_the_Tasman_Sea_from_SouthWest_National_Park.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia26to28version.html">El Sol, las auroras y la tecnología del espacio</a><span class="gi-tramo">Grandes ideas 2.6 a 2.8</span></td><td>Por qué la luz del Sol sostiene la vida, cómo el viento solar enciende las auroras y qué inventos nacidos de la astronomía usamos a diario.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Milky_Way_and_star_trails_over_ALMA_(startrail-2-cc).jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Milky_Way_and_star_trails_over_ALMA_(startrail-2-cc).jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Milky_Way_and_star_trails_over_ALMA_(startrail-2-cc).jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia31to37version.html">Un cielo nocturno lleno de sorpresas</a><span class="gi-tramo">Grandes ideas 3.1 a 3.7</span></td><td>Cuántas estrellas vemos, cómo orientarnos con el cielo, el movimiento general diario, por qué titilan las estrellas y qué son las estrellas fugaces.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Crab_Nebula.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Crab_Nebula.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Crab_Nebula.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia41to44version.html">Mensajeros del Universo: luz, gravedad y más</a><span class="gi-tramo">Grandes ideas 4.1 a 4.4</span></td><td>Cómo estudiamos lo que no podemos visitar: la luz en todas sus formas, la gravedad, las ondas gravitacionales, las partículas y los modelos por computadora.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ESO_-_Milky_Way.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/ESO_-_Milky_Way.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/ESO_-_Milky_Way.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia45to48version.html">Una ciencia de equipo, distancias gigantes y arcoíris de luz</a><span class="gi-tramo">Grandes ideas 4.5 a 4.8</span></td><td>Las ciencias que se combinan en la astronomía, sus especialidades, cómo imaginar distancias y tiempos enormes, y qué revela el arcoíris de la luz de las estrellas.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ALMA_antennas_on_Chajnantor.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/ALMA_antennas_on_Chajnantor.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/ALMA_antennas_on_Chajnantor.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia51to54version.html">Telescopios: ojos gigantes para mirar el cielo</a><span class="gi-tramo">Grandes ideas 5.1 a 5.4</span></td><td>Telescopios y detectores, antenas que trabajan como un solo telescopio, observatorios en el espacio y por qué se instalan en lugares remotos como Atacama.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Vera_C_Rubin_Observatory_in_the_Snow_(IMG_0315-CC).jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Vera_C_Rubin_Observatory_in_the_Snow_(IMG_0315-CC).jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Vera_C_Rubin_Observatory_in_the_Snow_(IMG_0315-CC).jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia55to58version.html">Gran ciencia: datos, supercomputadoras y sondas espaciales</a><span class="gi-tramo">Grandes ideas 5.5 a 5.8</span></td><td>La astronomía actual: avalanchas de datos, ciencia ciudadana, supercomputadoras, colaboración entre países y sondas robóticas que exploran el Sistema Solar.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hubble_ultra_deep_field.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Hubble_ultra_deep_field.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Hubble_ultra_deep_field.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia61to64version.html">La edad del Universo y el viaje de la luz</a><span class="gi-tramo">Grandes ideas 6.1 a 6.4</span></td><td>Los 13.800 millones de años del Universo, por qué se ve parecido en todas partes, por qué mirar lejos es mirar al pasado y qué es el Universo observable.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cosmic_Microwave_Background_(CMB).jpeg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Cosmic_Microwave_Background_(CMB).jpeg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Cosmic_Microwave_Background_(CMB).jpeg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia65to611version.html">Lo que no vemos: materia oscura, expansión y Big Bang</a><span class="gi-tramo">Grandes ideas 6.5 a 6.11</span></td><td>Materia y energía oscuras, la expansión acelerada, el corrimiento al rojo, la red cósmica, el fondo cósmico de microondas y el modelo del Big Bang.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_during_Equinox.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_during_Equinox.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_during_Equinox.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia71to75version.html">Nuestro vecindario: el Sistema Solar</a><span class="gi-tramo">Grandes ideas 7.1 a 7.5</span></td><td>Cómo se formó el Sistema Solar hace 4.600 millones de años, qué lo compone, qué hace falta para ser planeta y cómo se distinguen los rocosos de los gigantes.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Comet_Hale-Bopp_1995O1.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Comet_Hale-Bopp_1995O1.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Comet_Hale-Bopp_1995O1.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia76to710version.html">Lunas, asteroides, cometas y la frontera del Sistema Solar</a><span class="gi-tramo">Grandes ideas 7.6 a 7.10</span></td><td>Planetas con decenas de lunas, la Tierra y la Luna, asteroides, cometas con sus colas y la heliopausa, la frontera donde termina el reino del Sol.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA&#x27;s_Solar_Dynamics_Observatory_-_20100819.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA&#x27;s_Solar_Dynamics_Observatory_-_20100819.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA&#x27;s_Solar_Dynamics_Observatory_-_20100819.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia81to84version.html">Estrellas: fábricas de luz</a><span class="gi-tramo">Grandes ideas 8.1 a 8.4</span></td><td>Qué es una estrella y de dónde saca su energía, dónde nacen las estrellas, cómo es el Sol comparado con otras y por qué nunca está quieto.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Southern_Ring_Nebula_by_Webb_Telescope_(2022).jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Southern_Ring_Nebula_by_Webb_Telescope_(2022).jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Southern_Ring_Nebula_by_Webb_Telescope_(2022).jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia85to810version.html">Vida y muerte de las estrellas: somos polvo de estrellas</a><span class="gi-tramo">Grandes ideas 8.5 a 8.10</span></td><td>El color como termómetro de las estrellas, su vida y su muerte según la masa, los agujeros negros y por qué estamos hechos de polvo de estrellas.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Andromeda_Galaxy_(with_h-alpha).jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Andromeda_Galaxy_(with_h-alpha).jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Andromeda_Galaxy_(with_h-alpha).jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia91to95version.html">Galaxias: islas de estrellas</a><span class="gi-tramo">Grandes ideas 9.1 a 9.5</span></td><td>Qué es una galaxia, el papel de la materia oscura, cómo se formaron, sus tipos (espirales, elípticas e irregulares) y cómo es la Vía Láctea.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Messier51_sRGB.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Messier51_sRGB.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Messier51_sRGB.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia96to910version.html">Brazos espirales, agujeros negros y cúmulos de galaxias</a><span class="gi-tramo">Grandes ideas 9.6 a 9.10</span></td><td>Brazos espirales, agujeros negros supermasivos, distancias entre galaxias, cúmulos y supercúmulos, y los choques entre galaxias.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/PIA19048_realistic_color_Europa_mosaic_edited.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/PIA19048_realistic_color_Europa_mosaic_edited.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/PIA19048_realistic_color_Europa_mosaic_edited.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia101to104version.html">¿Hay vida más allá de la Tierra? Dónde buscar</a><span class="gi-tramo">Grandes ideas 10.1 a 10.4</span></td><td>Moléculas orgánicas en el espacio, vida en ambientes extremos, la búsqueda de agua en Marte y las lunas con océanos donde podría haber vida.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Artist&#x27;s_view_of_planets_transiting_red_dwarf_star_in_TRAPPIST-1_system.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/Artist&#x27;s_view_of_planets_transiting_red_dwarf_star_in_TRAPPIST-1_system.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/Artist&#x27;s_view_of_planets_transiting_red_dwarf_star_in_TRAPPIST-1_system.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia105to108version.html">Exoplanetas y la búsqueda de otras civilizaciones</a><span class="gi-tramo">Grandes ideas 10.5 a 10.8</span></td><td>Los exoplanetas y su enorme variedad, la zona habitable, la búsqueda de otra Tierra y de señales de vida inteligente.</td></tr>
+              <tr><td class="gi-mini"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/NASA-Apollo8-Dec24-Earthrise.jpg?width=160" srcset="https://commons.wikimedia.org/wiki/Special:FilePath/NASA-Apollo8-Dec24-Earthrise.jpg?width=160 1x, https://commons.wikimedia.org/wiki/Special:FilePath/NASA-Apollo8-Dec24-Earthrise.jpg?width=320 2x" width="80" height="80" alt="" loading="lazy" decoding="async"></td><td><a href="ec/biia111to117version.html">Cuidar la Tierra, nuestro único hogar</a><span class="gi-tramo">Grandes ideas 11.1 a 11.7</span></td><td>Contaminación lumínica, basura espacial, vigilancia de asteroides, nuestro impacto en el clima y el ambiente, y la Tierra como «pálido punto azul» compartido.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="revision-nota">Documento de referencia: <a href="docs/Big_Ideas_V2.0_ES.pdf">«Grandes Ideas de la Astronomía» (PDF, UAI, licencia CC BY 4.0)</a>. Créditos de las fotos y referencias en <a href="creditos.html#grandes-ideas">Créditos</a>.</p>
+      </div>
+    </section>
   </main>
+
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.</p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+        <p class="sitio-pie-a11y">Fotografías de ESO, NASA y fotógrafos de Wikimedia Commons, con licencias libres. <a href="creditos.html">Ver créditos de las fotos</a></p>
+      </div>
+    </div>
+  </footer>
 
   <!-- Descarga de los códigos del álbum: solo con el PIN docente.
        El PDF se publica cifrado (AES-GCM; clave derivada del PIN con PBKDF2-SHA256).
        Ni el PIN ni el archivo legible están en el código de esta página. -->
-  <dialog id="codes-dialog" aria-labelledby="codes-title" aria-describedby="codes-desc" class="codes-dialog">
+  <dialog id="codes-dialog" class="dialogo" aria-labelledby="codes-title" aria-describedby="codes-desc">
     <form id="codes-form" method="dialog" novalidate>
-      <h2 id="codes-title" class="text-lg font-bold text-white mb-2">Códigos para docentes</h2>
-      <p id="codes-desc" class="text-sm text-slate-300 leading-relaxed mb-4">El archivo con los códigos del álbum está reservado para docentes. Escriba el PIN de 8 números para descargarlo.</p>
-      <label for="codes-pin" class="block text-sm font-semibold text-slate-200 mb-1">PIN docente</label>
-      <input id="codes-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="codes-msg"
-        class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border-2 border-slate-500 text-white text-lg tracking-[.3em] focus:border-sky-400">
-      <p id="codes-msg" class="text-sm mt-2 min-h-[1.25rem] text-slate-300" role="status" aria-live="polite"></p>
-      <div class="flex flex-wrap justify-end gap-2 mt-4">
-        <button type="button" id="codes-cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 border border-slate-600 hover:bg-slate-800">Cancelar</button>
-        <button type="submit" id="codes-ok" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500 text-slate-950 hover:bg-sky-400">Descargar PDF</button>
+      <h2 id="codes-title">Códigos para docentes</h2>
+      <p id="codes-desc">El archivo con los códigos del álbum es solo para docentes. Escribe el PIN de 8 números para descargarlo. ¿No lo tienes? Lo entrega el equipo de Astronomía para todos a docentes.</p>
+      <label for="codes-pin">PIN docente</label>
+      <input id="codes-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="codes-msg">
+      <p id="codes-msg" class="dialogo-msg" role="status" aria-live="polite"></p>
+      <div class="dialogo-acciones">
+        <button type="button" id="codes-cancel" class="btn btn-line">Cancelar</button>
+        <button type="submit" id="codes-ok" class="btn btn-primary">Descargar PDF</button>
       </div>
     </form>
   </dialog>
-  <style>
-    .codes-dialog{width:min(26rem,calc(100% - 32px));padding:24px;border-radius:16px;background:#14264b;color:#eef2fa;border:1px solid #2e4472;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-    .codes-dialog::backdrop{background:rgba(11,23,48,.75)}
-  </style>
+
   <script>
     (() => {
       const FILE = 'ec/asteruy/docentes.bin';
@@ -481,7 +421,7 @@ html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; 
       const pin = document.getElementById('codes-pin');
       const msg = document.getElementById('codes-msg');
       const ok = document.getElementById('codes-ok');
-      const say = (text, error) => { msg.textContent = text; msg.style.color = error ? '#fca5a5' : ''; pin.setAttribute('aria-invalid', String(!!error)); };
+      const say = (text, error) => { msg.textContent = text; msg.dataset.error = String(!!error); pin.setAttribute('aria-invalid', String(!!error)); };
 
       document.getElementById('codes-btn').addEventListener('click', () => {
         pin.value = ''; say('', false); dlg.showModal(); pin.focus();
@@ -502,7 +442,7 @@ html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; 
         e.preventDefault();
         const code = pin.value;
         if (!/^\d{8}$/.test(code)) { say('El PIN tiene 8 números.', true); pin.focus(); return; }
-        if (!window.crypto || !crypto.subtle) { say('Este navegador no permite la descarga. Pruebe con otro navegador actualizado.', true); return; }
+        if (!window.crypto || !crypto.subtle) { say('Este navegador no permite la descarga. Prueba con otro navegador actualizado.', true); return; }
         ok.disabled = true; say('Comprobando…', false);
         try {
           const res = await fetch(FILE, { cache: 'no-store' });
@@ -510,7 +450,7 @@ html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; 
           const buf = await res.arrayBuffer();
           let pdf;
           try { pdf = await decrypt(buf, code); }
-          catch { say('PIN incorrecto. Vuelva a intentarlo.', true); pin.select(); return; }
+          catch { say('PIN incorrecto. Prueba de nuevo.', true); pin.select(); return; }
           const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
           const a = Object.assign(document.createElement('a'), { href: url, download: NAME });
           document.body.appendChild(a); a.click(); a.remove();
@@ -518,163 +458,33 @@ html[data-ue-theme="light"] :focus-visible { outline-color: #1b4fa8 !important; 
           say('Listo: el PDF se está descargando.', false);
           setTimeout(() => dlg.close(), 1500);
         } catch {
-          say('No se pudo obtener el archivo. Revise la conexión e intente de nuevo.', true);
+          say('No se pudo descargar el archivo. Revisa la conexión y prueba de nuevo.', true);
         } finally { ok.disabled = false; }
       });
     })();
-  </script>
 
+    // La carta de la Cruz del Sur se traza cuando aparece en pantalla
+    (() => {
+      const carta = document.querySelector('.carta');
+      if (!carta || !('IntersectionObserver' in window)) return;
+      carta.classList.add('espera');
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { carta.classList.remove('espera'); io.disconnect(); }
+      }, { threshold: 0.4 });
+      io.observe(carta);
+    })();
 
-  <!-- Cinta "Nuevo": visible hasta el final del día indicado en data-new-until (hora local) -->
-  <script>
-    document.querySelectorAll('[data-new-until]').forEach(card => {
-      const [y, m, d] = card.dataset.newUntil.split('-').map(Number);
-      const expires = new Date(y, m - 1, d + 1); // inicio del día siguiente
-      const ribbon = card.querySelector('.ribbon-new');
-      if (ribbon && new Date() < expires) {
-        ribbon.hidden = false;
-        card.classList.add('has-ribbon');
-      }
+    // Etiqueta «Nuevo»: visible hasta el final del día indicado en data-new-until (hora local)
+    document.querySelectorAll('[data-new-until]').forEach(item => {
+      const [y, m, d] = item.dataset.newUntil.split('-').map(Number);
+      const tag = item.querySelector('.dato-nuevo');
+      if (tag && new Date() < new Date(y, m - 1, d + 1)) tag.hidden = false;
     });
   </script>
 
-  <!-- Lógica de Filtrado -->
-  <script>
-    function filterResources(category) {
-      const cards = document.querySelectorAll('.resource-card');
-      const buttons = document.querySelectorAll('.filter-btn');
-      
-      // Actualizar estado activo de los botones de filtro
-      buttons.forEach(btn => {
-        btn.className = "filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white transition-all";
-        btn.setAttribute('aria-pressed', 'false');
-      });
-      
-      const activeBtn = document.getElementById(`btn-${category}`);
-      if(activeBtn) {
-        activeBtn.className = "filter-btn px-4 py-2 rounded-full text-xs font-bold bg-sky-500 text-slate-950 transition-all shadow-lg shadow-sky-500/10";
-        activeBtn.setAttribute('aria-pressed', 'true');
-      }
-
-      // Filtrar tarjetas con una transición suave de opacidad
-      cards.forEach(card => {
-        const cardCat = card.getAttribute('data-category');
-        if (category === 'all' || cardCat === category) {
-          card.classList.remove('hidden');
-          // Forzar reflujo de animación
-          void card.offsetWidth;
-          card.style.opacity = '1';
-        } else {
-          card.style.opacity = '0';
-          card.classList.add('hidden');
-        }
-      });
-    }
-  </script>
-
-  <!-- Contenedor dinámico del Footer -->
-  <div id="footer-container"></div>
-
-  <!-- Script para inyectar dinámicamente el contenido del Footer -->
-  <script>
-    document.addEventListener("DOMContentLoaded", function() {
-      fetch('https://danielgastelu.github.io/web/footer_uruguay_educa.html')
-        .then(response => {
-          if (!response.ok) {
-            throw new Error('Error al cargar el footer: ' + response.statusText);
-          }
-          return response.text();
-        })
-        .then(html => {
-          document.getElementById('footer-container').innerHTML = html;
-        })
-        .catch(error => {
-          console.warn('No se pudo cargar el footer dinámico. Usando respaldo de seguridad.', error);
-          document.getElementById('footer-container').innerHTML = 
-            '<div class="w-full flex justify-center py-4"><a href="https://uruguayeduca.anep.edu.uy/" target="_blank" class="text-xs text-slate-400 hover:text-white transition-colors">Portal Uruguay Educa (enlace de respaldo)</a></div>';
-        });
-    });
-  </script>
-
-<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<script id="a11y-general">
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
-  function limitar(){
-    if(!document.getAnimations) return;
-    document.getAnimations().forEach(function(a){
-      try{
-        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
-        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
-        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
-        a.effect.updateTiming({iterations: reduce?1:3});
-      }catch(e){}
-    });
-  }
-  document.addEventListener('animationstart', limitar, true);
-  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
-  function nombrar(){
-    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
-      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
-      if(el.hasAttribute('data-a11y-puntero')) return;
-      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
-      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
-    });
-    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
-  }
-  document.addEventListener('keydown', function(e){
-    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
-    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
-  });
-  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
-  function puntero(el){
-    if(el.__mira) return; el.__mira=true;
-    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
-    var x=.5,y=.5, m=document.createElement('div');
-    m.setAttribute('aria-hidden','true');
-    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
-    document.body.appendChild(m);
-    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
-    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
-      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
-    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
-    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
-    el.addEventListener('keydown',function(e){
-      var s=e.shiftKey?.05:.01, k=e.key;
-      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
-      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
-      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
-      else return;
-      e.preventDefault(); show();
-    });
-  }
-  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
-  document.addEventListener('focusin', function(e){
-    var el=e.target; if(!el.getBoundingClientRect) return;
-    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
-    document.querySelectorAll('body *').forEach(function(b){
-      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
-      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
-      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
-      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
-    });
-    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
-  });
-  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
-  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
-   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
-   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
-    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
-  });
-  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  addEventListener('load',limitar);
-})();
-</script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+  <!-- Código de analítica GoatCounter -->
+  <script data-goatcounter="https://danielgastelu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <script src="js/tema.js"></script>
+  <script src="js/buscador-acceso.js"></script>
 </body>
 </html>

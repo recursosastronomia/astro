@@ -1,354 +1,194 @@
 <!DOCTYPE html>
-<html lang="es" data-ue-blue-neutral>
+<html class="astro lectura" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Show - Creador dinámico</title>
-    
-    <!-- Tailwind CSS para diseño moderno -->
-    <script src="ue/vendor/tailwindcss/tailwindcss-play-3.4.5.js"></script>
-    <!-- Paleta y tipografías del portal para las clases de Tailwind (ver ue/ue-tailwind.js) -->
-    <script src="ue/ue-tailwind.js"></script>
-    <script>tailwind.config = UE_TW.config({ neutral: ['slate', 'gray', 'blue'] });</script>
-    
-    <!-- SheetJS para procesar plantillas de Excel de manera robusta -->
-    <script src="ue/vendor/xlsx/xlsx.full.min.js"></script>
-
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--ue-bg);
-        }
-        .star-bg {
-            background-color: var(--ue-bg);
-            background-image:
-                radial-gradient(var(--ue-star, #fff), transparent 2px),
-                radial-gradient(var(--ue-star, #fff), transparent 1.5px);
-            background-size: 550px 550px, 350px 350px;
-            background-position: 0 0, 40px 60px;
-        }
-        .text-shadow-glow {
-            text-shadow: 0 0 10px rgba(255, 182, 39, 0.55);
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.3s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.98); }
-            to { opacity: 1; transform: scale(1); }
-        }
-    </style>
-<style id="a11y-base">
-/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
-:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
-.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
-</style>
- <style>
-    /* Modo claro: sin resplandores sobre papel */
-    html[data-ue-theme="light"] .text-shadow-glow { text-shadow: none; }
-  </style>
-<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
-<link rel="stylesheet" href="ue/ue.css">
-<script src="ue/ue.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <title>Quiz Show · Astronomía para todos</title>
+  <meta name="description" content="Quiz Show: creador de trivias estilo Jeopardy para jugar en clase por equipos. Incluye una trivia de astronomía lista para usar y plantilla de Excel para crear la tuya.">
+  <meta name="theme-color" content="#0b1730">
+  <script>
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/astro.css">
 </head>
-<body class="star-bg text-white select-none min-h-screen font-sans">
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-    <!-- PANTALLA DE CARGA INICIAL -->
-    <div id="loading-container" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950">
-        <div class="flex flex-col items-center">
-            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-yellow-400 mb-4"></div>
-            <h2 class="text-2xl font-extrabold text-yellow-400 text-shadow-glow tracking-widest">QUIZ SHOW</h2>
-            <p class="text-sm text-blue-200 mt-2 opacity-85">Inicializando entorno interactivo...</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-mal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-otra-vez" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-salir" viewBox="0 0 24 24"><path d="M15 12H4M8 8l-4 4 4 4M13 4h6v16h-6"/></symbol>
+    <symbol id="i-volver" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  </svg>
+
+  <header class="l-barra">
+    <div class="wrap l-barra-in">
+      <div class="ue-brand-row">
+        <a href="index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES · EDyTIC</span>
+          </span>
         </div>
+      </div>
+      <div class="l-barra-acciones">
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+      </div>
+    </div>
+    <span class="l-progreso" id="progreso" aria-hidden="true"></span>
+  </header>
+
+  <main id="contenido" class="q-app">
+    <div id="loading-container" class="q-carga" role="status">
+      <span class="q-carga-giro" aria-hidden="true"></span>
+      <p>Inicializando entorno interactivo...</p>
     </div>
 
     <!-- PANTALLA 1: MENÚ DE CONFIGURACIÓN Y CARGA -->
-    <div id="menu-screen" class="hidden min-h-screen flex flex-col justify-between p-4">
-        <nav aria-label="Portal" class="ue-appbar -mx-4 -mt-4 px-4 py-3">
-         <div class="ue-appbar-in">
-          <div class="ue-brand-row">
-            <a href="index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-            </a>
-            <div class="ue-brand">
-              <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
-              <span class="ue-brand-sep" aria-hidden="true"></span>
-              <span class="ue-brand-text">
-                <span class="ue-brand-title">Astronomía para todos</span>
-                <span class="ue-brand-sub">DGES - EDyTIC</span>
-              </span>
-            </div>
+    <div id="menu-screen" class="hidden">
+      <section class="l-portada l-portada-corta" aria-labelledby="titulo">
+        <div class="wrap">
+          <div class="l-portada-in">
+            <h1 id="titulo">Quiz Show</h1>
+            <p class="l-bajada">Creador de trivias dinámicas estilo Jeopardy</p>
+            <p class="l-lead">Un tablero de preguntas por categorías para jugar en clase, por equipos.</p>
           </div>
-          <div data-ue-tools></div>
-         </div>
-        </nav>
-        <div class="flex-grow flex items-center justify-center py-6">
-            <div class="max-w-2xl w-full bg-blue-950/85 backdrop-blur-md p-6 md:p-10 rounded-3xl border-4 border-blue-800 shadow-2xl text-center">
-                <h1 class="text-4xl md:text-6xl font-extrabold uppercase tracking-widest text-yellow-400 text-shadow-glow mb-2">
-                    Quiz Show
-                </h1>
-                <h2 class="text-lg md:text-xl text-blue-200 mb-8 font-light">
-                    Creador de trivias dinámicas estilo Jeopardy
-                </h2>
-                
-                <div class="space-y-6">
-                    <!-- Advertencia de falta de Internet para Excel (Auto-recuperable) -->
-                    <div id="xlsx-offline-warning" class="hidden p-4 bg-yellow-950/80 text-yellow-200 rounded-xl text-xs font-bold border border-yellow-500 text-left">
-                        ⚠️ <b>Modo limitado sin conexión:</b> No se pudo cargar la librería externa de Excel. Aún puedes jugar la <b>Trivia de astronomía (demo)</b> con total normalidad, pero la carga de archivos Excel personalizados está desactivada.
-                    </div>
-
-                    <!-- Opción didáctica rápida: Astronomía integrada -->
-                    <div class="bg-gradient-to-r from-blue-900/40 to-indigo-900/40 p-5 rounded-2xl border border-sky-500/30">
-                        <h3 class="text-base md:text-lg font-bold mb-1 text-sky-300">¿Deseas probar la aplicación ahora?</h3>
-                        <p class="text-xs text-slate-300 mb-3">Juega inmediatamente con un cuestionario educativo precargado de Astronomía sin necesidad de archivos. Si alguna pregunta no permite ver los botones de 'Mostrar respuesta' o 'Saltar pregunta', disminuir el zoom de pantalla a 90% u 80% en el navegador.</p>
-                        <button 
-                            id="btn-load-demo"
-                            class="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
-                        >
-                            ✨ Iniciar Trivia de astronomía (demo)
-                        </button>
-                    </div>
-
-                    <!-- Paso 1: Descargar Plantilla -->
-                    <div id="step-download-container" class="bg-blue-900/50 p-5 rounded-xl border border-blue-700">
-                        <h3 class="text-base md:text-lg font-bold mb-1">1. Descarga la plantilla estructurada</h3>
-                        <p class="text-blue-300 text-xs mb-3">Revisa las pestañas <b>"Configuracion"</b> para ajustar el tiempo y nombre de la sesión, y la pestaña <b>"Juego"</b> para tus preguntas.</p>
-                        <button 
-                            id="btn-download-template"
-                            class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 font-bold rounded-lg text-sm shadow-md transition-colors flex items-center justify-center mx-auto gap-2"
-                        >
-                            📄 Descargar Plantilla en Excel (.xlsx)
-                        </button>
-                    </div>
-
-                    <!-- Paso 2: Subir archivo -->
-                    <div id="step-upload-container" class="bg-blue-900/50 p-5 rounded-xl border border-blue-700">
-                        <h3 class="text-base md:text-lg font-bold mb-1">2. Carga tu propia trivia</h3>
-                        <p class="text-blue-300 text-xs mb-3">Sube el archivo Excel que personalizaste para desplegar el panel de juego automáticamente.</p>
-                        
-                        <label 
-                            id="file-upload-label"
-                            class="cursor-pointer px-6 py-3 bg-gradient-to-r from-purple-700 to-blue-700 hover:from-purple-600 hover:to-blue-600 font-extrabold text-base rounded-full shadow-xl border-2 border-purple-400 transition-all hover:scale-105 inline-block"
-                        >
-                            🚀 Cargar Excel y Jugar
-                            <input type="file" id="file-uploader" accept=".xlsx, .xls" class="sr-only" />
-                        </label>
-                    </div>
-
-                    <!-- Mensajes de Error de lectura -->
-                    <div id="error-message-box" class="hidden p-4 bg-red-900/80 text-red-200 rounded-lg text-xs font-bold border border-red-500">
-                        <!-- El texto del error se inserta de manera dinámica -->
-                    </div>
-                </div>
-            </div>
         </div>
-        
-        <!-- Pie de página oficial -->
-        <footer class="mt-4 mb-2 w-full flex justify-center">
-            <a 
-              href="https://uruguayeduca.anep.edu.uy/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl px-4 py-3 bg-slate-950/40 rounded-2xl border border-blue-900/30 backdrop-blur-sm group hover:border-yellow-500/30 transition-all"
-            >
-              <img 
-                src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" 
-                alt="Logo Uruguay Educa" 
-                class="h-10 md:h-12 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
-                onerror="this.style.display='none'"
-              />
-              <span class="text-xs text-blue-300/60 group-hover:text-yellow-400 text-center sm:text-left transition-colors tracking-wide leading-relaxed">
-                Portal Uruguay Educa (ANEP-DGES) - Contenidistas de Astronomía 2026 - Herramienta interactiva de uso libre - Preguntas y respuestas bajo responsabilidad del docente aplicador
-              </span>
-            </a>
-        </footer>
+      </section>
+
+      <div class="wrap q-menu">
+        <div id="xlsx-offline-warning" class="hidden l-nota q-aviso">
+          <p><strong>Modo limitado sin conexión:</strong> No se pudo cargar la librería externa de Excel. Aún puedes jugar la <b>Trivia de astronomía (demo)</b> con total normalidad, pero la carga de archivos Excel personalizados está desactivada.</p>
+        </div>
+
+        <section class="q-opcion destacada" aria-labelledby="demo-t">
+          <h2 id="demo-t">¿Deseas probar la aplicación ahora?</h2>
+          <p>Juega inmediatamente con un cuestionario educativo precargado de Astronomía sin necesidad de archivos.</p>
+          <button type="button" id="btn-load-demo" class="l-btn"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Iniciar trivia de astronomía (demo)</button>
+        </section>
+
+        <p class="q-o">O arma tu propia trivia en dos pasos:</p>
+
+        <ol class="q-pasos">
+          <li id="step-download-container" class="q-opcion">
+            <h2>Descarga la plantilla estructurada</h2>
+            <p>Revisa la pestaña <b>«Configuracion»</b> para ajustar el tiempo y el nombre de la sesión, y la pestaña <b>«Juego»</b> para tus preguntas.</p>
+            <button type="button" id="btn-download-template" class="l-btn sec"><svg class="ico" aria-hidden="true"><use href="#i-descargar"/></svg>Descargar plantilla en Excel (.xlsx)</button>
+          </li>
+          <li id="step-upload-container" class="q-opcion">
+            <h2>Carga tu propia trivia</h2>
+            <p>Sube el archivo Excel que personalizaste para desplegar el panel de juego automáticamente.</p>
+            <label id="file-upload-label" class="l-btn sec q-subir"><svg class="ico" aria-hidden="true"><use href="#i-subir"/></svg>Cargar Excel y jugar<input type="file" id="file-uploader" accept=".xlsx, .xls" class="sr-only"></label>
+          </li>
+        </ol>
+
+        <div id="error-message-box" class="hidden q-error" role="alert"></div>
+      </div>
     </div>
 
     <!-- PANTALLA 2: EL TABLERO DE JUEGO -->
-    <div id="board-screen" class="hidden min-h-screen flex flex-col items-center p-4">
-        
-        <!-- Encabezado -->
-        <header class="text-center my-4 relative w-full px-4">
-            <button 
-                id="btn-exit-trigger"
-                class="absolute left-4 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-red-900 hover:bg-red-800 text-white text-xs font-bold rounded-lg border border-red-700 transition shadow-md"
-            >
-                Salir
-            </button>
-            <h1 id="board-title" class="text-3xl md:text-5xl font-extrabold uppercase tracking-widest text-yellow-400 text-shadow-glow mb-1">
-                Quiz Show
-            </h1>
-            <h2 id="board-subtitle" class="text-base md:text-xl text-blue-200 font-light">
-                La trivia competitiva
-            </h2>
-        </header>
+    <div id="board-screen" class="hidden q-tablero-pantalla">
+      <header class="q-tablero-cab">
+        <button type="button" id="btn-exit-trigger" class="l-btn sec q-salir"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Salir</button>
+        <h1 id="board-title" class="q-titulo" tabindex="-1">Quiz Show</h1>
+        <p id="board-subtitle" class="q-subtitulo">La trivia competitiva</p>
+      </header>
 
-        <!-- Grilla de juego dinámica -->
-        <main class="w-full max-w-[95%] mx-auto flex-grow flex flex-col justify-center">
-            <div id="board-grid" class="grid gap-2 bg-blue-950 p-2 rounded-xl border-4 border-blue-800 shadow-2xl">
-                <!-- Se poblará con categorías y botones dinámicamente -->
+      <div id="board-grid" class="q-tablero"></div>
+
+      <div class="q-controles">
+        <button type="button" id="btn-final-jeopardy" class="q-final">Pregunta final</button>
+        <div class="q-controles-fila">
+          <div class="q-equipos-elegir">
+            <p class="l-control-t" id="equipos-t">Marcadores: ver equipos</p>
+            <div class="l-segmentos tres" role="group" aria-labelledby="equipos-t">
+              <button type="button" data-teams="2" class="team-qty-btn" aria-pressed="false">2</button>
+              <button type="button" data-teams="3" class="team-qty-btn" aria-pressed="false">3</button>
+              <button type="button" data-teams="4" class="team-qty-btn" aria-pressed="false">4</button>
             </div>
-
-            <!-- Controles inferiores y marcadores -->
-            <div class="mt-6 flex flex-col items-center bg-slate-900/60 p-4 rounded-2xl border border-blue-800/50 backdrop-blur-sm gap-6">
-                
-                <!-- Pregunta Final -->
-                <button 
-                    id="btn-final-jeopardy"
-                    class="px-8 py-3 bg-gradient-to-r text-white font-black text-lg md:text-xl rounded-full shadow-lg border-2 transition-all from-purple-800 to-indigo-800 hover:from-purple-700 hover:to-indigo-700 border-purple-500 hover:scale-105 active:scale-95"
-                >
-                    ⭐ PREGUNTA FINAL ⭐
-                </button>
-
-                <!-- Barra de Configuración rápida de Equipos -->
-                <div class="flex flex-col sm:flex-row justify-between items-center w-full max-w-5xl px-2 gap-4 border-t border-slate-800/80 pt-4">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-bold text-blue-300">Marcadores</span>
-                        <div class="flex items-center bg-blue-950/80 rounded-lg p-1 border border-blue-800">
-                            <span class="text-[10px] text-blue-400 px-2 uppercase tracking-wider">Ver equipos:</span>
-                            <div class="flex gap-1">
-                                <button data-teams="2" class="team-qty-btn px-2.5 py-1 text-xs font-bold rounded transition-all">2</button>
-                                <button data-teams="3" class="team-qty-btn px-2.5 py-1 text-xs font-bold rounded transition-all">3</button>
-                                <button data-teams="4" class="team-qty-btn px-2.5 py-1 text-xs font-bold rounded transition-all">4</button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <button 
-                        id="btn-reset-scores"
-                        class="px-3 py-1.5 bg-slate-800/90 hover:bg-red-950 text-slate-300 hover:text-red-200 text-xs font-semibold rounded-lg border border-slate-700 hover:border-red-850 transition-all"
-                    >
-                        🔄 Reiniciar puntos
-                    </button>
-                </div>
-
-                <!-- Lista de Marcadores Dinámicos -->
-                <div id="team-scores-container" class="grid gap-4 w-full max-w-5xl">
-                    <!-- Se poblará dinámicamente con las tarjetas de los equipos -->
-                </div>
-            </div>
-        </main>
-
-        <!-- Pie de página -->
-        <footer class="mt-8 mb-4 w-full flex justify-center">
-            <a 
-              href="https://uruguayeduca.anep.edu.uy/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-4xl px-4 py-3 bg-slate-950/40 rounded-2xl border border-blue-900/30 backdrop-blur-sm group hover:border-yellow-500/30 transition-all"
-            >
-              <img 
-                src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" 
-                alt="Logo Uruguay Educa" 
-                class="h-10 md:h-12 w-auto object-contain opacity-80 group-hover:opacity-100 transition-opacity"
-                onerror="this.style.display='none'"
-              />
-              <span class="text-xs text-blue-300/60 group-hover:text-yellow-400 text-center sm:text-left transition-colors tracking-wide leading-relaxed">
-                Portal Uruguay Educa (ANEP) - Contenidistas de Astronomía 2026 - Herramienta interactiva de uso libre
-              </span>
-            </a>
-        </footer>
+          </div>
+          <button type="button" id="btn-reset-scores" class="l-btn sec"><svg class="ico" aria-hidden="true"><use href="#i-otra-vez"/></svg>Reiniciar puntos</button>
+        </div>
+        <div id="team-scores-container" class="q-equipos n2"></div>
+      </div>
     </div>
 
-    <!-- MODAL 3: PANTALLA COMPLETA DE PREGUNTA ACTIVA -->
-    <div id="question-modal" class="hidden fixed inset-0 z-50 star-bg flex flex-col justify-between bg-slate-950 animate-fade-in">
-        
-        <!-- Barra Superior -->
-        <div class="w-full flex justify-between items-center p-6 bg-blue-900/80 border-b border-blue-800 backdrop-blur-md">
-            <div id="modal-cat-name" class="text-xl md:text-3xl font-bold text-blue-200 uppercase tracking-wide">
-                CATEGORÍA
-            </div>
-            <div id="modal-points" class="text-3xl md:text-4xl font-extrabold text-yellow-400">
-                0 pts
-            </div>
+    <!-- PANTALLA DE PREGUNTA ACTIVA -->
+    <div id="question-modal" class="hidden q-pregunta-pantalla" role="dialog" aria-modal="true" aria-labelledby="modal-question-text">
+      <div class="q-pregunta-cab">
+        <div id="modal-cat-name" class="q-pregunta-cat">CATEGORÍA</div>
+        <div id="modal-points" class="q-pregunta-pts">0 pts</div>
+      </div>
+      <div class="q-pregunta-cuerpo">
+        <div id="modal-timer" class="q-reloj" aria-live="off">00:40</div>
+        <h2 id="modal-question-text" class="q-pregunta">¿Cuál es la pregunta?</h2>
+        <div id="modal-answer-section" class="q-respuesta oculta" aria-live="polite">
+          <p id="modal-answer-text" class="q-respuesta-txt" tabindex="-1">Esta es la respuesta correcta</p>
+          <div class="q-otorgar-caja">
+            <p class="l-control-t">¿Quién respondió correctamente? Otorgar puntos:</p>
+            <div id="modal-award-buttons-container" class="q-otorgar n2"></div>
+          </div>
         </div>
-
-        <!-- Cuerpo del Desafío -->
-        <div class="flex-grow flex flex-col items-center justify-center p-4 md:p-8 max-w-6xl mx-auto w-full relative">
-            
-            <!-- Cronómetro en pantalla -->
-            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 flex flex-col items-center">
-                <div id="modal-timer" class="text-5xl md:text-8xl font-mono font-bold drop-shadow-xl transition-all duration-500 text-yellow-400">
-                    00:40
-                </div>
-            </div>
-
-            <!-- Pregunta -->
-            <div class="mt-20 w-full text-center">
-                <h2 id="modal-question-text" class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-snug drop-shadow-2xl px-4 md:px-12">
-                    ¿Cuál es la pregunta?
-                </h2>
-            </div>
-
-            <!-- Sección de Respuesta Revelada -->
-            <div id="modal-answer-section" class="mt-8 w-full text-center transition-all duration-700 transform opacity-0 translate-y-8 pointer-events-none">
-                <p class="text-lg md:text-xl font-bold text-emerald-400 uppercase tracking-widest mb-2">Respuesta correcta:</p>
-                <h3 id="modal-answer-text" class="text-2xl md:text-4xl lg:text-5xl font-bold text-white bg-emerald-950/80 inline-block px-6 md:px-8 py-3 md:py-4 rounded-2xl border-2 border-emerald-500/50 shadow-2xl backdrop-blur-sm leading-tight max-w-[90%]">
-                    Esta es la respuesta correcta
-                </h3>
-
-                <!-- Adjudicación Inmediata de Puntos -->
-                <div class="mt-8 bg-slate-900/80 p-4 rounded-xl border border-blue-800/60 max-w-2xl mx-auto w-full">
-                    <p class="text-xs font-bold text-blue-300 mb-3 uppercase tracking-widest">¿Quién respondió correctamente? Otorgar puntos:</p>
-                    <div id="modal-award-buttons-container" class="grid gap-2">
-                        <!-- Botones dinámicos por equipo -->
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Acciones Inferiores -->
-        <div class="w-full bg-slate-900/95 p-6 flex flex-wrap justify-center gap-4 border-t-2 border-slate-700 backdrop-blur-md">
-            <button 
-                id="btn-show-answer"
-                class="px-8 md:px-10 py-4 bg-yellow-500 hover:bg-yellow-400 text-black font-extrabold text-lg md:text-xl rounded-xl shadow-xl transition-all hover:scale-105 active:scale-95"
-            >
-                👀 Mostrar respuesta
-            </button>
-            <button 
-                id="btn-close-question"
-                class="hidden px-8 md:px-10 py-4 bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-lg md:text-xl rounded-xl shadow-xl transition-all hover:scale-105 active:scale-95"
-            >
-                🔙 Volver al tablero
-            </button>
-            <button 
-                id="btn-skip-question"
-                class="px-6 py-4 bg-red-900/80 hover:bg-red-800 text-red-200 font-bold text-sm rounded-xl transition-colors"
-            >
-                Saltar pregunta
-            </button>
-        </div>
+      </div>
+      <div class="q-pregunta-pie">
+        <button type="button" id="btn-show-answer" class="l-btn q-grande">Mostrar respuesta</button>
+        <button type="button" id="btn-close-question" class="hidden l-btn q-grande"><svg class="ico" aria-hidden="true"><use href="#i-volver"/></svg>Volver al tablero</button>
+        <button type="button" id="btn-skip-question" class="l-btn sec">Saltar pregunta</button>
+      </div>
     </div>
 
-    <!-- MODAL 4: CONFIRMACIÓN DE SALIDA -->
-    <div id="exit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="bg-slate-900 border-2 border-red-500 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
-            <span class="text-4xl" aria-hidden="true">⚠️</span>
-            <h3 class="text-xl font-bold text-white mt-3">¿Deseas salir del juego?</h3>
-            <p class="text-sm text-slate-300 mt-2">
-                Si sales del juego, perderás todos los puntajes y respuestas del tablero actual.
-            </p>
-            <div class="mt-6 flex gap-3 justify-center">
-                <button 
-                    id="btn-exit-confirm"
-                    class="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-lg transition"
-                >
-                    Sí, salir
-                </button>
-                <button 
-                    id="btn-exit-cancel"
-                    class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition"
-                >
-                    Cancelar
-                </button>
-            </div>
+    <!-- CONFIRMACIÓN DE SALIDA -->
+    <div id="exit-modal" class="hidden q-velo" role="dialog" aria-modal="true" aria-labelledby="salir-t">
+      <div class="q-dialogo">
+        <h2 id="salir-t">¿Deseas salir del juego?</h2>
+        <p>Si sales del juego, perderás todos los puntajes y respuestas del tablero actual.</p>
+        <div class="q-dialogo-botones">
+          <button type="button" id="btn-exit-confirm" class="l-btn">Sí, salir</button>
+          <button type="button" id="btn-exit-cancel" class="l-btn sec">Cancelar</button>
         </div>
+      </div>
     </div>
+  </main>
 
-    <!-- CONTROLADOR CENTRAL DE LÓGICA (VANILLA JS AUTÓNOMO) -->
-    <script>
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA. <a href="index.html">Volver a la portada</a></p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Librería para leer y crear archivos Excel -->
+  <script src="js/vendor/xlsx/xlsx.full.min.js"></script>
+  <script>
         // ESTADO GLOBAL DE LA APLICACIÓN
         const state = {
             gameState: 'menu', 
@@ -438,7 +278,7 @@
         function showError(message) {
             const errBox = document.getElementById('error-message-box');
             if (message) {
-                errBox.textContent = "⚠️ " + message;
+                errBox.textContent = message;
                 errBox.classList.remove('hidden');
             } else {
                 errBox.classList.add('hidden');
@@ -497,7 +337,7 @@
 
             const demoConfig = {
                 title: "Quiz de Astronomía",
-                subtitle: "Demostración Didáctica - Universo Interactivo",
+                subtitle: "Demostración didáctica: universo interactivo",
                 timer: 30
             };
 
@@ -634,7 +474,7 @@
             // 1. Cabezal de categorías
             state.gameData.forEach(cat => {
                 const header = document.createElement('div');
-                header.className = "min-h-[3rem] md:min-h-[4rem] bg-blue-900 text-white font-bold text-center p-1 md:p-3 text-[10px] sm:text-xs md:text-sm lg:text-base uppercase flex items-center justify-center rounded border-2 border-blue-700 shadow-inner break-words leading-tight";
+                header.className = "q-cat";
                 header.textContent = cat.category;
                 gridContainer.appendChild(header);
             });
@@ -650,7 +490,7 @@
                     if (!q) {
                         // Div para rellenar hueco
                         const spacer = document.createElement('div');
-                        spacer.className = "h-12 sm:h-16 md:h-20 lg:h-24";
+                        spacer.className = "q-hueco";
                         gridContainer.appendChild(spacer);
                         return;
                     }
@@ -659,11 +499,13 @@
                     const isAnswered = state.answeredState[cellKey];
 
                     if (isAnswered) {
-                        btn.className = "opacity-0 cursor-default pointer-events-none h-12 sm:h-16 md:h-20 lg:h-24 rounded border-2";
+                        btn.className = "q-celda usada";
                         btn.disabled = true;
                     } else {
-                        btn.className = "h-12 sm:h-16 md:h-20 lg:h-24 flex items-center justify-center text-lg sm:text-2xl md:text-3xl lg:text-4xl font-extrabold rounded transition-all duration-300 border-2 bg-blue-800 text-yellow-400 cursor-pointer hover:bg-blue-600 hover:scale-[1.02] border-blue-500 shadow-md text-shadow-glow active:scale-95";
+                        btn.className = "q-celda";
                         btn.textContent = q.points;
+                        btn.dataset.key = cellKey;
+                        btn.setAttribute('aria-label', `${cat.category}, ${q.points} puntos`);
                         btn.addEventListener('click', () => {
                             triggerQuestion({
                                 ...q,
@@ -695,22 +537,23 @@
             container.innerHTML = '';
 
             // Configurar número de columnas
-            if (state.numTeams === 2) container.className = "grid gap-4 w-full max-w-5xl grid-cols-2 animate-fade-in";
-            else if (state.numTeams === 3) container.className = "grid gap-4 w-full max-w-5xl grid-cols-3 animate-fade-in";
-            else container.className = "grid gap-4 w-full max-w-5xl grid-cols-4 animate-fade-in";
+            if (state.numTeams === 2) container.className = "q-equipos n2";
+            else if (state.numTeams === 3) container.className = "q-equipos n3";
+            else container.className = "q-equipos n4";
 
             const teamKeys = ['equipo1', 'equipo2', 'equipo3', 'equipo4'].slice(0, state.numTeams);
 
             teamKeys.forEach(team => {
                 const card = document.createElement('div');
-                card.className = "flex flex-col items-center bg-blue-900/60 p-3 rounded-xl border border-blue-700/60 shadow-inner group relative";
+                card.className = "q-equipo";
 
                 // Entrada editable del nombre
                 const nameInput = document.createElement('input');
                 nameInput.type = "text";
                 nameInput.value = state.teamNames[team];
-                nameInput.className = "text-center font-bold uppercase text-blue-200 bg-transparent hover:bg-blue-800/50 focus:bg-blue-950 focus:ring-1 focus:ring-yellow-400 rounded px-1 py-0.5 text-xs md:text-sm w-full border border-transparent focus:border-blue-500 transition-all outline-none";
+                nameInput.className = "q-nombre";
                 nameInput.title = "Haz clic para personalizar el nombre";
+                nameInput.setAttribute('aria-label', "Nombre del equipo");
                 nameInput.addEventListener('input', (evt) => {
                     state.teamNames[team] = evt.target.value;
                 });
@@ -718,23 +561,25 @@
                 // Display del puntaje
                 const scoreDisplay = document.createElement('div');
                 scoreDisplay.id = `score-display-${team}`;
-                scoreDisplay.className = "text-2xl md:text-4xl font-mono text-yellow-400 my-1 font-bold";
+                scoreDisplay.className = "q-puntos";
                 scoreDisplay.textContent = state.scores[team];
 
                 // Botonera de control directo (+/-)
                 const buttonsDiv = document.createElement('div');
-                buttonsDiv.className = "flex gap-2";
+                buttonsDiv.className = "q-mas-menos";
 
                 const plusBtn = document.createElement('button');
-                plusBtn.className = "w-8 h-8 bg-green-700 hover:bg-green-600 rounded text-lg font-bold flex items-center justify-center shadow transition-transform active:scale-90";
+                plusBtn.className = "q-mas";
                 plusBtn.textContent = "+";
                 plusBtn.title = "Sumar 100";
+                plusBtn.setAttribute('aria-label', "Sumar 100 puntos");
                 plusBtn.addEventListener('click', () => adjustScore(team, 100));
 
                 const minusBtn = document.createElement('button');
-                minusBtn.className = "w-8 h-8 bg-red-800 hover:bg-red-700 rounded text-lg font-bold flex items-center justify-center shadow transition-transform active:scale-90";
+                minusBtn.className = "q-menos";
                 minusBtn.textContent = "-";
                 minusBtn.title = "Restar 100";
+                minusBtn.setAttribute('aria-label', "Restar 100 puntos");
                 minusBtn.addEventListener('click', () => adjustScore(team, -100));
 
                 buttonsDiv.appendChild(plusBtn);
@@ -746,6 +591,25 @@
 
                 container.appendChild(card);
             });
+        }
+
+        // PANTALLAS MODALES: el resto de la página queda inerte (no se alcanza con Tab ni con el lector
+        // de pantalla), el foco entra en la pantalla y, al cerrarla, vuelve a donde estaba.
+        const modal = { origen: null };
+        function abrirModal(el, foco) {
+            modal.origen = document.activeElement;
+            [...document.body.children].forEach(n => { if (!n.contains(el)) n.inert = true; });
+            [...el.parentElement.children].forEach(n => { if (n !== el) n.inert = true; });
+            el.classList.remove('hidden');
+            (foco || el.querySelector('button:not(.hidden)')).focus();
+        }
+        function cerrarModal(el, destino) {
+            el.classList.add('hidden');
+            document.querySelectorAll('[inert]').forEach(n => { n.inert = false; });
+            const d = destino || modal.origen;
+            if (d && document.contains(d) && d.offsetParent !== null) d.focus();
+            else document.getElementById('board-title').focus();
+            modal.origen = null;
         }
 
         // GESTIÓN DEL MODAL DE PREGUNTA ACTIVA
@@ -769,7 +633,7 @@
             document.getElementById('modal-answer-text').textContent = questionObj.a;
 
             // Esconder paneles de respuesta
-            document.getElementById('modal-answer-section').className = "mt-8 w-full text-center transition-all duration-700 transform opacity-0 translate-y-8 pointer-events-none";
+            document.getElementById('modal-answer-section').className = "q-respuesta oculta";
             document.getElementById('btn-show-answer').classList.remove('hidden');
             document.getElementById('btn-close-question').classList.add('hidden');
 
@@ -791,8 +655,8 @@
                 updateTimerDisplay();
             }, 1000);
 
-            // Mostrar el modal
-            document.getElementById('question-modal').classList.remove('hidden');
+            // Mostrar el modal: el foco va a «Mostrar respuesta» y se anuncia la pregunta
+            abrirModal(document.getElementById('question-modal'), document.getElementById('btn-show-answer'));
         }
 
         function updateTimerDisplay() {
@@ -805,11 +669,11 @@
 
             // Cambios de colores dinámicos
             if (state.timer === 0) {
-                timerEl.className = "text-5xl md:text-8xl font-mono font-bold drop-shadow-xl transition-all duration-500 text-red-500 scale-110 animate-pulse";
+                timerEl.className = "q-reloj alerta";
             } else if (state.timer <= 10) {
-                timerEl.className = "text-5xl md:text-8xl font-mono font-bold drop-shadow-xl transition-all duration-500 text-orange-400";
+                timerEl.className = "q-reloj aviso";
             } else {
-                timerEl.className = "text-5xl md:text-8xl font-mono font-bold drop-shadow-xl transition-all duration-500 text-yellow-400";
+                timerEl.className = "q-reloj";
             }
         }
 
@@ -821,34 +685,36 @@
 
             // Animación de aparición
             const revealSection = document.getElementById('modal-answer-section');
-            revealSection.className = "mt-8 w-full text-center transition-all duration-700 transform opacity-100 translate-y-0";
+            revealSection.className = "q-respuesta";
 
             document.getElementById('btn-show-answer').classList.add('hidden');
             document.getElementById('btn-close-question').classList.remove('hidden');
+            // El botón enfocado desaparece: el foco pasa a la respuesta, que se lee en voz alta
+            document.getElementById('modal-answer-text').focus();
 
             // Renderizar botones de adjudicación rápida de puntos
             const buttonsContainer = document.getElementById('modal-award-buttons-container');
             buttonsContainer.innerHTML = '';
 
             // Grid según número de equipos
-            if (state.numTeams === 2) buttonsContainer.className = "grid gap-2 grid-cols-2";
-            else if (state.numTeams === 3) buttonsContainer.className = "grid gap-2 grid-cols-3";
-            else buttonsContainer.className = "grid gap-2 grid-cols-4";
+            if (state.numTeams === 2) buttonsContainer.className = "q-otorgar n2";
+            else if (state.numTeams === 3) buttonsContainer.className = "q-otorgar n3";
+            else buttonsContainer.className = "q-otorgar n4";
 
             const teamKeys = ['equipo1', 'equipo2', 'equipo3', 'equipo4'].slice(0, state.numTeams);
             const ptsToAward = typeof state.activeQuestion.points === 'number' ? state.activeQuestion.points : 200;
 
             teamKeys.forEach(team => {
                 const btn = document.createElement('button');
-                btn.className = "px-2 py-2.5 bg-blue-900/60 hover:bg-emerald-600 text-xs font-extrabold rounded-lg transition-all border border-blue-700 hover:border-emerald-500 text-slate-100 shadow active:scale-95 flex flex-col items-center justify-center";
+                btn.className = "q-otorgar-btn";
                 
                 const nameLabel = document.createElement('span');
-                nameLabel.className = "truncate max-w-full block";
+                nameLabel.className = "q-otorgar-nombre";
                 nameLabel.textContent = state.teamNames[team];
 
                 const awardPtsLabel = document.createElement('span');
                 awardPtsLabel.id = `modal-score-display-${team}`;
-                awardPtsLabel.className = "text-[10px] text-yellow-400 font-black mt-0.5 block";
+                awardPtsLabel.className = "q-otorgar-pts";
                 awardPtsLabel.textContent = `(+${ptsToAward} pts)`;
 
                 btn.appendChild(nameLabel);
@@ -869,24 +735,28 @@
             if (state.activeQuestion && markAsAnswered) {
                 state.answeredState[state.activeQuestion.key] = true;
             }
+            const clave = state.activeQuestion ? state.activeQuestion.key : null;
             state.activeQuestion = null;
-            document.getElementById('question-modal').classList.add('hidden');
 
             // Refrescar grilla del tablero
             renderBoardGrid();
             updateFinalJeopardyStatus();
+
+            // El foco vuelve a la misma celda si sigue disponible; si no, al título del tablero
+            const celda = clave && clave !== 'final' ? document.querySelector(`.q-celda[data-key="${clave}"]`) : null;
+            cerrarModal(document.getElementById('question-modal'), celda || document.getElementById('board-title'));
         }
 
         function updateFinalJeopardyStatus() {
             const finalBtn = document.getElementById('btn-final-jeopardy');
             if (state.answeredState['final']) {
                 finalBtn.disabled = true;
-                finalBtn.className = "px-8 py-3 bg-gradient-to-r text-gray-400 font-black text-lg md:text-xl rounded-full shadow-lg border-2 from-gray-800 to-slate-800 border-gray-600 opacity-50 cursor-not-allowed";
-                finalBtn.textContent = '✅ PREGUNTA FINAL COMPLETADA';
+                finalBtn.className = "q-final hecha";
+                finalBtn.textContent = 'Pregunta final completada';
             } else {
                 finalBtn.disabled = false;
-                finalBtn.className = "px-8 py-3 bg-gradient-to-r text-white font-black text-lg md:text-xl rounded-full shadow-lg border-2 transition-all from-purple-800 to-indigo-800 hover:from-purple-700 hover:to-indigo-700 border-purple-500 hover:scale-105 active:scale-95";
-                finalBtn.textContent = '⭐ PREGUNTA FINAL ⭐';
+                finalBtn.className = "q-final";
+                finalBtn.textContent = 'Pregunta final';
             }
         }
 
@@ -898,10 +768,8 @@
             // Resaltar cantidad de equipos seleccionados
             document.querySelectorAll('.team-qty-btn').forEach(b => {
                 if (parseInt(b.dataset.teams) === state.numTeams) {
-                    b.className = "team-qty-btn px-2.5 py-1 text-xs font-bold rounded transition-all bg-yellow-500 text-slate-950";
                     b.setAttribute('aria-pressed', 'true');
                 } else {
-                    b.className = "team-qty-btn px-2.5 py-1 text-xs font-bold rounded transition-all text-blue-300 hover:bg-blue-900";
                     b.setAttribute('aria-pressed', 'false');
                 }
             });
@@ -922,7 +790,7 @@
             if (!window.XLSX) {
                 document.getElementById('xlsx-offline-warning').classList.remove('hidden');
                 document.getElementById('step-download-container').classList.add('opacity-50', 'pointer-events-none');
-                document.getElementById('file-upload-label').className = "px-6 py-3 bg-gray-700 text-gray-400 font-extrabold text-base rounded-full shadow border border-gray-600 cursor-not-allowed inline-block";
+                document.getElementById('file-upload-label').className = "l-btn sec q-subir desactivado";
                 document.getElementById('file-uploader').disabled = true;
             }
 
@@ -933,16 +801,24 @@
 
             // Salir del juego (Modal Confirmación)
             document.getElementById('btn-exit-trigger').addEventListener('click', () => {
-                document.getElementById('exit-modal').classList.remove('hidden');
+                abrirModal(document.getElementById('exit-modal'), document.getElementById('btn-exit-cancel'));
             });
 
             document.getElementById('btn-exit-confirm').addEventListener('click', () => {
-                document.getElementById('exit-modal').classList.add('hidden');
+                cerrarModal(document.getElementById('exit-modal'), document.getElementById('btn-load-demo'));
                 setView('menu');
+                document.getElementById('btn-load-demo').focus();
             });
 
             document.getElementById('btn-exit-cancel').addEventListener('click', () => {
-                document.getElementById('exit-modal').classList.add('hidden');
+                cerrarModal(document.getElementById('exit-modal'));
+            });
+
+            // Escape cierra la confirmación de salida (como «Cancelar»)
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !document.getElementById('exit-modal').classList.contains('hidden')) {
+                    cerrarModal(document.getElementById('exit-modal'));
+                }
             });
 
             // Cambiar cantidad de equipos (2, 3 o 4)
@@ -964,7 +840,7 @@
                 if (state.answeredState['final']) return;
                 triggerQuestion({
                     ...state.finalJeopardy,
-                    catName: '⭐ PREGUNTA FINAL ⭐',
+                    catName: 'Pregunta final',
                     key: 'final'
                 });
             });
@@ -978,87 +854,11 @@
                 closeActiveQuestion(false);
             });
         });
-    </script>
-<!-- Código de analítica GoatCounter -->
-<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<script id="a11y-general">
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
-  function limitar(){
-    if(!document.getAnimations) return;
-    document.getAnimations().forEach(function(a){
-      try{
-        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
-        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
-        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
-        a.effect.updateTiming({iterations: reduce?1:3});
-      }catch(e){}
-    });
-  }
-  document.addEventListener('animationstart', limitar, true);
-  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
-  function nombrar(){
-    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
-      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
-      if(el.hasAttribute('data-a11y-puntero')) return;
-      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
-      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
-    });
-    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
-  }
-  document.addEventListener('keydown', function(e){
-    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
-    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
-  });
-  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
-  function puntero(el){
-    if(el.__mira) return; el.__mira=true;
-    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
-    var x=.5,y=.5, m=document.createElement('div');
-    m.setAttribute('aria-hidden','true');
-    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
-    document.body.appendChild(m);
-    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
-    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
-      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
-    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
-    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
-    el.addEventListener('keydown',function(e){
-      var s=e.shiftKey?.05:.01, k=e.key;
-      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
-      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
-      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
-      else return;
-      e.preventDefault(); show();
-    });
-  }
-  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
-  document.addEventListener('focusin', function(e){
-    var el=e.target; if(!el.getBoundingClientRect) return;
-    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
-    document.querySelectorAll('body *').forEach(function(b){
-      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
-      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
-      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
-      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
-    });
-    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
-  });
-  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
-  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
-   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
-   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
-    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
-  });
-  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  addEventListener('load',limitar);
-})();
-</script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+  </script>
+  <script src="js/tema.js"></script>
+  <script src="js/lectura.js"></script>
+
+  <!-- Código de analítica GoatCounter -->
+  <script data-goatcounter="https://danielgastelu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

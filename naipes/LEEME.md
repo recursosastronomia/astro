@@ -10,14 +10,16 @@ Contacto: recursosastronomia@uruguayeduca.edu.uy · Contenidos bajo licencia CC 
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | **El juego: es el archivo que se abre para jugar.** Partidas entre dos celulares, práctica contra la computadora, catálogo, ranking e impresión de naipes. Usa la capa visual del portal (`../ue/`). |
+| `index.html` | **El juego: es el archivo que se abre para jugar.** Partidas entre dos celulares, práctica contra la computadora, catálogo, ranking e impresión de naipes. |
+| `css/base.css`, `fonts/`, `js/tema.js` | Capa visual de la versión p1: tipografías de p1 (Bricolage Grotesque y Atkinson Hyperlegible, licencia OFL), paleta, modo noche y alto contraste con las claves comunes de p1 (`astro-tema`, `astro-contraste`). |
+| `js/vendor/qrcode.min.js` | Generador de QR (qrcodejs 1.0.0, licencia MIT, ver `LICENSE-qrcodejs.txt`). Copia local: antes se cargaba de cdnjs. |
 | `config.js` | La URL del servidor (Apps Script). Se completa una sola vez; con eso el juego se conecta solo. |
 | `data.js` | Mazo original del Prof. Basedas (30 cartas, 10 datos cada una). Lo usan la práctica y el catálogo cuando no hay planilla conectada. |
 | `img/` | Imágenes de las cartas (`<id>.jpg`). |
 | `Code.gs` | El servidor: se pega en Apps Script, dentro de la planilla. Ya trae el ID de la planilla *adriancartas* (constante `ID_PLANILLA`). |
 | `manifest.json`, `sw.js`, `icon.svg` | Instalación como app y funcionamiento sin conexión de la práctica y el catálogo. |
 
-Las dos versiones anteriores están en `versiones_anteriores/`: `cartas-astronomicas/Cartas Astronómicas.html` (catálogo original del Prof. Basedas, sigue funcionando con `data.js` e `img/`) y `duelo-de-astros/index2.html` (primer prototipo). `index.html` las reemplaza. En `video/` está la demostración de 2 minutos.
+**Versión p1** (migrada desde `GithubUE/naipes` el 2/12/2026): no depende de la carpeta `../ue/`; usa la misma planilla y el mismo servidor (`config.js`), así que las partidas y el ranking son los mismos en las dos versiones. No incluye `versiones_anteriores/` ni `video/` (siguen en `GithubUE/naipes`). El service worker usa caché `naipes-p1-…` y solo borra sus propias versiones viejas.
 
 ## Puesta en marcha (una sola vez)
 

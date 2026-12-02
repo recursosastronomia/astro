@@ -1,5 +1,22 @@
 # Planificador de asteroides (asterfoto)
 
+> **Versión p1 del portal** (`GithubUE/p1/observatorios/asterfoto`, copiada el 24/11/2026 desde `GithubUE/observatorios/asterfoto`).
+> Usa los recursos compartidos de p1 en lugar de la carpeta `ue/` de la versión actual del sitio:
+>
+> | Recurso | De dónde viene |
+> |---|---|
+> | Paleta, tipografías (Bricolage Grotesque y Atkinson Hyperlegible), modo noche y alto contraste, botón Inicio, marca EDyTIC, barra `.l-barra` y botones `.l-tema`, pie `.sitio-pie` | `../../css/astro.css` (con `../../fonts/`) |
+> | Botones «Modo noche» (`#tema`) y «Alto contraste» (`#contraste`), claves `astro-tema` y `astro-contraste` | `../../js/tema.js` |
+> | Logo EDyTIC, logo de Uruguay Educa, íconos de la pestaña | `../../img/` |
+> | Traducción de las variables `--ue-*` de `css/app.css` a las de p1, y valores que p1 no define | `css/p1.css` (propio) |
+> | `data-ue-theme` («light», «dark», «hc») a partir de los atributos que deja `tema.js` | `js/p1-modo.js` (propio) |
+>
+> - La elección de modo es la misma que en el resto de p1. El idioma (español/inglés) sigue siendo propio de la app.
+> - El botón Inicio lleva a la portada de la herramienta; todavía no hay enlace desde la portada de p1.
+> - La caché del service worker se llama `asterfoto-p1-…`, para no borrar la de la versión actual del sitio (`asterfoto-…`).
+> - Los cambios de funciones se hacen en las dos copias; los de estilo de p1 llegan solos desde `css/astro.css`.
+
+
 Aplicación web instalable (PWA) del portal *Astronomía para todos* (Uruguay Educa · ANEP-DGES · EDyTIC).
 Responde a esta pregunta: **¿qué asteroides puedo fotografiar esta noche desde mi lugar, con mi cámara, y cuánto tiempo dejar entre fotos?**
 

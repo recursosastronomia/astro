@@ -10,9 +10,23 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
 
-  <!-- Capa compartida del portal: tipografías, botones de modo y modo claro / noche / alto contraste -->
-  <link rel="stylesheet" href="../../ue/ue.css">
-  <script src="../../ue/ue.js"></script>
+  <!-- Modo noche y alto contraste: la misma elección que el resto del portal p1 (astro-tema, astro-contraste).
+       Se aplica antes de pintar para que no parpadee; los botones los maneja js/tema.js. -->
+  <script>
+    (function () {
+      var r = document.documentElement, t = null, hc = null;
+      try { t = localStorage.getItem('astro-tema'); hc = localStorage.getItem('astro-contraste'); } catch (e) {}
+      var noche = hc === '1' || t === 'noche' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (noche) r.setAttribute('data-theme', 'dark');
+      if (hc === '1') r.setAttribute('data-contrast', 'alto');
+      r.setAttribute('data-ue-theme', hc === '1' ? 'hc' : (noche ? 'dark' : 'light'));
+    })();
+  </script>
+  <!-- Tipografías y paleta de p1, guardadas en la carpeta de la app para funcionar sin conexión -->
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <script src="js/tema.js"></script>
   <link rel="stylesheet" href="css/landing.css">
 <style id="a11y-base">
 /* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
@@ -47,8 +61,11 @@
         <a href="#construccion">Cómo está hecho</a>
       </nav>
       <a href="juego.html" class="sd-btn sd-btn-primary sd-bar-cta">Acceder al juego</a>
-      <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ../../ue/ue.js) -->
-      <div data-ue-tools class="ue-tools-compact"></div>
+      <!-- Botones «Modo noche» y «Alto contraste» (js/tema.js) -->
+      <div class="ue-tools ue-tools-compact">
+        <button type="button" id="tema-btn" class="ue-tool" aria-pressed="false" aria-label="Modo noche" title="Modo noche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button type="button" id="hc-btn" class="ue-tool" aria-pressed="false" aria-label="Alto contraste" title="Alto contraste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button>
+      </div>
     </div>
   </header>
 
@@ -269,6 +286,7 @@
   </footer>
 
   <script type="module" src="js/landing.js"></script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.</p>
+<p class="a11y-declaracion" lang="es">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.</p>
+<p class="a11y-declaracion lic-linea" lang="es"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0<span class="ue-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
 </body>
 </html>

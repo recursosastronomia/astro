@@ -224,7 +224,7 @@
     const root = document.documentElement;
     const btnTheme = $('btn-theme');
     const btnContrast = $('btn-contrast');
-    const THEME_COLOR = { light: '#14264b', dark: '#14264b', hc: '#000000' };
+    const THEME_COLOR = { light: '#0b1730', dark: '#0b1730', hc: '#000000' };
     let themeBase = root.getAttribute('data-theme-base') === 'dark' ? 'dark' : 'light';
     let highContrast = root.getAttribute('data-theme') === 'hc';
 
@@ -242,21 +242,21 @@
         setI18n(btnTheme, toLight ? 'theme.toLight' : 'theme.toDark');
         setI18n(btnContrast, highContrast ? 'contrast.toStd' : 'contrast.toHigh');
     }
-    /* La elección se guarda para todo el portal (ue.theme, ue.hc): al volver a la portada o
-       abrir otra sección se mantiene el mismo modo. Se conservan también las claves propias
-       de la app (eclipse.theme, eclipse.hc) por compatibilidad con versiones anteriores. */
+    /* La elección se guarda para todo el portal (astro-tema: «noche» | «dia»; astro-contraste: «1» | «0»),
+       igual que js/tema.js: al volver a la portada o abrir otra sección se mantiene el mismo modo.
+       Se conservan también las claves propias de la app (eclipse.theme, eclipse.hc) por compatibilidad. */
     function saveTheme() {
-        store.set('ue.theme', themeBase); store.set('ue.hc', highContrast ? '1' : '0');
+        store.set('astro-tema', themeBase === 'dark' ? 'noche' : 'dia'); store.set('astro-contraste', highContrast ? '1' : '0');
         store.set('eclipse.theme', themeBase); store.set('eclipse.hc', highContrast ? '1' : '0');
     }
     /* Si el modo cambió en otra pestaña del portal, o se vuelve con «Atrás», esta página lo acompaña */
     function syncTheme() {
-        const th = store.get('ue.theme'), hc = store.get('ue.hc');
-        if (th === 'light' || th === 'dark') themeBase = th;
+        const at = store.get('astro-tema'), hc = store.get('astro-contraste');
+        if (at === 'noche') themeBase = 'dark'; else if (at === 'dia') themeBase = 'light';
         if (hc === '1' || hc === '0') highContrast = hc === '1';
         applyTheme();
     }
-    window.addEventListener('storage', e => { if (e.key === 'ue.theme' || e.key === 'ue.hc') syncTheme(); });
+    window.addEventListener('storage', e => { if (e.key === 'astro-tema' || e.key === 'astro-contraste') syncTheme(); });
     window.addEventListener('pageshow', e => { if (e.persisted) syncTheme(); });
     btnTheme.addEventListener('click', () => {
         if (highContrast) { highContrast = false; themeBase = 'dark'; }

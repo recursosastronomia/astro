@@ -1,6 +1,10 @@
 /* Textos de la portada, la navegación y el comparador de fotos (se suman a i18n.js) */
 (function () {
   var es = {
+    'p1.logoAlt': 'Uruguay Educa (se abre en una pestaña nueva)',
+    'p1.hc': 'Alto contraste',
+    'p1.night': 'Modo noche',
+    'lic': 'Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.',
     'f.16a': 'Un NEO puede estar al alcance de tu equipo solo durante unas pocas noches. Con un período de varias noches (de 2 a 31), la herramienta revisa cada una, muestra cada asteroide una sola vez con su mejor noche y, al abrirlo, la tabla «Noche por noche» con la hora, el rumbo, la altura, el brillo, la velocidad y, para los NEO, la distancia a la Tierra. También muestra la oscuridad y la Luna de cada noche, para elegir la que mejor te quede.',
     'f.16q': '¿Para qué sirve elegir varias noches?',
     'f.15a': 'Un NEO se mueve mucho más rápido y cambia de zona del cielo de una noche a otra. Por eso el plan es siempre una serie de fotos en la misma noche, cada pocos minutos, y nunca una foto por noche. La noche recomendada es la de mayor acercamiento a la Tierra: es cuando más se desplaza entre fotos. El plan indica además la exposición máxima para que el NEO salga como un punto y un botón con las efemérides de JPL Horizons para esa noche: conviene confirmar la posición el mismo día, porque las órbitas de los NEO se conocen con menos precisión.',
@@ -246,6 +250,10 @@
     'c.vidFail': 'No se pudo crear el video. Prueba con menos acercamiento o con otro navegador.'
   };
   var en = {
+    'p1.logoAlt': 'Uruguay Educa (opens in a new tab)',
+    'p1.hc': 'High contrast',
+    'p1.night': 'Night mode',
+    'lic': 'Content licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="license noopener noreferrer" title="Creative Commons Attribution-ShareAlike 4.0 International">CC BY-SA 4.0<span class="lic-sr"> (opens in a new tab)</span></a>, unless otherwise stated.',
     'f.16a': 'A NEO may be within reach of your equipment for only a few nights. With a period of several nights (2 to 31), the tool checks each one, shows each asteroid only once with its best night and, when you open it, the “Night by night” table with time, direction, altitude, brightness, speed and, for NEOs, distance from Earth. It also shows the darkness and the Moon for each night, so you can choose the one that suits you best.',
     'f.16q': 'Why choose several nights?',
     'f.15a': 'A NEO moves much faster and shifts to another part of the sky from one night to the next. So the plan is always a series of photos on the same night, a few minutes apart, never one photo per night. The recommended night is the one of closest approach to Earth: that is when it moves most between photos. The plan also gives the longest exposure for the NEO to look like a dot, and a button with the JPL Horizons ephemeris for that night: it is worth confirming the position on the day, because NEO orbits are less precisely known.',

@@ -1,6 +1,6 @@
 /* Lluvia de estrellas y papel picado en un <canvas> a pantalla completa, sin dependencias. */
 const Confetti = (() => {
-    const COLORS = ['#FFD45C', '#FFFFFF', '#7DD3FC', '#8FA2FF', '#FF7DB8', '#34D9C3', '#FFE9A8'];
+    const COLORS = ['#ffb627', '#ffffff', '#ffd27a', '#8cc0ff', '#f0a00a'];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let canvas, ctx, pieces = [], frame = null, dpr = 1;
 

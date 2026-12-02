@@ -90,6 +90,10 @@ const Space = (() => {
             <button type="button" class="orbit__reset" aria-label="${L.reset || ''}" title="${L.reset || ''}">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
+            <div class="orbit__turn">
+                ${[['left', 'M15 5l-7 7 7 7'], ['right', 'M9 5l7 7-7 7'], ['up', 'M5 15l7-7 7 7'], ['down', 'M5 9l7 7 7-7']].map(([k, d]) =>
+                    `<button type="button" data-turn="${k}" aria-label="${L[k] || ''}" title="${L[k] || ''}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}
+            </div>
         </div>`;
     }
 
@@ -225,6 +229,8 @@ const Space = (() => {
             if (m) { e.preventDefault(); rotate(...m); }
         });
         box.querySelector('.orbit__reset').addEventListener('click', () => { R = START; draw(); });
+        // Botones para girar sin arrastrar (WCAG 2.5.7)
+        box.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => rotate(...{ left: [-24, 0], right: [24, 0], up: [0, -24], down: [0, 24] }[b.dataset.turn])));
         draw();
     }
 

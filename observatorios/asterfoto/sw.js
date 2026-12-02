@@ -1,18 +1,21 @@
-/* Service worker — Planificador de asteroides
+/* Service worker — Planificador de asteroides (versión p1 del portal)
+   El prefijo «asterfoto-p1-» evita borrar la caché de la versión actual del sitio (observatorios/asterfoto).
    Cambiar CACHE_VERSION cada vez que se publiquen cambios (también al actualizar los archivos sbdb_*.json).
    El número ?v= de estilos y scripts debe ser el mismo que en index.html. */
-const CACHE_VERSION = 'asterfoto-v18';
+const CACHE_VERSION = 'asterfoto-p1-v1';
 const SHELL = [
   './', './index.html', './planificador.html', './comparador.html', './fuentes.html', './manifest.webmanifest',
-  './css/app.css?v=2.8',
+  './css/p1.css?v=2.8', './css/app.css?v=2.8', './js/p1-modo.js?v=2.8',
   './js/i18n.js?v=2.8', './js/i18n-extra.js?v=2.8', './js/pagina.js?v=2.8', './js/comparador.js?v=2.8', './js/vendor/mp4-muxer.js?v=5.2.2', './js/demo.js?v=2.8',
   './js/lugares.js?v=2.8', './js/cielo.js?v=2.8', './js/astro.js?v=2.8', './js/app.js?v=2.8',
   './sbdb_brillantes.json', './sbdb_neo.json'
 ];
+// Recursos compartidos de p1 (hoja de estilos, modos, tipografías e imágenes)
 const EXTRAS = [
-  '../../ue/ue.css', '../../ue/ue.js', '../../ue/ue-licencia.js', '../../img/logo-edytic-marca.png',
-  '../../ue/fonts/atkinson-hyperlegible-latin-400-normal.woff2', '../../ue/fonts/atkinson-hyperlegible-latin-400-italic.woff2',
-  '../../ue/fonts/atkinson-hyperlegible-latin-700-normal.woff2', '../../ue/fonts/fraunces-latin-wght-normal.woff2',
+  '../../css/astro.css', '../../js/tema.js',
+  '../../fonts/bricolage-grotesque-latin-opsz-normal.woff2', '../../fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+  '../../fonts/atkinson-hyperlegible-latin-400-italic.woff2', '../../fonts/atkinson-hyperlegible-latin-700-normal.woff2',
+  '../../img/logo-edytic-marca.png', '../../img/logo-uruguay-educa.webp', '../../img/favicon.svg', '../../img/favicon-32.png',
   './icons/icon-192.png', './js/estrellas8.js?v=1'
 ];
 self.addEventListener('install', (event) => {
@@ -25,7 +28,7 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE_VERSION && k.startsWith('asterfoto-')) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE_VERSION && k.startsWith('asterfoto-p1-')) await caches.delete(k);
     await self.clients.claim();
   })());
 });

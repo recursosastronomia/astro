@@ -1,885 +1,422 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html class="astro lectura" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qué es la Astronomía</title>
-    <meta name="description" content="Guía didáctica para estudiantes de 14 a 16 años: qué es la Astronomía y cómo se construye el conocimiento astronómico. Incluye trivia.">
-    
-    <style>
-        /* Variables de Color y Tema */
-        :root {
-            /* TEMA OSCURO (Por defecto) */
-            --bg-color: #0b1730;
-            --text-color: #eef2fa;
-            --accent-color: #ffb627;
-            --card-bg: #14264b;
-            --card-border: #2e4472;
-            --btn-bg: #ffb627;
-            --btn-hover: #f0a00a;
-            --btn-text: #0b1730;
-            --success-color: #22c55e;
-            --error-color: #ef4444;
-        }
-
-        [data-theme="light"] {
-            /* TEMA CLARO: papel y tinta del portal */
-            --bg-color: #f1f3f6;
-            --text-color: #14264b;
-            --accent-color: #8a5300;
-            --card-bg: #ffffff;
-            --card-border: #cbd2de;
-            --btn-bg: #14264b;
-            --btn-hover: #243a68;
-            --btn-text: #ffffff;
-        }
-
-        /* Reset y Base */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: var(--ue-font-ui);
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            font-size: 1.125rem;
-            transition: background-color 0.3s ease, color 0.3s ease;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* Fondo Estrellado (Canvas) */
-        #stars-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* Contenedor Principal */
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
-
-        /* Accesibilidad: Ocultar visualmente pero dejar para lectores de pantalla */
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border-width: 0;
-        }
-
-        /* Navegación y Switch de Tema */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 2rem;
-            border-bottom: 2px solid var(--card-border);
-            margin-bottom: 2rem;
-        }
-
-        /* Tipografía */
-        h1 { font-size: 2.5rem; color: var(--accent-color); margin-bottom: 1rem; line-height: 1.2; }
-        h2 { font-size: 1.75rem; margin-top: 2rem; margin-bottom: 1rem; color: var(--text-color); border-bottom: 1px solid var(--card-border); padding-bottom: 0.5rem; }
-        h3 { font-size: 1.25rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
-        p { margin-bottom: 1.25rem; }
-        strong { color: var(--accent-color); }
-        ul { margin-left: 1.5rem; margin-bottom: 1.25rem; }
-        li { margin-bottom: 0.5rem; }
-
-        /* Tarjetas / Contenedores */
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        /* TDAH / Sobrecarga Cognitiva: Elementos Desplegables (Accordions) */
-        details {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            overflow: hidden;
-        }
-        
-        summary {
-            padding: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            background-color: rgba(0,0,0,0.05);
-            transition: background-color 0.2s ease;
-            list-style: none; /* Safari */
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        summary::-webkit-details-marker {
-            display: none; /* Chrome */
-        }
-
-        summary::after {
-            content: "▼";
-            font-size: 0.8rem;
-            color: var(--accent-color);
-            transition: transform 0.3s;
-        }
-
-        details[open] summary::after {
-            transform: rotate(180deg);
-        }
-
-        details[open] summary {
-            border-bottom: 1px solid var(--card-border);
-        }
-
-        .details-content {
-            padding: 1rem;
-        }
-
-        /* Medios (Imágenes y Video) */
-        .media-container {
-            width: 100%;
-            border-radius: 8px;
-            overflow: hidden;
-            margin: 1.5rem 0;
-            background-color: #000; /* Fondo para evitar destellos blancos */
-        }
-
-        img {
-            max-width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .video-wrapper {
-            position: relative;
-            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
-            height: 0;
-        }
-        .video-wrapper iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-
-        /* Actividad Interactiva (Quiz) */
-        .quiz-container {
-            background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 2rem;
-            margin-top: 2rem;
-            border: 2px solid var(--accent-color);
-        }
-
-        .question {
-            margin-bottom: 1.5rem;
-            display: none; /* Se muestran con JS */
-        }
-
-        .question.active {
-            display: block;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .options-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            margin-top: 1rem;
-        }
-
-        .option-label {
-            display: flex;
-            align-items: center;
-            padding: 1rem;
-            background-color: rgba(255,255,255,0.05);
-            border: 1px solid var(--card-border);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        [data-theme="light"] .option-label {
-            background-color: rgba(0,0,0,0.05);
-        }
-
-        .option-label:hover {
-            border-color: var(--accent-color);
-        }
-
-        /* Clases para destacar elecciones y correcciones visuales */
-        .option-label.selected {
-            border-color: var(--accent-color);
-            background-color: rgba(255, 200, 90, 0.1);
-        }
-
-        .option-label.correct-highlight {
-            border-color: var(--success-color) !important;
-            background-color: rgba(34, 197, 94, 0.15) !important;
-        }
-
-        .option-label.wrong-highlight {
-            border-color: var(--error-color) !important;
-            background-color: rgba(239, 68, 68, 0.15) !important;
-        }
-
-        .option-label input {
-            margin-right: 1rem;
-            transform: scale(1.2);
-        }
-
-        .btn {
-            background-color: var(--btn-bg);
-            color: var(--btn-text);
-            border: none;
-            padding: 0.75rem 1.5rem;
-            font-size: 1.1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background-color 0.2s;
-            margin-top: 1rem;
-            width: 100%;
-        }
-
-        .btn:hover {
-            background-color: var(--btn-hover);
-        }
-
-        .btn:disabled {
-            background-color: #8f9bb3;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        /* Resultados y Estrellas */
-        #quiz-result {
-            display: none;
-            text-align: center;
-        }
-
-        .stars-display {
-            font-size: 3rem;
-            margin: 1rem 0;
-            letter-spacing: 5px;
-        }
-
-        .feedback {
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            font-weight: bold;
-            display: none;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .feedback.correct { background-color: rgba(34, 197, 94, 0.2); color: var(--success-color); display: block; border: 1px solid var(--success-color); }
-        .feedback.incorrect { background-color: rgba(239, 68, 68, 0.2); color: var(--error-color); display: block; border: 1px solid var(--error-color); }
-
-        /* Enlaces */
-        a {
-            color: var(--btn-bg);
-            text-decoration: underline;
-            font-weight: bold;
-        }
-        [data-theme="dark"] a {
-            color: #ffc85a;
-        }
-
-        /* Animaciones */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Cita / Para Pensar */
-        .quote-box {
-            border-left: 4px solid var(--accent-color);
-            padding-left: 1rem;
-            font-style: italic;
-            margin: 1.5rem 0;
-            font-size: 1.2rem;
-        }
-
-
-        /* ===== Componentes propios de esta guía ===== */
-        .eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #ffc85a; margin-bottom: 0.5rem; }
-        [data-theme="light"] .eyebrow { color: #7a4800; }
-        .subtitle { border: none; margin-top: 0; font-size: 1.5rem; color: var(--text-color); padding-bottom: 0; }
-        .reading-time { font-size: 0.95rem; opacity: 0.85; }
-        section { margin-bottom: 1rem; }
-        .definition-card { border-left: 4px solid var(--accent-color); }
-        .definition { font-size: 1.2rem; margin-bottom: 0; }
-        .highlight-card { border-left: 4px solid #ffb627; }
-        .tip-card { border-left: 4px solid var(--success-color); }
-        [data-theme="light"] .tip-card { border-left-color: #15803d; }
-        .tag { display: inline-block; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.15rem 0.6rem; border-radius: 999px; margin-right: 0.4rem; }
-        .tag-true { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid #22c55e; }
-        .tag-false { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid #ef4444; }
-        [data-theme="light"] .tag-true { color: #14532d; background: rgba(34,197,94,0.25); }
-        [data-theme="light"] .tag-false { color: #7f1d1d; background: rgba(239,68,68,0.2); }
-        details .details-content p:last-child { margin-bottom: 0; }
-
-        /* Escalera de escalas */
-        .scale-ladder { list-style: none; margin: 1.5rem 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 0.6rem; }
-        .scale-ladder li { display: flex; align-items: center; gap: 1rem; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 0.85rem 1rem; margin: 0; }
-        .scale-ladder li:nth-child(1) { margin-right: 25%; } .scale-ladder li:nth-child(2) { margin-right: 20%; }
-        .scale-ladder li:nth-child(3) { margin-right: 15%; } .scale-ladder li:nth-child(4) { margin-right: 10%; }
-        .scale-ladder li:nth-child(5) { margin-right: 5%; }
-        .scale-ladder .scale-icon { font-size: 1.8rem; flex: none; width: 2.4rem; text-align: center; }
-        .scale-ladder strong { display: block; }
-        .scale-ladder span:not(.scale-icon) { display: block; font-size: 1rem; }
-        @media (max-width: 600px) { .scale-ladder li { margin-right: 0 !important; } }
-
-        /* Etiquetas de disciplinas */
-        .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
-        .chip { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.98rem; }
-
-        /* Tabla comparativa */
-        .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; border-radius: 10px; border: 1px solid var(--card-border); }
-        .compare-table { width: 100%; border-collapse: collapse; background: var(--card-bg); font-size: 1rem; min-width: 520px; }
-        .compare-table th, .compare-table td { padding: 0.8rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--card-border); }
-        .compare-table thead th { background: rgba(255,182,39,0.18); }
-        .compare-table tbody th { font-weight: 700; white-space: nowrap; }
-        .compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: none; }
-
-        /* Ciclo del conocimiento */
-        .cycle-figure { margin: 1.5rem auto; max-width: 420px; text-align: center; }
-        .cycle-figure svg { width: 100%; height: auto; display: block; }
-        .cycle-ring { fill: none; stroke: var(--card-border); stroke-width: 2; stroke-dasharray: 4 6; }
-        .cycle-arrow { fill: none; stroke: var(--accent-color); stroke-width: 4; }
-        .cycle-arrowhead { fill: var(--accent-color); }
-        .cycle-node circle { fill: var(--card-bg); stroke: var(--accent-color); stroke-width: 2.5; }
-        .cycle-node text { text-anchor: middle; font-size: 22px; fill: var(--text-color); }
-        .cycle-node .cycle-label { font-size: 14px; font-weight: 700; }
-        .cycle-center { text-anchor: middle; font-size: 16px; font-weight: 700; fill: var(--text-color); opacity: 0.85; }
-        .cycle-figure figcaption { font-size: 0.95rem; font-style: italic; margin-top: 0.5rem; }
-
-        /* Pasos y tarjetas pequeñas */
-        .steps { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
-        @media (min-width: 700px) { .steps { grid-template-columns: 1fr 1fr; } }
-        .steps .card { margin-bottom: 0; }
-        .step-card h3, .mini-card h3 { margin-top: 0; }
-        .step-card p:last-child, .mini-card p:last-child { margin-bottom: 0; }
-        .example { font-size: 1rem; border-top: 1px dashed var(--card-border); padding-top: 0.6rem; }
-
-        /* Línea de tiempo */
-        .timeline { list-style: none; margin: 1.5rem 0; padding: 0 0 0 1.25rem; border-left: 3px solid var(--accent-color); }
-        .timeline li { position: relative; margin: 0 0 1.25rem; padding-left: 1rem; }
-        .timeline li::before { content: ""; position: absolute; left: -1.25rem; top: 0.45rem; width: 14px; height: 14px; margin-left: -8.5px; border-radius: 50%; background: var(--accent-color); border: 3px solid var(--bg-color); }
-        .timeline-date { display: inline-block; font-weight: 800; font-size: 0.9rem; color: var(--accent-color); margin-bottom: 0.2rem; }
-
-        /* Glosario */
-        .glossary dt { font-weight: 800; color: var(--accent-color); margin-top: 0.75rem; }
-        .glossary dt:first-child { margin-top: 0; }
-        .glossary dd { margin: 0.15rem 0 0 0; }
-    </style>
-<style id="a11y-base">
-/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
-:focus-visible{outline:3px solid #ffc85a !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(20,38,75,.85) !important}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
-.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cdd6e8;background:#0b1730;border-top:1px solid #1c3260}
-</style>
-<!-- Capa visual compartida del portal: tipografías, paleta, modo claro/noche y alto contraste (carpeta ue/) -->
-<link rel="stylesheet" href="../ue/ue.css">
-<script src="../ue/ue.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <title>Qué es la Astronomía · Astronomía para todos</title>
+  <meta name="description" content="Guía didáctica para estudiantes de 14 a 16 años: qué es la Astronomía y cómo se construye el conocimiento astronómico. Incluye trivia.">
+  <meta name="theme-color" content="#0b1730">
+  <script>
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
+  <link rel="preload" href="../fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/astro.css">
 </head>
 <body>
-    <!-- Fondo Animado Interactivo -->
-    <canvas id="stars-canvas" aria-hidden="true"></canvas>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
 
-    <div class="container">
-        <!-- Navegación Superior -->
-        <header class="ue-appbar ue-appbar-card">
-            <div class="title-area">
-                <div class="ue-brand-row">
-                  <a href="../index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-                  </a>
-                  <div class="ue-brand">
-                    <img class="ue-brand-logo" src="../img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
-                    <span class="ue-brand-sep" aria-hidden="true"></span>
-                    <span class="ue-brand-text">
-                      <span class="ue-brand-title">Astronomía para todos</span>
-                      <span class="ue-brand-sub">DGES - EDyTIC</span>
-                    </span>
-                  </div>
-                </div>
-            </div>
-            
-            <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ../ue/ue.js; iguales en todo el portal) -->
-            <div data-ue-tools class="ue-tools-compact"></div>
-        </header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+    <symbol id="i-mal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-otra-vez" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-tierra" viewBox="0 0 24 24"><circle cx="10" cy="13" r="7"/><path d="M4.5 10.5c2 .5 3 2 2.5 4M11 6.2c-.5 2 1 3 3 3.3M10 20c0-2 1.5-3 3.5-3"/><circle cx="20" cy="5" r="2"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+    <symbol id="i-vecinas" viewBox="0 0 24 24"><path d="M8 3.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7L8 11.9l-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z"/><circle cx="17.5" cy="15.5" r="1.4"/><circle cx="13" cy="19.5" r="1"/><circle cx="20" cy="9" r=".9"/></symbol>
+    <symbol id="i-galaxia" viewBox="0 0 24 24"><path d="M12 12c0-2 2-3 3.5-2s1 4-1.5 5-6 0-6.5-3 2-6.5 6-6.5 7 3 6.5 7-4.5 7.5-8.5 7"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-galaxias" viewBox="0 0 24 24"><ellipse cx="8" cy="9" rx="5" ry="2.2" transform="rotate(-25 8 9)"/><ellipse cx="16.5" cy="16" rx="4" ry="1.7" transform="rotate(20 16.5 16)"/><circle cx="8" cy="9" r=".8" fill="currentColor"/><circle cx="16.5" cy="16" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-universo" viewBox="0 0 24 24"><path d="M3 8c3 1 4 4 7 4s4-5 7-5 3 2 4 2M3 17c2-1 3-3 6-3s5 4 8 4 3-2 4-3"/><circle cx="6" cy="8.8" r=".9" fill="currentColor"/><circle cx="12" cy="11.6" r=".9" fill="currentColor"/><circle cx="17" cy="7" r=".9" fill="currentColor"/><circle cx="9" cy="14" r=".9" fill="currentColor"/><circle cx="17" cy="18" r=".9" fill="currentColor"/></symbol>
+    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><path d="M8 10.5h5"/></symbol>
+    <symbol id="i-pasado" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8.3"/><path d="M3 3.5v4.8h4.8"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-equipo" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M13.5 14.6c.9-.4 1.9-.6 3-.6 2.3 0 4.5 1.8 5 5.5"/></symbol>
+    <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-telescopio" viewBox="0 0 24 24"><path d="M3.5 13.5l13-6 1.5 3.2-13 6z"/><path d="M16.5 7.5l3-1.4 1.5 3.2-3 1.4"/><path d="M10 15l-3 6M11.5 14.5l3 6.5"/></symbol>
+    <symbol id="i-antena" viewBox="0 0 24 24"><path d="M4 9a9 9 0 0 0 11 11L4 9z"/><path d="M9.5 14.5l4-4"/><circle cx="14.5" cy="9.5" r="1.3"/><path d="M8 21h8"/><path d="M17 4a5 5 0 0 1 3 3M16 1.5a8 8 0 0 1 6.5 6.5"/></symbol>
+    <symbol id="i-satelite" viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M8.5 8.5 5 5M15.5 15.5 19 19"/><rect x="1.5" y="1.5" width="5" height="5" rx=".5" transform="rotate(45 4 4)"/><rect x="17.5" y="17.5" width="5" height="5" rx=".5" transform="rotate(45 20 20)"/></symbol>
+    <symbol id="i-cohete" viewBox="0 0 24 24"><path d="M12 2.5c3 2.5 4 6 4 9.5v4H8v-4c0-3.5 1-7 4-9.5z"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8 13l-3 3v3l3-1.5M16 13l3 3v3l-3-1.5M10.5 19.5l1.5 2.5 1.5-2.5"/></symbol>
+    <symbol id="i-compu" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/><path d="M6.5 12l3-3 2.5 2 4-4"/></symbol>
+  </svg>
 
-        <main>
-            <article>
-                <p class="eyebrow">Unidad Introducción general</p>
-                <h1 tabindex="0">¿Qué es la Astronomía y cómo se construye el conocimiento astronómico?</h1>
-
-                <h2 class="subtitle">Una ciencia que empezó mirando hacia arriba</h2>
-
-                <div class="quote-box" tabindex="0">
-                    <p>Esta noche, sal a mirar el cielo. Verás puntos que brillan, quizás la Luna y, si tienes suerte, una "estrella fugaz". Ahora pregúntate: <strong>¿Qué son esas luces? ¿Qué tan lejos están? ¿Cómo podemos saberlo si nunca nadie fue hasta allí?</strong></p>
-                </div>
-
-                <p>Esas preguntas son el punto de partida de la Astronomía. En esta guía vas a descubrir qué estudia, por qué es una de las ciencias más antiguas y, sobre todo, <strong>cómo las personas que investigan el cielo logran saber cosas de lugares a los que nunca podremos viajar</strong>.</p>
-
-                <p class="reading-time">⏱️ Lectura estimada: 15 minutos · Al final te espera una trivia para coleccionar estrellas.</p>
-            </article>
-
-            <!-- Ideas previas -->
-            <section aria-labelledby="ideas-titulo">
-                <h2 id="ideas-titulo">🤔 Antes de empezar: ¿qué piensas tú?</h2>
-                <p>Lee cada frase y decide si te parece verdadera o falsa. Después, abre la tarjeta para comparar tu idea con lo que sabe la ciencia hoy. ¡Equivocarse es parte de aprender!</p>
-
-                <details>
-                    <summary>"De día no hay estrellas en el cielo."</summary>
-                    <div class="details-content">
-                        <p><span class="tag tag-false">Falso</span> Las estrellas siguen allí todo el tiempo. De día no las vemos porque la luz del Sol, al atravesar el aire, ilumina todo el cielo y su brillo tapa el de las estrellas, que es mucho más débil.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>"Todas las estrellas que veo están a la misma distancia."</summary>
-                    <div class="details-content">
-                        <p><span class="tag tag-false">Falso</span> Parecen estar pegadas en una gran cúpula, pero algunas están a pocos años luz y otras a miles. Una estrella puede verse débil porque está muy lejos, no porque sea pequeña.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>"La Astrología es una parte de la Astronomía."</summary>
-                    <div class="details-content">
-                        <p><span class="tag tag-false">Falso</span> Comparten un origen histórico, pero hoy son cosas muy distintas. La Astronomía es una ciencia; la Astrología no lo es. Más abajo verás por qué.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>"Lo que sabemos del Universo puede cambiar."</summary>
-                    <div class="details-content">
-                        <p><span class="tag tag-true">Verdadero</span> El conocimiento científico es sólido, pero no definitivo. Cuando aparecen nuevas observaciones, los modelos se revisan y mejoran. Esa capacidad de corregirse es una de las fortalezas de la ciencia.</p>
-                    </div>
-                </details>
-            </section>
-
-            <!-- Qué es la Astronomía -->
-            <section aria-labelledby="que-es-titulo">
-                <h2 id="que-es-titulo">🔭 ¿Qué es la Astronomía?</h2>
-
-                <div class="card definition-card">
-                    <p class="definition"><strong>La Astronomía es la ciencia que estudia los astros</strong> (los objetos que existen en el espacio, como planetas, lunas, estrellas y galaxias), <strong>los fenómenos que ocurren en el cielo y el Universo en su conjunto</strong>: cómo es, cómo funciona, cómo se originó y cómo cambia.</p>
-                </div>
-
-                <p>Es una de las ciencias más antiguas. Hace miles de años, distintos pueblos ya observaban el cielo con atención y descubrían <strong>regularidades</strong> (cosas que se repiten siempre de la misma manera): el Sol sale y se pone cada día, la Luna cambia de forma cada mes, algunas estrellas aparecen solo en ciertas épocas del año. Gracias a esos ciclos pudieron crear calendarios, saber cuándo sembrar y orientarse en sus viajes.</p>
-
-                <h3>Una ciencia de muchas escalas</h3>
-                <p>La Astronomía estudia sistemas que están unos dentro de otros, como muñecas rusas. Recorre la escalera de abajo hacia arriba y observa cómo crecen las distancias. Para medirlas usamos el <strong>año luz</strong> (la distancia que recorre la luz en un año: unos 9,5 billones de kilómetros).</p>
-
-                <ol class="scale-ladder" aria-label="Escalas del Universo, de la más cercana a la más lejana">
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">🌍</span>
-                        <div><strong>La Tierra y la Luna</strong><span>La luz de la Luna tarda poco más de 1 segundo en llegarnos.</span></div>
-                    </li>
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">☀️</span>
-                        <div><strong>El Sistema Solar</strong><span>El Sol y todo lo que gira a su alrededor. La luz del Sol tarda unos 8 minutos en llegar a la Tierra.</span></div>
-                    </li>
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">⭐</span>
-                        <div><strong>Las estrellas vecinas</strong><span>La más cercana después del Sol, Próxima Centauri, está a unos 4,2 años luz.</span></div>
-                    </li>
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">🌌</span>
-                        <div><strong>La Vía Láctea, nuestra galaxia</strong><span>Una <em>galaxia</em> (un enorme conjunto de estrellas, gas y polvo que se mantiene unido por la gravedad). La nuestra mide unos 100.000 años luz de lado a lado.</span></div>
-                    </li>
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">🌀</span>
-                        <div><strong>Otras galaxias</strong><span>Andrómeda, la galaxia grande más cercana, está a unos 2,5 millones de años luz.</span></div>
-                    </li>
-                    <li>
-                        <span class="scale-icon" aria-hidden="true">✨</span>
-                        <div><strong>El Universo</strong><span>Miles de millones de galaxias organizadas en grupos, cúmulos y grandes filamentos.</span></div>
-                    </li>
-                </ol>
-
-                <div class="card highlight-card">
-                    <h3>🕰️ Mirar lejos es mirar al pasado</h3>
-                    <p>Como la luz tarda en viajar, nunca vemos los astros como son ahora, sino como eran cuando esa luz salió de ellos. Ves al Sol como era hace 8 minutos y a la galaxia de Andrómeda como era hace 2,5 millones de años. <strong>Un telescopio funciona, en cierto modo, como una máquina del tiempo.</strong></p>
-                </div>
-
-                <h3>Una ciencia que se conecta con todas las demás</h3>
-                <p>Para entender el cielo, la Astronomía trabaja junto con otras disciplinas:</p>
-                <div class="chips" role="list">
-                    <span class="chip" role="listitem">📐 Matemática: calcular distancias, órbitas y tiempos</span>
-                    <span class="chip" role="listitem">⚛️ Física: entender la luz, la gravedad y la energía</span>
-                    <span class="chip" role="listitem">🧪 Química: saber de qué están hechos los astros</span>
-                    <span class="chip" role="listitem">🧬 Biología: buscar vida fuera de la Tierra (astrobiología)</span>
-                    <span class="chip" role="listitem">💻 Informática: analizar enormes cantidades de datos y simular</span>
-                    <span class="chip" role="listitem">📜 Historia y filosofía: cómo cambió nuestra idea del cosmos</span>
-                </div>
-                <p>La Astronomía nos invita a "mirar hacia afuera", hacia el cosmos, pero también a "mirar hacia adentro": las grandes preguntas sobre el Universo terminan siendo preguntas sobre nosotros mismos, nuestro planeta y nuestro futuro como especie.</p>
-            </section>
-
-            <!-- Astronomía vs Astrología -->
-            <section aria-labelledby="astrologia-titulo">
-                <h2 id="astrologia-titulo">⚖️ Astronomía no es lo mismo que Astrología</h2>
-                <p>En redes sociales y en los medios se mezclan a menudo. Por eso conviene saber distinguirlas:</p>
-
-                <div class="table-wrap">
-                    <table class="compare-table">
-                        <caption class="sr-only">Comparación entre Astronomía y Astrología</caption>
-                        <thead>
-                            <tr><th scope="col">Pregunta</th><th scope="col">Astronomía 🔭</th><th scope="col">Astrología 🔮</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><th scope="row">¿Qué busca?</th><td>Explicar cómo es y cómo funciona el Universo.</td><td>Afirma que la posición de los astros influye en la personalidad o el destino.</td></tr>
-                            <tr><th scope="row">¿En qué se basa?</th><td>En observaciones, mediciones y pruebas que cualquiera puede repetir.</td><td>En tradiciones e interpretaciones que no se ponen a prueba.</td></tr>
-                            <tr><th scope="row">¿Qué pasa si una idea falla?</th><td>Se revisa o se descarta.</td><td>Se mantiene igual.</td></tr>
-                            <tr><th scope="row">¿Es una ciencia?</th><td>Sí.</td><td>No. Es una <em>pseudociencia</em> (algo que parece ciencia pero no sigue sus métodos).</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="card tip-card">
-                    <h3>🕵️ Tu detector de pseudociencia</h3>
-                    <p>Cuando leas una noticia sobre el cielo ("un asteroide destruirá la Tierra", "la Luna llena te cambia el humor"), hazte estas preguntas:</p>
-                    <ul>
-                        <li>¿Quién lo dice? ¿Es una agencia espacial, un observatorio o una universidad?</li>
-                        <li>¿Muestra datos, imágenes o mediciones?</li>
-                        <li>¿Otras fuentes confiables dicen lo mismo?</li>
-                        <li>¿El título busca asustar o sorprender más que informar?</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- Cómo se construye el conocimiento -->
-            <section aria-labelledby="como-titulo">
-                <h2 id="como-titulo">🧩 ¿Cómo se construye el conocimiento astronómico?</h2>
-
-                <p>Un químico puede mezclar sustancias en un laboratorio y un biólogo puede cultivar plantas. Pero <strong>nadie puede llevar una estrella a un laboratorio</strong>, ni esperar millones de años para ver cómo cambia. Entonces, ¿cómo trabaja la Astronomía?</p>
-
-                <p>La clave es la <strong>luz</strong>. Casi todo lo que sabemos del Universo lo aprendimos analizando la luz que nos llega de los astros. La luz trae información sobre su color, su temperatura, de qué están hechos y si se acercan o se alejan. Es como un mensaje que debemos aprender a leer.</p>
-
-                <p>Con esa información, la comunidad científica avanza combinando cuatro tipos de trabajo, que no siempre siguen el mismo orden y que se repiten una y otra vez:</p>
-
-                <figure class="cycle-figure">
-                    <svg viewBox="0 0 400 400" role="img" aria-labelledby="ciclo-titulo ciclo-desc">
-                        <title id="ciclo-titulo">El ciclo del conocimiento astronómico</title>
-                        <desc id="ciclo-desc">Cuatro etapas conectadas en un círculo: observar, investigar, modelizar y teorizar. De teorizar surgen predicciones que llevan a nuevas observaciones.</desc>
-                        <defs>
-                            <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                                <path d="M0,0 L10,5 L0,10 z" class="cycle-arrowhead"/>
-                            </marker>
-                        </defs>
-                        <circle cx="200" cy="200" r="128" class="cycle-ring"/>
-                        <path d="M 262 88 A 128 128 0 0 1 312 138" class="cycle-arrow" marker-end="url(#flecha)"/>
-                        <path d="M 312 262 A 128 128 0 0 1 262 312" class="cycle-arrow" marker-end="url(#flecha)"/>
-                        <path d="M 138 312 A 128 128 0 0 1 88 262" class="cycle-arrow" marker-end="url(#flecha)"/>
-                        <path d="M 88 138 A 128 128 0 0 1 138 88" class="cycle-arrow" marker-end="url(#flecha)"/>
-                        <g class="cycle-node"><circle cx="200" cy="72" r="46"/><text x="200" y="66">👁️</text><text x="200" y="90" class="cycle-label">Observar</text></g>
-                        <g class="cycle-node"><circle cx="328" cy="200" r="46"/><text x="328" y="194">📊</text><text x="328" y="218" class="cycle-label">Investigar</text></g>
-                        <g class="cycle-node"><circle cx="200" cy="328" r="46"/><text x="200" y="322">🧪</text><text x="200" y="346" class="cycle-label">Modelizar</text></g>
-                        <g class="cycle-node"><circle cx="72" cy="200" r="46"/><text x="72" y="194">💡</text><text x="72" y="218" class="cycle-label">Teorizar</text></g>
-                        <text x="200" y="196" class="cycle-center">Nuevas</text>
-                        <text x="200" y="216" class="cycle-center">preguntas</text>
-                    </svg>
-                    <figcaption>El conocimiento no avanza en línea recta: es un ciclo que se vuelve a recorrer cada vez que aparece un dato nuevo.</figcaption>
-                </figure>
-
-                <div class="steps">
-                    <div class="card step-card">
-                        <h3>👁️ 1. Observar</h3>
-                        <p>Mirar el cielo con atención y <strong>registrar</strong> lo que se ve: con los ojos, con telescopios, con cámaras o con sondas espaciales. Una buena observación anota qué, cuándo, dónde y con qué instrumento.</p>
-                        <p class="example"><em>Ejemplo:</em> anotar durante un mes la forma de la Luna y la hora en que aparece.</p>
-                    </div>
-                    <div class="card step-card">
-                        <h3>📊 2. Investigar</h3>
-                        <p>Hacerse preguntas sobre lo observado, medir, comparar datos y buscar <strong>patrones</strong> (cosas que se repiten). Hoy esto incluye analizar millones de datos con computadoras.</p>
-                        <p class="example"><em>Ejemplo:</em> descubrir que la Luna repite sus formas cada 29 días y medio.</p>
-                    </div>
-                    <div class="card step-card">
-                        <h3>🧪 3. Modelizar</h3>
-                        <p>Construir un <strong>modelo</strong> (una representación simplificada de la realidad, que puede ser un dibujo, una maqueta, una ecuación o una simulación) para explicar lo observado y hacer predicciones.</p>
-                        <p class="example"><em>Ejemplo:</em> usar una lámpara y una pelota para mostrar que las fases dependen de cuánto de la mitad iluminada de la Luna vemos desde la Tierra.</p>
-                    </div>
-                    <div class="card step-card">
-                        <h3>💡 4. Teorizar</h3>
-                        <p>Reunir muchos modelos y observaciones en una <strong>teoría</strong> (una explicación amplia, que fue puesta a prueba muchas veces y explica muchos fenómenos a la vez).</p>
-                        <p class="example"><em>Ejemplo:</em> la teoría de la gravitación explica a la vez las fases de la Luna, las mareas y las órbitas de los planetas.</p>
-                    </div>
-                </div>
-
-                <div class="card highlight-card">
-                    <h3>🤝 La ciencia es un trabajo en equipo</h3>
-                    <p>Ningún descubrimiento es válido solo porque lo diga una persona famosa. Los resultados se publican para que otros equipos, en otros países, puedan revisarlos y repetir las observaciones. Si alguien encuentra un error, el modelo se corrige. Por eso decimos que el conocimiento científico es <strong>colectivo</strong> y <strong>provisorio</strong> (válido mientras las evidencias lo sostengan).</p>
-                </div>
-            </section>
-
-            <!-- Herramientas -->
-            <section aria-labelledby="herramientas-titulo">
-                <h2 id="herramientas-titulo">🛰️ Las herramientas: de los ojos a los telescopios espaciales</h2>
-                <p>Durante miles de años, el único instrumento fueron los ojos. Hoy contamos con muchas formas de "mirar" el Universo:</p>
-
-                <details>
-                    <summary>🔭 Telescopios ópticos</summary>
-                    <div class="details-content">
-                        <p>Reúnen mucha más luz que el ojo humano y permiten ver objetos débiles y detalles finos. En 1609 Galileo Galilei apuntó uno de los primeros telescopios al cielo y cambió la Astronomía para siempre. Los grandes observatorios actuales se construyen en montañas altas y secas, lejos de la contaminación lumínica.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>📡 Radiotelescopios y otras "luces invisibles"</summary>
-                    <div class="details-content">
-                        <p>La luz que vemos es solo una parte de la <strong>radiación electromagnética</strong> (la familia de "luces" que incluye las ondas de radio, el infrarrojo, el ultravioleta y los rayos X). Cada tipo muestra algo distinto: el infrarrojo atraviesa nubes de polvo y deja ver estrellas naciendo; las ondas de radio revelan gas frío entre las estrellas. Para captarlas se usan antenas gigantes llamadas radiotelescopios.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>🛰️ Telescopios espaciales</summary>
-                    <div class="details-content">
-                        <p>La atmósfera de la Tierra desenfoca y bloquea parte de la luz. Por eso se envían telescopios al espacio. El <strong>Hubble</strong>, lanzado en 1990, tomó algunas de las imágenes más famosas del cosmos. El <strong>James Webb</strong>, lanzado en 2021, observa en infrarrojo y puede ver galaxias muy lejanas que se formaron poco después del origen del Universo.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>🚀 Sondas y vehículos robóticos</summary>
-                    <div class="details-content">
-                        <p>Son naves sin tripulación que viajan a otros mundos para estudiarlos de cerca. Algunas pasan junto a los planetas, otras orbitan a su alrededor y otras, como los <em>rovers</em> (vehículos robóticos con ruedas), recorren la superficie de Marte analizando rocas.</p>
-                    </div>
-                </details>
-
-                <details>
-                    <summary>💻 Computadoras y simuladores</summary>
-                    <div class="details-content">
-                        <p>Permiten procesar enormes cantidades de datos y crear simulaciones (modelos en computadora) de procesos que duran millones de años, como el nacimiento de una estrella o el choque de dos galaxias. Con programas gratuitos como <strong>Stellarium</strong> puedes ver el cielo de cualquier lugar y fecha desde tu computadora o celular.</p>
-                    </div>
-                </details>
-            </section>
-
-            <!-- Ejemplo histórico -->
-            <section aria-labelledby="historia-titulo">
-                <h2 id="historia-titulo">🌍➡️☀️ Un ejemplo: cuando el Sol pasó al centro</h2>
-                <p>La historia del lugar de la Tierra en el Universo muestra muy bien cómo funciona el ciclo del conocimiento: los modelos cambian cuando aparecen nuevas observaciones.</p>
-
-                <ol class="timeline">
-                    <li>
-                        <span class="timeline-date">Antigüedad</span>
-                        <div><strong>Observar:</strong> se nota que, entre las estrellas, unos pocos astros "se mueven" de noche en noche. Los griegos los llamaron <em>planetas</em> (que significa "errantes", los que vagan).</div>
-                    </li>
-                    <li>
-                        <span class="timeline-date">Siglo II</span>
-                        <div><strong>Modelizar:</strong> Claudio Ptolomeo organiza el <em>modelo geocéntrico</em> (la Tierra quieta en el centro y todo gira a su alrededor). Funcionó para predecir posiciones durante más de mil años.</div>
-                    </li>
-                    <li>
-                        <span class="timeline-date">1543</span>
-                        <div><strong>Nuevo modelo:</strong> Nicolás Copérnico propone el <em>modelo heliocéntrico</em> (el Sol en el centro y la Tierra girando a su alrededor como un planeta más).</div>
-                    </li>
-                    <li>
-                        <span class="timeline-date">1609 – 1610</span>
-                        <div><strong>Nuevas evidencias:</strong> con su telescopio, Galileo descubre lunas girando alrededor de Júpiter y ve que Venus tiene fases como la Luna. Eso no encajaba con el modelo antiguo.</div>
-                    </li>
-                    <li>
-                        <span class="timeline-date">1609 – 1619</span>
-                        <div><strong>Mejorar el modelo:</strong> usando años de mediciones muy precisas de Tycho Brahe, Johannes Kepler muestra que los planetas giran en <em>elipses</em> (óvalos), no en círculos perfectos.</div>
-                    </li>
-                    <li>
-                        <span class="timeline-date">1687</span>
-                        <div><strong>Teorizar:</strong> Isaac Newton explica por qué se mueven así: la <em>gravedad</em> (la fuerza con la que los cuerpos se atraen entre sí) es la misma que hace caer una manzana y la que mantiene a la Luna en su órbita.</div>
-                    </li>
-                </ol>
-
-                <div class="card tip-card">
-                    <h3>🔎 ¿Te diste cuenta?</h3>
-                    <p>El modelo geocéntrico no era "tonto": explicaba lo que se podía observar a simple vista. Fue reemplazado porque <strong>nuevos instrumentos trajeron nuevas evidencias</strong>. Así avanza la ciencia.</p>
-                </div>
-            </section>
-
-            <!-- Ejemplo actual -->
-            <section aria-labelledby="hoy-titulo">
-                <h2 id="hoy-titulo">🪐 Y hoy: el ciclo sigue funcionando</h2>
-                <p>Hace apenas 30 años no sabíamos si existían planetas fuera del Sistema Solar. En 1995 se confirmó el primero que gira alrededor de una estrella parecida al Sol. Como están tan lejos y brillan tan poco, casi nunca se ven directamente: se detectan, por ejemplo, midiendo la pequeña baja de brillo de una estrella cuando un planeta pasa por delante de ella (el llamado <em>método del tránsito</em>).</p>
-                <p>Hoy se conocen <strong>más de 5.000 exoplanetas</strong> (planetas que giran alrededor de otras estrellas), y cada descubrimiento obliga a revisar las ideas sobre cómo se forman los sistemas planetarios. Algo parecido ocurre con el origen del Universo: el modelo del <em>Big Bang</em> (la idea de que el Universo comenzó muy caliente y denso hace unos 13.800 millones de años y desde entonces se expande) se apoya en muchas observaciones, y los telescopios actuales lo siguen poniendo a prueba.</p>
-            </section>
-
-            <!-- Culturas -->
-            <section aria-labelledby="culturas-titulo">
-                <h2 id="culturas-titulo">🌎 Un cielo, muchas miradas</h2>
-                <p>Todos los pueblos del mundo observaron el cielo y construyeron conocimientos sobre él. A esto se lo estudia como <strong>astronomía cultural</strong> (cómo cada cultura interpreta y usa el cielo).</p>
-                <ul>
-                    <li>Los pueblos <strong>guaraníes</strong> reconocían en el cielo del sur la figura de un <strong>ñandú</strong>, cerca de la Cruz del Sur. Su aparición en el cielo marcaba cambios de estación importantes para la vida cotidiana.</li>
-                    <li>Los pueblos <strong>andinos</strong> no solo unían estrellas: también veían figuras en las <strong>manchas oscuras</strong> de la Vía Láctea, como una llama, una serpiente o un sapo.</li>
-                    <li>Muchas civilizaciones usaron el cielo como <strong>reloj y calendario</strong>, para organizar la siembra, las fiestas y los viajes.</li>
-                </ul>
-                <p>Mirar desde el <strong>hemisferio sur</strong> nos da un cielo propio, con estrellas y figuras que no se ven desde Europa o Norteamérica. Por eso es valioso conocer también las miradas de nuestra región.</p>
-            </section>
-
-            <!-- Uruguay y región -->
-            <section aria-labelledby="uruguay-titulo">
-                <h2 id="uruguay-titulo">🇺🇾 La Astronomía en Uruguay y la región</h2>
-                <p>Uruguay tiene una tradición especial: la Astronomía forma parte de la educación formal desde hace mucho tiempo, algo poco común en el mundo. Además:</p>
-                <ul>
-                    <li>En la <strong>Facultad de Ciencias de la Universidad de la República</strong> se forman personas que investigan en Astronomía.</li>
-                    <li>El <strong>Observatorio Astronómico Los Molinos</strong>, en Montevideo, se ha dedicado entre otras cosas al estudio de asteroides y cometas.</li>
-                    <li>El <strong>Planetario de Montevideo</strong> acerca el cielo a estudiantes y familias desde hace décadas.</li>
-                    <li>En países vecinos como <strong>Chile</strong>, gracias a sus cielos muy secos y oscuros, funcionan algunos de los observatorios más grandes del planeta.</li>
-                </ul>
-            </section>
-
-            <!-- CTS -->
-            <section aria-labelledby="cts-titulo">
-                <h2 id="cts-titulo">📱 ¿Para qué sirve todo esto en la vida diaria?</h2>
-                <p>Estudiar el cielo también trajo beneficios a la Tierra:</p>
-                <div class="steps">
-                    <div class="card mini-card"><h3>🧭 Ubicarnos</h3><p>El GPS de tu celular usa satélites y relojes muy precisos; para que funcione bien hay que tener en cuenta conocimientos de física y astronomía.</p></div>
-                    <div class="card mini-card"><h3>📷 Fotografiar</h3><p>Los sensores de imagen digitales se perfeccionaron, en buena parte, por la necesidad de captar la luz débil de las estrellas.</p></div>
-                    <div class="card mini-card"><h3>🌦️ Cuidar el planeta</h3><p>Los satélites que miran a la Tierra ayudan a pronosticar el tiempo y a estudiar el clima.</p></div>
-                    <div class="card mini-card"><h3>🌃 Cuidar el cielo</h3><p>La <em>contaminación lumínica</em> (el exceso de luz artificial de noche) nos está quitando las estrellas. Conocer el cielo nos ayuda a protegerlo.</p></div>
-                </div>
-            </section>
-
-            <!-- Glosario -->
-            <section aria-labelledby="glosario-titulo">
-                <h2 id="glosario-titulo">📖 Mini glosario</h2>
-                <details>
-                    <summary>Ver las palabras clave de esta guía</summary>
-                    <div class="details-content">
-                        <dl class="glossary">
-                            <dt>Astro</dt><dd>Cualquier objeto natural del espacio: planetas, lunas, estrellas, cometas, galaxias.</dd>
-                            <dt>Año luz</dt><dd>Distancia que recorre la luz en un año, unos 9,5 billones de kilómetros. Mide distancias, no tiempo.</dd>
-                            <dt>Galaxia</dt><dd>Enorme conjunto de estrellas, gas y polvo unidos por la gravedad. Vivimos en la Vía Láctea.</dd>
-                            <dt>Modelo</dt><dd>Representación simplificada de la realidad que sirve para explicar y predecir.</dd>
-                            <dt>Teoría</dt><dd>Explicación amplia y muy comprobada que reúne muchas observaciones y modelos.</dd>
-                            <dt>Evidencia</dt><dd>Dato u observación que permite apoyar o descartar una idea.</dd>
-                            <dt>Exoplaneta</dt><dd>Planeta que gira alrededor de una estrella distinta del Sol.</dd>
-                            <dt>Pseudociencia</dt><dd>Creencia que se presenta como científica pero no se pone a prueba con evidencias.</dd>
-                        </dl>
-                    </div>
-                </details>
-            </section>
-
-            <!-- Reflexión Final -->
-            <section>
-                <div class="quote-box" tabindex="0">
-                    <h3>Para pensar 💭</h3>
-                    <p>Elige una pregunta sobre el cielo que te dé curiosidad (por ejemplo: <em>¿por qué la Luna a veces se ve de día?</em>). <strong>¿Cómo la investigarías?</strong></p>
-                    <ul>
-                        <li>¿Qué observarías y cómo lo registrarías?</li>
-                        <li>¿Qué datos necesitarías medir o comparar?</li>
-                        <li>¿Qué modelo podrías construir para explicarlo?</li>
-                        <li>¿Cómo comprobarías si tu explicación es correcta?</li>
-                    </ul>
-                    <p><em>Acabas de pensar como alguien que investiga en Astronomía.</em></p>
-                </div>
-            </section>
-
-            <!-- Evaluación Interactiva -->
-            <section id="quiz" class="quiz-container" aria-labelledby="quiz-titulo">
-                <h2 id="quiz-titulo" style="border:none; margin-top: 0; color: var(--accent-color);">🌟 Misión de verificación</h2>
-                <p>Pon a prueba lo que has descubierto. Al final, coleccionarás estrellas por cada respuesta correcta.</p>
-
-                <div id="quiz-body">
-                    <!-- Las preguntas se inyectan mediante JS -->
-                </div>
-
-                <div id="quiz-result" aria-live="polite">
-                    <h3>¡Misión completada!</h3>
-                    <p>Has recolectado las siguientes estrellas:</p>
-                    <div class="stars-display" id="stars-container"></div>
-                    <p id="score-text"></p>
-                    <button class="btn" onclick="resetQuiz()">Volver a intentar 🚀</button>
-                </div>
-            </section>
-        </main>
+  <header class="l-barra">
+    <div class="wrap l-barra-in">
+      <div class="ue-brand-row">
+        <a href="../index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="../img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES · EDyTIC</span>
+          </span>
+        </div>
+      </div>
+      <div class="l-barra-acciones">
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+      </div>
     </div>
+    <span class="l-progreso" id="progreso" aria-hidden="true"></span>
+  </header>
 
-    <!-- Contenedor dinámico del Footer requerido -->
-    <div id="footer-container"></div>
+  <main id="contenido">
+    <section class="l-portada" aria-labelledby="titulo">
+      <div class="wrap l-portada-grid">
+        <div class="l-portada-in">
+          <h1 id="titulo">¿Qué es la Astronomía y cómo se construye el conocimiento astronómico?</h1>
+          <p class="l-bajada">Una ciencia que empezó mirando hacia arriba</p>
+          <p class="l-lead">Esta noche, sal a mirar el cielo. Verás puntos que brillan, quizás la Luna y, si tienes suerte, una "estrella fugaz". Ahora pregúntate: <strong>¿Qué son esas luces? ¿Qué tan lejos están? ¿Cómo podemos saberlo si nunca nadie fue hasta allí?</strong></p>
+          <p class="l-lead">Esas preguntas son el punto de partida de la Astronomía. En esta guía vas a descubrir qué estudia, por qué es una de las ciencias más antiguas y, sobre todo, <strong>cómo las personas que investigan el cielo logran saber cosas de lugares a los que nunca podremos viajar</strong>.</p>
+          <ul class="l-datos" aria-label="Datos de la guía">
+            <li class="l-dato"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg>Lectura estimada: 15 minutos</li>
+            <li class="l-dato"><svg class="ico" aria-hidden="true"><use href="#i-estrella"/></svg>Al final te espera una trivia para coleccionar estrellas</li>
+          </ul>
+        </div>
+        <div class="l-portada-foto"><img src="../img/fotos/yepun-via-lactea-640.webp" srcset="../img/fotos/yepun-via-lactea-640.webp 640w, ../img/fotos/yepun-via-lactea-1280.webp 1280w" sizes="(min-width: 64rem) 26rem, calc(100vw - 2rem)" width="1280" height="1348" alt="El centro de la Vía Láctea sobre el telescopio Yepun, en el Observatorio Paranal (Chile)." fetchpriority="high"></div>
+      </div>
+    </section>
 
-    <!-- Scripts de interactividad y lógicas -->
-    <script>
-        /* =========================================
-           1. MODO CLARO / OSCURO
-           ========================================= */
-        /* El modo claro / noche / alto contraste lo aplica ../ue/ue.js para todo el portal */
+    <div class="wrap l-cuerpo">
+      <nav class="l-indice" aria-label="Índice de la guía">
+        <details id="indice" open>
+          <summary>En esta guía</summary>
+          <ol>
+            <li><a href="#ideas">Antes de empezar</a></li>
+            <li><a href="#que-es">¿Qué es la Astronomía?</a></li>
+            <li><a href="#astrologia">Astronomía no es Astrología</a></li>
+            <li><a href="#como">Cómo se construye el conocimiento</a></li>
+            <li><a href="#herramientas">Las herramientas</a></li>
+            <li><a href="#historia">Cuando el Sol pasó al centro</a></li>
+            <li><a href="#hoy">Y hoy</a></li>
+            <li><a href="#culturas">Un cielo, muchas miradas</a></li>
+            <li><a href="#uruguay">Uruguay y la región</a></li>
+            <li><a href="#cts">En la vida diaria</a></li>
+            <li><a href="#glosario">Mini glosario</a></li>
+            <li><a href="#pensar">Para pensar</a></li>
+            <li><a href="#quiz">Misión de verificación</a></li>
+          </ol>
+        </details>
+      </nav>
 
+      <div class="l-texto">
+        <!-- Ideas previas -->
+        <section class="l-sec" id="ideas" aria-labelledby="ideas-titulo">
+          <h2 id="ideas-titulo">Antes de empezar: ¿qué piensas tú?</h2>
+          <p>Lee cada frase y decide si te parece verdadera o falsa. Después, abre la tarjeta para comparar tu idea con lo que sabe la ciencia hoy. ¡Equivocarse es parte de aprender!</p>
+          <div class="l-hipotesis">
+            <details>
+              <summary>"De día no hay estrellas en el cielo."</summary>
+              <div class="l-respuesta"><p><span class="l-veredicto f">Falso</span> Las estrellas siguen allí todo el tiempo. De día no las vemos porque la luz del Sol, al atravesar el aire, ilumina todo el cielo y su brillo tapa el de las estrellas, que es mucho más débil.</p></div>
+            </details>
+            <details>
+              <summary>"Todas las estrellas que veo están a la misma distancia."</summary>
+              <div class="l-respuesta"><p><span class="l-veredicto f">Falso</span> Parecen estar pegadas en una gran cúpula, pero algunas están a pocos años luz y otras a miles. Una estrella puede verse débil porque está muy lejos, no porque sea pequeña.</p></div>
+            </details>
+            <details>
+              <summary>"La Astrología es una parte de la Astronomía."</summary>
+              <div class="l-respuesta"><p><span class="l-veredicto f">Falso</span> Comparten un origen histórico, pero hoy son cosas muy distintas. La Astronomía es una ciencia; la Astrología no lo es. Más abajo verás por qué.</p></div>
+            </details>
+            <details>
+              <summary>"Lo que sabemos del Universo puede cambiar."</summary>
+              <div class="l-respuesta"><p><span class="l-veredicto v">Verdadero</span> El conocimiento científico es sólido, pero no definitivo. Cuando aparecen nuevas observaciones, los modelos se revisan y mejoran. Esa capacidad de corregirse es una de las fortalezas de la ciencia.</p></div>
+            </details>
+          </div>
+        </section>
 
-        /* =========================================
-           2. FONDO ESTRELLADO (CANVAS)
-           ========================================= */
-        const canvas = document.getElementById('stars-canvas');
-        const ctx = canvas.getContext('2d');
-        let stars = [];
+        <!-- Qué es la Astronomía -->
+        <section class="l-sec" id="que-es" aria-labelledby="que-es-titulo">
+          <h2 id="que-es-titulo">¿Qué es la Astronomía?</h2>
+          <div class="l-definicion">
+            <p><strong>La Astronomía es la ciencia que estudia los astros</strong> (los objetos que existen en el espacio, como planetas, lunas, estrellas y galaxias), <strong>los fenómenos que ocurren en el cielo y el Universo en su conjunto</strong>: cómo es, cómo funciona, cómo se originó y cómo cambia.</p>
+          </div>
+          <p>Es una de las ciencias más antiguas. Hace miles de años, distintos pueblos ya observaban el cielo con atención y descubrían <strong>regularidades</strong> (cosas que se repiten siempre de la misma manera): el Sol sale y se pone cada día, la Luna cambia de forma cada mes, algunas estrellas aparecen solo en ciertas épocas del año. Gracias a esos ciclos pudieron crear calendarios, saber cuándo sembrar y orientarse en sus viajes.</p>
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            createStars();
-        }
+          <h3>Una ciencia de muchas escalas</h3>
+          <p>La Astronomía estudia sistemas que están unos dentro de otros, como muñecas rusas. Recorre la escalera de abajo hacia arriba y observa cómo crecen las distancias. Para medirlas usamos el <strong>año luz</strong> (la distancia que recorre la luz en un año: unos 9,5 billones de kilómetros).</p>
+          <ol class="l-escala" aria-label="Escalas del Universo, de la más cercana a la más lejana">
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-tierra"/></svg></span><div><strong>La Tierra y la Luna</strong><span class="l-escala-txt">La luz de la Luna tarda poco más de 1 segundo en llegarnos.</span></div></li>
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-sol"/></svg></span><div><strong>El Sistema Solar</strong><span class="l-escala-txt">El Sol y todo lo que gira a su alrededor. La luz del Sol tarda unos 8 minutos en llegar a la Tierra.</span></div></li>
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-vecinas"/></svg></span><div><strong>Las estrellas vecinas</strong><span class="l-escala-txt">La más cercana después del Sol, Próxima Centauri, está a unos 4,2 años luz.</span></div></li>
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-galaxia"/></svg></span><div><strong>La Vía Láctea, nuestra galaxia</strong><span class="l-escala-txt">Una <em>galaxia</em> (un enorme conjunto de estrellas, gas y polvo que se mantiene unido por la gravedad). La nuestra mide unos 100.000 años luz de lado a lado.</span></div></li>
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-galaxias"/></svg></span><div><strong>Otras galaxias</strong><span class="l-escala-txt">Andrómeda, la galaxia grande más cercana, está a unos 2,5 millones de años luz.</span></div></li>
+            <li><span class="l-escala-ico"><svg class="ico" aria-hidden="true"><use href="#i-universo"/></svg></span><div><strong>El Universo</strong><span class="l-escala-txt">Miles de millones de galaxias organizadas en grupos, cúmulos y grandes filamentos.</span></div></li>
+          </ol>
 
-        function createStars() {
-            stars = [];
-            const numStars = window.innerWidth < 600 ? 100 : 250; // Menos estrellas en móviles
-            const colors = ['#ffffff', '#60a5fa', '#fb923c']; // Blanco, azul, naranja
+          <div class="l-nota tinta">
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-pasado"/></svg>Mirar lejos es mirar al pasado</h3>
+            <p>Como la luz tarda en viajar, nunca vemos los astros como son ahora, sino como eran cuando esa luz salió de ellos. Ves al Sol como era hace 8 minutos y a la galaxia de Andrómeda como era hace 2,5 millones de años. <strong>Un telescopio funciona, en cierto modo, como una máquina del tiempo.</strong></p>
+          </div>
 
-            for (let i = 0; i < numStars; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 1.5,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    opacity: Math.random()
-                });
-            }
-        }
+          <h3>Una ciencia que se conecta con todas las demás</h3>
+          <p>Para entender el cielo, la Astronomía trabaja junto con otras disciplinas:</p>
+          <ul class="l-temas">
+            <li><b>Matemática:</b> calcular distancias, órbitas y tiempos</li>
+            <li><b>Física:</b> entender la luz, la gravedad y la energía</li>
+            <li><b>Química:</b> saber de qué están hechos los astros</li>
+            <li><b>Biología:</b> buscar vida fuera de la Tierra (astrobiología)</li>
+            <li><b>Informática:</b> analizar enormes cantidades de datos y simular</li>
+            <li><b>Historia y filosofía:</b> cómo cambió nuestra idea del cosmos</li>
+          </ul>
+          <p>La Astronomía nos invita a "mirar hacia afuera", hacia el cosmos, pero también a "mirar hacia adentro": las grandes preguntas sobre el Universo terminan siendo preguntas sobre nosotros mismos, nuestro planeta y nuestro futuro como especie.</p>
+        </section>
 
-        function drawStars() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            for (let star of stars) {
-                // Parpadeo suave
-                star.opacity += (Math.random() - 0.5) * 0.05;
-                if (star.opacity < 0.2) star.opacity = 0.2;
-                if (star.opacity > 1) star.opacity = 1;
+        <!-- Astronomía vs Astrología -->
+        <section class="l-sec" id="astrologia" aria-labelledby="astrologia-titulo">
+          <h2 id="astrologia-titulo">Astronomía no es lo mismo que Astrología</h2>
+          <p>En redes sociales y en los medios se mezclan a menudo. Por eso conviene saber distinguirlas:</p>
+          <div class="l-tabla-wrap" role="region" aria-label="Comparación entre Astronomía y Astrología" tabindex="0">
+            <table class="l-tabla">
+              <caption class="sr-only">Comparación entre Astronomía y Astrología</caption>
+              <thead>
+                <tr><th scope="col">Pregunta</th><th scope="col">Astronomía</th><th scope="col">Astrología</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">¿Qué busca?</th><td>Explicar cómo es y cómo funciona el Universo.</td><td>Afirma que la posición de los astros influye en la personalidad o el destino.</td></tr>
+                <tr><th scope="row">¿En qué se basa?</th><td>En observaciones, mediciones y pruebas que cualquiera puede repetir.</td><td>En tradiciones e interpretaciones que no se ponen a prueba.</td></tr>
+                <tr><th scope="row">¿Qué pasa si una idea falla?</th><td>Se revisa o se descarta.</td><td>Se mantiene igual.</td></tr>
+                <tr><th scope="row">¿Es una ciencia?</th><td>Sí.</td><td>No. Es una <em>pseudociencia</em> (algo que parece ciencia pero no sigue sus métodos).</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="l-nota">
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg>Tu detector de pseudociencia</h3>
+            <p>Cuando leas una noticia sobre el cielo ("un asteroide destruirá la Tierra", "la Luna llena te cambia el humor"), hazte estas preguntas:</p>
+            <ul class="l-check">
+              <li>¿Quién lo dice? ¿Es una agencia espacial, un observatorio o una universidad?</li>
+              <li>¿Muestra datos, imágenes o mediciones?</li>
+              <li>¿Otras fuentes confiables dicen lo mismo?</li>
+              <li>¿El título busca asustar o sorprender más que informar?</li>
+            </ul>
+          </div>
+        </section>
 
-                ctx.beginPath();
-                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-                ctx.fillStyle = star.color;
-                ctx.globalAlpha = star.opacity;
-                ctx.fill();
-            }
-            if (performance.now() < 5000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(drawStars);
-        }
+        <!-- Cómo se construye el conocimiento -->
+        <section class="l-sec" id="como" aria-labelledby="como-titulo">
+          <h2 id="como-titulo">¿Cómo se construye el conocimiento astronómico?</h2>
+          <p>Un químico puede mezclar sustancias en un laboratorio y un biólogo puede cultivar plantas. Pero <strong>nadie puede llevar una estrella a un laboratorio</strong>, ni esperar millones de años para ver cómo cambia. Entonces, ¿cómo trabaja la Astronomía?</p>
+          <p>La clave es la <strong>luz</strong>. Casi todo lo que sabemos del Universo lo aprendimos analizando la luz que nos llega de los astros. La luz trae información sobre su color, su temperatura, de qué están hechos y si se acercan o se alejan. Es como un mensaje que debemos aprender a leer.</p>
+          <p>Con esa información, la comunidad científica avanza combinando cuatro tipos de trabajo, que no siempre siguen el mismo orden y que se repiten una y otra vez:</p>
 
-        window.addEventListener('resize', () => { resizeCanvas(); drawStars(); });
-        resizeCanvas();
-        drawStars();
+          <figure class="l-ciclo">
+            <svg viewBox="0 0 400 400" role="img" aria-labelledby="ciclo-titulo ciclo-desc">
+              <title id="ciclo-titulo">El ciclo del conocimiento astronómico</title>
+              <desc id="ciclo-desc">Cuatro etapas conectadas en un círculo: observar, investigar, modelizar y teorizar. De teorizar surgen predicciones que llevan a nuevas observaciones.</desc>
+              <defs>
+                <marker id="flecha-ciclo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker>
+              </defs>
+              <circle cx="200" cy="200" r="128" class="anillo"/>
+              <path d="M 262 88 A 128 128 0 0 1 312 138" class="arco" marker-end="url(#flecha-ciclo)"/>
+              <path d="M 312 262 A 128 128 0 0 1 262 312" class="arco" marker-end="url(#flecha-ciclo)"/>
+              <path d="M 138 312 A 128 128 0 0 1 88 262" class="arco" marker-end="url(#flecha-ciclo)"/>
+              <path d="M 88 138 A 128 128 0 0 1 138 88" class="arco" marker-end="url(#flecha-ciclo)"/>
+              <g class="nodo"><circle cx="200" cy="72" r="48"/><path class="glifo" d="M186 62c8-9 20-9 28 0-8 9-20 9-28 0z"/><circle class="glifo" cx="200" cy="62" r="3.5"/><text x="200" y="96">Observar</text></g>
+              <g class="nodo"><circle cx="328" cy="200" r="48"/><path class="glifo" d="M314 198v-12M322 198v-18M330 198v-8M338 198v-14M311 198h31"/><text x="328" y="224">Investigar</text></g>
+              <g class="nodo"><circle cx="200" cy="328" r="48"/><circle class="glifo" cx="200" cy="315" r="9"/><ellipse class="glifo" cx="200" cy="315" rx="17" ry="5"/><text x="200" y="352">Modelizar</text></g>
+              <g class="nodo"><circle cx="72" cy="200" r="48"/><path class="glifo" d="M66 204h12M68 209h8M72 176a10 10 0 0 0-6 18c1 1 1.5 2 1.5 3.5V200h9v-2.5c0-1.5.5-2.5 1.5-3.5A10 10 0 0 0 72 176z"/><text x="72" y="228">Teorizar</text></g>
+              <text x="200" y="196" class="centro">Nuevas</text>
+              <text x="200" y="218" class="centro">preguntas</text>
+            </svg>
+            <figcaption>El conocimiento no avanza en línea recta: es un ciclo que se vuelve a recorrer cada vez que aparece un dato nuevo.</figcaption>
+          </figure>
 
+          <ol class="l-pasos">
+            <li>
+              <h3>Observar</h3>
+              <p>Mirar el cielo con atención y <strong>registrar</strong> lo que se ve: con los ojos, con telescopios, con cámaras o con sondas espaciales. Una buena observación anota qué, cuándo, dónde y con qué instrumento.</p>
+              <p class="l-ejemplo"><b>Ejemplo:</b> anotar durante un mes la forma de la Luna y la hora en que aparece.</p>
+            </li>
+            <li>
+              <h3>Investigar</h3>
+              <p>Hacerse preguntas sobre lo observado, medir, comparar datos y buscar <strong>patrones</strong> (cosas que se repiten). Hoy esto incluye analizar millones de datos con computadoras.</p>
+              <p class="l-ejemplo"><b>Ejemplo:</b> descubrir que la Luna repite sus formas cada 29 días y medio.</p>
+            </li>
+            <li>
+              <h3>Modelizar</h3>
+              <p>Construir un <strong>modelo</strong> (una representación simplificada de la realidad, que puede ser un dibujo, una maqueta, una ecuación o una simulación) para explicar lo observado y hacer predicciones.</p>
+              <p class="l-ejemplo"><b>Ejemplo:</b> usar una lámpara y una pelota para mostrar que las fases dependen de cuánto de la mitad iluminada de la Luna vemos desde la Tierra.</p>
+            </li>
+            <li>
+              <h3>Teorizar</h3>
+              <p>Reunir muchos modelos y observaciones en una <strong>teoría</strong> (una explicación amplia, que fue puesta a prueba muchas veces y explica muchos fenómenos a la vez).</p>
+              <p class="l-ejemplo"><b>Ejemplo:</b> la teoría de la gravitación explica a la vez las fases de la Luna, las mareas y las órbitas de los planetas.</p>
+            </li>
+          </ol>
 
-        /* =========================================
-           3. ACTIVIDAD INTERACTIVA (QUIZ REESTRUCTURADO)
-           ========================================= */
-        const questions = [
+          <div class="l-nota">
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-equipo"/></svg>La ciencia es un trabajo en equipo</h3>
+            <p>Ningún descubrimiento es válido solo porque lo diga una persona famosa. Los resultados se publican para que otros equipos, en otros países, puedan revisarlos y repetir las observaciones. Si alguien encuentra un error, el modelo se corrige. Por eso decimos que el conocimiento científico es <strong>colectivo</strong> y <strong>provisorio</strong> (válido mientras las evidencias lo sostengan).</p>
+          </div>
+        </section>
+
+        <!-- Herramientas -->
+        <section class="l-sec" id="herramientas" aria-labelledby="herramientas-titulo">
+          <h2 id="herramientas-titulo">Las herramientas: de los ojos a los telescopios espaciales</h2>
+          <p>Durante miles de años, el único instrumento fueron los ojos. Hoy contamos con muchas formas de "mirar" el Universo:</p>
+          <div class="l-acordeon">
+            <details>
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-telescopio"/></svg>Telescopios ópticos</summary>
+              <div class="l-acordeon-txt"><p>Reúnen mucha más luz que el ojo humano y permiten ver objetos débiles y detalles finos. En 1609 Galileo Galilei apuntó uno de los primeros telescopios al cielo y cambió la Astronomía para siempre. Los grandes observatorios actuales se construyen en montañas altas y secas, lejos de la contaminación lumínica.</p></div>
+            </details>
+            <details>
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-antena"/></svg>Radiotelescopios y otras "luces invisibles"</summary>
+              <div class="l-acordeon-txt"><p>La luz que vemos es solo una parte de la <strong>radiación electromagnética</strong> (la familia de "luces" que incluye las ondas de radio, el infrarrojo, el ultravioleta y los rayos X). Cada tipo muestra algo distinto: el infrarrojo atraviesa nubes de polvo y deja ver estrellas naciendo; las ondas de radio revelan gas frío entre las estrellas. Para captarlas se usan antenas gigantes llamadas radiotelescopios.</p></div>
+            </details>
+            <details>
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-satelite"/></svg>Telescopios espaciales</summary>
+              <div class="l-acordeon-txt"><p>La atmósfera de la Tierra desenfoca y bloquea parte de la luz. Por eso se envían telescopios al espacio. El <strong>Hubble</strong>, lanzado en 1990, tomó algunas de las imágenes más famosas del cosmos. El <strong>James Webb</strong>, lanzado en 2021, observa en infrarrojo y puede ver galaxias muy lejanas que se formaron poco después del origen del Universo.</p></div>
+            </details>
+            <details>
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-cohete"/></svg>Sondas y vehículos robóticos</summary>
+              <div class="l-acordeon-txt"><p>Son naves sin tripulación que viajan a otros mundos para estudiarlos de cerca. Algunas pasan junto a los planetas, otras orbitan a su alrededor y otras, como los <em>rovers</em> (vehículos robóticos con ruedas), recorren la superficie de Marte analizando rocas.</p></div>
+            </details>
+            <details>
+              <summary><svg class="ico" aria-hidden="true"><use href="#i-compu"/></svg>Computadoras y simuladores</summary>
+              <div class="l-acordeon-txt"><p>Permiten procesar enormes cantidades de datos y crear simulaciones (modelos en computadora) de procesos que duran millones de años, como el nacimiento de una estrella o el choque de dos galaxias. Con programas gratuitos como <strong>Stellarium</strong> puedes ver el cielo de cualquier lugar y fecha desde tu computadora o celular.</p></div>
+            </details>
+          </div>
+        </section>
+
+        <!-- Ejemplo histórico -->
+        <section class="l-sec" id="historia" aria-labelledby="historia-titulo">
+          <h2 id="historia-titulo">Un ejemplo: cuando el Sol pasó al centro</h2>
+          <p>La historia del lugar de la Tierra en el Universo muestra muy bien cómo funciona el ciclo del conocimiento: los modelos cambian cuando aparecen nuevas observaciones.</p>
+          <ol class="l-linea">
+            <li><span class="l-fecha">Antigüedad</span><div><strong>Observar:</strong> se nota que, entre las estrellas, unos pocos astros "se mueven" de noche en noche. Los griegos los llamaron <em>planetas</em> (que significa "errantes", los que vagan).</div></li>
+            <li><span class="l-fecha">Siglo II</span><div><strong>Modelizar:</strong> Claudio Ptolomeo organiza el <em>modelo geocéntrico</em> (la Tierra quieta en el centro y todo gira a su alrededor). Funcionó para predecir posiciones durante más de mil años.</div></li>
+            <li><span class="l-fecha">1543</span><div><strong>Nuevo modelo:</strong> Nicolás Copérnico propone el <em>modelo heliocéntrico</em> (el Sol en el centro y la Tierra girando a su alrededor como un planeta más).</div></li>
+            <li><span class="l-fecha">1609 – 1610</span><div><strong>Nuevas evidencias:</strong> con su telescopio, Galileo descubre lunas girando alrededor de Júpiter y ve que Venus tiene fases como la Luna. Eso no encajaba con el modelo antiguo.</div></li>
+            <li><span class="l-fecha">1609 – 1619</span><div><strong>Mejorar el modelo:</strong> usando años de mediciones muy precisas de Tycho Brahe, Johannes Kepler muestra que los planetas giran en <em>elipses</em> (óvalos), no en círculos perfectos.</div></li>
+            <li><span class="l-fecha">1687</span><div><strong>Teorizar:</strong> Isaac Newton explica por qué se mueven así: la <em>gravedad</em> (la fuerza con la que los cuerpos se atraen entre sí) es la misma que hace caer una manzana y la que mantiene a la Luna en su órbita.</div></li>
+          </ol>
+          <div class="l-nota">
+            <h3><svg class="ico" aria-hidden="true"><use href="#i-idea"/></svg>¿Te diste cuenta?</h3>
+            <p>El modelo geocéntrico no era "tonto": explicaba lo que se podía observar a simple vista. Fue reemplazado porque <strong>nuevos instrumentos trajeron nuevas evidencias</strong>. Así avanza la ciencia.</p>
+          </div>
+        </section>
+
+        <!-- Ejemplo actual -->
+        <section class="l-sec" id="hoy" aria-labelledby="hoy-titulo">
+          <h2 id="hoy-titulo">Y hoy: el ciclo sigue funcionando</h2>
+          <p>Hace apenas 30 años no sabíamos si existían planetas fuera del Sistema Solar. En 1995 se confirmó el primero que gira alrededor de una estrella parecida al Sol. Como están tan lejos y brillan tan poco, casi nunca se ven directamente: se detectan, por ejemplo, midiendo la pequeña baja de brillo de una estrella cuando un planeta pasa por delante de ella (el llamado <em>método del tránsito</em>).</p>
+          <p>Hoy se conocen <strong>más de 5.000 exoplanetas</strong> (planetas que giran alrededor de otras estrellas), y cada descubrimiento obliga a revisar las ideas sobre cómo se forman los sistemas planetarios. Algo parecido ocurre con el origen del Universo: el modelo del <em>Big Bang</em> (la idea de que el Universo comenzó muy caliente y denso hace unos 13.800 millones de años y desde entonces se expande) se apoya en muchas observaciones, y los telescopios actuales lo siguen poniendo a prueba.</p>
+        </section>
+
+        <!-- Culturas -->
+        <section class="l-sec" id="culturas" aria-labelledby="culturas-titulo">
+          <h2 id="culturas-titulo">Un cielo, muchas miradas</h2>
+          <p>Todos los pueblos del mundo observaron el cielo y construyeron conocimientos sobre él. A esto se lo estudia como <strong>astronomía cultural</strong> (cómo cada cultura interpreta y usa el cielo).</p>
+          <ul>
+            <li>Los pueblos <strong>guaraníes</strong> reconocían en el cielo del sur la figura de un <strong>ñandú</strong>, cerca de la Cruz del Sur. Su aparición en el cielo marcaba cambios de estación importantes para la vida cotidiana.</li>
+            <li>Los pueblos <strong>andinos</strong> no solo unían estrellas: también veían figuras en las <strong>manchas oscuras</strong> de la Vía Láctea, como una llama, una serpiente o un sapo.</li>
+            <li>Muchas civilizaciones usaron el cielo como <strong>reloj y calendario</strong>, para organizar la siembra, las fiestas y los viajes.</li>
+          </ul>
+          <p>Mirar desde el <strong>hemisferio sur</strong> nos da un cielo propio, con estrellas y figuras que no se ven desde Europa o Norteamérica. Por eso es valioso conocer también las miradas de nuestra región.</p>
+        </section>
+
+        <!-- Uruguay y región -->
+        <section class="l-sec" id="uruguay" aria-labelledby="uruguay-titulo">
+          <h2 id="uruguay-titulo">La Astronomía en Uruguay y la región</h2>
+          <p>Uruguay tiene una tradición especial: la Astronomía forma parte de la educación formal desde hace mucho tiempo, algo poco común en el mundo. Además:</p>
+          <ul>
+            <li>En la <strong>Facultad de Ciencias de la Universidad de la República</strong> se forman personas que investigan en Astronomía.</li>
+            <li>El <strong>Observatorio Astronómico Los Molinos</strong>, en Montevideo, se ha dedicado entre otras cosas al estudio de asteroides y cometas.</li>
+            <li>El <strong>Planetario de Montevideo</strong> acerca el cielo a estudiantes y familias desde hace décadas.</li>
+            <li>En países vecinos como <strong>Chile</strong>, gracias a sus cielos muy secos y oscuros, funcionan algunos de los observatorios más grandes del planeta.</li>
+          </ul>
+        </section>
+
+        <!-- CTS -->
+        <section class="l-sec" id="cts" aria-labelledby="cts-titulo">
+          <h2 id="cts-titulo">¿Para qué sirve todo esto en la vida diaria?</h2>
+          <p>Estudiar el cielo también trajo beneficios a la Tierra:</p>
+          <div class="l-usos">
+            <div><h3>Ubicarnos</h3><p>El GPS de tu celular usa satélites y relojes muy precisos; para que funcione bien hay que tener en cuenta conocimientos de física y astronomía.</p></div>
+            <div><h3>Fotografiar</h3><p>Los sensores de imagen digitales se perfeccionaron, en buena parte, por la necesidad de captar la luz débil de las estrellas.</p></div>
+            <div><h3>Cuidar el planeta</h3><p>Los satélites que miran a la Tierra ayudan a pronosticar el tiempo y a estudiar el clima.</p></div>
+            <div><h3>Cuidar el cielo</h3><p>La <em>contaminación lumínica</em> (el exceso de luz artificial de noche) nos está quitando las estrellas. Conocer el cielo nos ayuda a protegerlo.</p></div>
+          </div>
+        </section>
+
+        <!-- Glosario -->
+        <section class="l-sec l-glosario" id="glosario" aria-labelledby="glosario-titulo">
+          <h2 id="glosario-titulo">Mini glosario</h2>
+          <details>
+            <summary>Ver las palabras clave de esta guía</summary>
+            <dl>
+              <dt>Astro</dt><dd>Cualquier objeto natural del espacio: planetas, lunas, estrellas, cometas, galaxias.</dd>
+              <dt>Año luz</dt><dd>Distancia que recorre la luz en un año, unos 9,5 billones de kilómetros. Mide distancias, no tiempo.</dd>
+              <dt>Galaxia</dt><dd>Enorme conjunto de estrellas, gas y polvo unidos por la gravedad. Vivimos en la Vía Láctea.</dd>
+              <dt>Modelo</dt><dd>Representación simplificada de la realidad que sirve para explicar y predecir.</dd>
+              <dt>Teoría</dt><dd>Explicación amplia y muy comprobada que reúne muchas observaciones y modelos.</dd>
+              <dt>Evidencia</dt><dd>Dato u observación que permite apoyar o descartar una idea.</dd>
+              <dt>Exoplaneta</dt><dd>Planeta que gira alrededor de una estrella distinta del Sol.</dd>
+              <dt>Pseudociencia</dt><dd>Creencia que se presenta como científica pero no se pone a prueba con evidencias.</dd>
+            </dl>
+          </details>
+        </section>
+
+        <!-- Reflexión final -->
+        <section class="l-sec" id="pensar" aria-labelledby="pensar-titulo">
+          <div class="l-pensar">
+            <h2 id="pensar-titulo">Para pensar</h2>
+            <p>Elige una pregunta sobre el cielo que te dé curiosidad (por ejemplo: <em>¿por qué la Luna a veces se ve de día?</em>). <strong>¿Cómo la investigarías?</strong></p>
+            <ol>
+              <li>¿Qué observarías y cómo lo registrarías?</li>
+              <li>¿Qué datos necesitarías medir o comparar?</li>
+              <li>¿Qué modelo podrías construir para explicarlo?</li>
+              <li>¿Cómo comprobarías si tu explicación es correcta?</li>
+            </ol>
+            <p class="l-cierre">Acabas de pensar como alguien que investiga en Astronomía.</p>
+          </div>
+        </section>
+
+        <!-- Evaluación interactiva -->
+        <section id="quiz" class="l-trivia" aria-labelledby="quiz-titulo">
+          <h2 id="quiz-titulo">Misión de verificación</h2>
+          <p>Pon a prueba lo que has descubierto. Al final, coleccionarás estrellas por cada respuesta correcta.</p>
+          <div id="quiz-body"></div>
+          <div id="quiz-result" class="l-resultado" aria-live="polite" hidden>
+            <h3>¡Misión completada!</h3>
+            <p>Has recolectado las siguientes estrellas:</p>
+            <div class="l-estrellas" id="stars-container"></div>
+            <p id="score-text"></p>
+            <button class="l-btn" type="button" id="reintentar"><svg class="ico" aria-hidden="true"><use href="#i-otra-vez"/></svg>Volver a intentar</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="../img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA. <a href="../index.html">Volver a la portada</a></p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+        <p class="sitio-pie-a11y">Foto de portada: ESO/J. Colosimo (CC BY 4.0). <a href="../creditos.html">Créditos de las fotos</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Preguntas de la trivia (el funcionamiento está en js/lectura.js) */
+    window.TRIVIA = [
     {
         "question": "1. ¿Qué estudia la Astronomía?",
         "options": [
@@ -953,7 +490,7 @@
         "feedbackIncorrect": "Cuidado. La opción correcta es 'Es una afirmación pseudocientífica'. Que algo hable de la Luna o se comparta mucho no lo convierte en ciencia: hacen falta evidencias que cualquiera pueda comprobar."
     },
     {
-        "question": "BONUS 🌟: ¿Por qué decimos que el conocimiento científico es \"provisorio\"?",
+        "question": "BONUS: ¿Por qué decimos que el conocimiento científico es \"provisorio\"?",
         "options": [
             "Porque es inventado y no vale nada",
             "Porque es válido mientras las evidencias lo sostengan y puede mejorarse",
@@ -965,278 +502,11 @@
         "feedbackIncorrect": "No es así. La opción correcta es 'Porque es válido mientras las evidencias lo sostengan y puede mejorarse'. Provisorio no significa débil: significa que la ciencia está abierta a corregirse."
     }
 ];
+  </script>
+  <script src="../js/tema.js"></script>
+  <script src="../js/lectura.js"></script>
 
-        let currentQuestion = 0;
-        let score = 0;
-        let isVerified = false; // Registra si ya verificó la pregunta actual
-
-        const quizBody = document.getElementById('quiz-body');
-        const quizResult = document.getElementById('quiz-result');
-
-        function buildQuiz() {
-            quizBody.innerHTML = '';
-            
-            questions.forEach((q, index) => {
-                const questionDiv = document.createElement('div');
-                questionDiv.className = `question ${index === 0 ? 'active' : ''}`;
-                questionDiv.id = `question-${index}`;
-
-                const title = document.createElement('h3');
-                title.textContent = q.question;
-                questionDiv.appendChild(title);
-
-                const feedback = document.createElement('div');
-                feedback.id = `feedback-${index}`;
-                feedback.className = 'feedback';
-                questionDiv.appendChild(feedback);
-
-                const optionsGrid = document.createElement('div');
-                optionsGrid.className = 'options-grid';
-
-                q.options.forEach((opt, optIndex) => {
-                    const label = document.createElement('label');
-                    label.className = 'option-label';
-                    label.id = `label-${index}-${optIndex}`;
-                    label.innerHTML = `
-                        <input type="radio" name="q${index}" value="${optIndex}" onchange="selectOption(${index}, ${optIndex})">
-                        <span>${opt}</span>
-                    `;
-                    optionsGrid.appendChild(label);
-                });
-
-                questionDiv.appendChild(optionsGrid);
-
-                // Botón único con estado de verificación/avance
-                const btn = document.createElement('button');
-                btn.className = 'btn';
-                btn.id = `action-btn-${index}`;
-                btn.textContent = 'VERIFICAR OPCIÓN';
-                btn.disabled = true; // Deshabilitado hasta que seleccione una opción
-                btn.onclick = () => handleQuestionAction(index);
-                questionDiv.appendChild(btn);
-
-                quizBody.appendChild(questionDiv);
-            });
-        }
-
-        // Resaltar visualmente la opción seleccionada antes de verificar
-        function selectOption(qIndex, optIndex) {
-            if (isVerified) return; // Impedir modificar selección si ya se verificó
-
-            // Habilitar el botón de verificar
-            const btn = document.getElementById(`action-btn-${qIndex}`);
-            btn.disabled = false;
-
-            // Actualizar estilo visual de las etiquetas
-            questions[qIndex].options.forEach((_, idx) => {
-                const label = document.getElementById(`label-${qIndex}-${idx}`);
-                if (idx === optIndex) {
-                    label.classList.add('selected');
-                } else {
-                    label.classList.remove('selected');
-                }
-            });
-        }
-
-        // Manejar el flujo de dos clics en el mismo botón
-        function handleQuestionAction(index) {
-            if (!isVerified) {
-                // FASE 1: Verificar la respuesta actual
-                verifyAnswer(index);
-            } else {
-                // FASE 2: Avanzar de pregunta
-                advanceQuestion(index);
-            }
-        }
-
-        // Verificar la respuesta y mostrar el feedback y colores de refuerzo
-        function verifyAnswer(index) {
-            isVerified = true;
-            const selected = document.querySelector(`input[name="q${index}"]:checked`);
-            const feedback = document.getElementById(`feedback-${index}`);
-            const btn = document.getElementById(`action-btn-${index}`);
-            
-            const selectedValue = parseInt(selected.value);
-            const isCorrect = selectedValue === questions[index].correct;
-
-            // Bloquear todos los inputs de la pregunta actual
-            const inputs = document.querySelectorAll(`input[name="q${index}"]`);
-            inputs.forEach(input => input.disabled = true);
-
-            // Remover estilos provisionales de selección
-            questions[index].options.forEach((_, idx) => {
-                document.getElementById(`label-${index}-${idx}`).classList.remove('selected');
-            });
-
-            // Resaltar y aplicar feedback detallado
-            if (isCorrect) {
-                document.getElementById(`label-${index}-${selectedValue}`).classList.add('correct-highlight');
-                feedback.innerHTML = `🌟 <strong>${questions[index].feedbackCorrect}</strong>`;
-                feedback.className = "feedback correct";
-                score++;
-            } else {
-                // Marcar respuesta elegida como errónea
-                document.getElementById(`label-${index}-${selectedValue}`).classList.add('wrong-highlight');
-                // Resaltar opción correcta sugerida (Refuerzo orientativo)
-                document.getElementById(`label-${index}-${questions[index].correct}`).classList.add('correct-highlight');
-                
-                feedback.innerHTML = `⚠️ <strong>${questions[index].feedbackIncorrect}</strong>`;
-                feedback.className = "feedback incorrect";
-            }
-
-            // Cambiar comportamiento del botón para la segunda fase
-            btn.textContent = index === questions.length - 1 ? 'Finalizar y ver estrellas 🚀' : 'Siguiente pregunta ➡️';
-        }
-
-        // Avanzar de pregunta limpiando el estado de verificación
-        function advanceQuestion(index) {
-            isVerified = false;
-            document.getElementById(`question-${index}`).classList.remove('active');
-            
-            if (index + 1 < questions.length) {
-                document.getElementById(`question-${index + 1}`).classList.add('active');
-            } else {
-                showResults();
-            }
-        }
-
-        function showResults() {
-            quizBody.style.display = 'none';
-            quizResult.style.display = 'block';
-            
-            const starsContainer = document.getElementById('stars-container');
-            let starsHTML = '';
-            for(let i=0; i<score; i++) {
-                starsHTML += '⭐';
-            }
-            if(score === 0) starsHTML = '☄️'; // Asteroide si saca 0
-            
-            starsContainer.innerHTML = starsHTML;
-            document.getElementById('score-text').textContent = `Lograste ${score} de ${questions.length} respuestas correctas.`;
-        }
-
-        function resetQuiz() {
-            currentQuestion = 0;
-            score = 0;
-            isVerified = false;
-            quizBody.style.display = 'block';
-            quizResult.style.display = 'none';
-            buildQuiz();
-        }
-
-        // Iniciar Quiz
-        buildQuiz();
-
-
-        /* =========================================
-           4. CARGA DINÁMICA DEL FOOTER
-           ========================================= */
-        document.addEventListener("DOMContentLoaded", () => {
-            const footerContainer = document.getElementById("footer-container");
-            const footerUrl = "https://danielgastelu.github.io/web/footer_uruguay_educa.html";
-
-            fetch(footerUrl)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`Error de red HTTP: ${response.status}`);
-                    }
-                    return response.text();
-                })
-                .then(html => {
-                    footerContainer.innerHTML = html;
-                })
-                .catch(error => {
-                    console.warn("Fallo al cargar el footer de Uruguay Educa. Mostrando fallback.", error);
-                    footerContainer.innerHTML = `
-                        <footer style="text-align: center; padding: 2rem; border-top: 1px solid var(--card-border); margin-top: 3rem; background-color: var(--card-bg);">
-                            <p>Desarrollado para fines educativos. Material de Astronomía.</p>
-                            <p style="font-size: 0.8rem; margin-top: 0.5rem;"><em>Nota: No se pudo cargar el pie de página institucional.</em></p>
-                        </footer>
-                    `;
-                });
-        });
-
-    </script>
-<!-- Código de analítica GoatCounter -->
-<script data-goatcounter="https://danielgastelu.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-<script id="a11y-general">
-(function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 2.2.2: animaciones infinitas (salvo indicadores de carga) se limitan a 3 ciclos
-  function limitar(){
-    if(!document.getAnimations) return;
-    document.getAnimations().forEach(function(a){
-      try{
-        var t=a.effect&&a.effect.getTiming(); if(!t||t.iterations!==Infinity) return;
-        var el=a.effect.target, n=(a.animationName||'')+' '+(el&&el.className&&el.className.baseVal===undefined?el.className:'');
-        if(a.animationName==='spin'||/load|cargando/i.test(n)) return;
-        a.effect.updateTiming({iterations: reduce?1:3});
-      }catch(e){}
-    });
-  }
-  document.addEventListener('animationstart', limitar, true);
-  var pend; new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){limitar();nombrar();},150); })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
-  // 2.1.1 / 4.1.2: elementos no interactivos con onclick, iframes sin título
-  function nombrar(){
-    document.querySelectorAll('[onclick]:not(button):not(a):not(input):not(select):not(textarea):not([tabindex]):not(#image-lightbox)').forEach(function(el){
-      if(/^\s*event\.stopPropagation\(\)\s*;?\s*$/.test(el.getAttribute('onclick'))) return;
-      if(el.hasAttribute('data-a11y-puntero')) return;
-      el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button');
-      if(!el.getAttribute('aria-label')){ var img=el.tagName==='IMG'?el:null; if(img&&img.alt) el.setAttribute('aria-label','Ampliar imagen: '+img.alt); }
-    });
-    document.querySelectorAll('iframe:not([title])').forEach(function(f){ f.setAttribute('title','Contenido incrustado'); });
-  }
-  document.addEventListener('keydown', function(e){
-    var el=e.target; if(!(e.key==='Enter'||e.key===' ')) return;
-    if(el.getAttribute && el.getAttribute('role')==='button' && el.hasAttribute('onclick') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){ e.preventDefault(); el.click(); }
-  });
-  // 2.1.1: mira por teclado para marcar sobre imágenes (flechas + Enter)
-  function puntero(el){
-    if(el.__mira) return; el.__mira=true;
-    el.setAttribute('tabindex','0'); el.setAttribute('role','application');
-    var x=.5,y=.5, m=document.createElement('div');
-    m.setAttribute('aria-hidden','true');
-    m.style.cssText='position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #facc15;border-radius:50%;box-shadow:0 0 0 2px #14264b;pointer-events:none;z-index:9999;display:none';
-    document.body.appendChild(m);
-    function pos(){var r=el.getBoundingClientRect();return {cx:r.left+x*r.width, cy:r.top+y*r.height};}
-    function show(){var p=pos();m.style.left=p.cx+'px';m.style.top=p.cy+'px';m.style.display='block';
-      el.dispatchEvent(new MouseEvent('mousemove',{clientX:p.cx,clientY:p.cy,bubbles:true}));}
-    el.addEventListener('focus',show); el.addEventListener('blur',function(){m.style.display='none';});
-    addEventListener('scroll',function(){if(document.activeElement===el)show();},true);
-    el.addEventListener('keydown',function(e){
-      var s=e.shiftKey?.05:.01, k=e.key;
-      if(k==='ArrowLeft')x=Math.max(0,x-s);else if(k==='ArrowRight')x=Math.min(1,x+s);
-      else if(k==='ArrowUp')y=Math.max(0,y-s);else if(k==='ArrowDown')y=Math.min(1,y+s);
-      else if(k==='Enter'||k===' '){e.preventDefault();var p=pos();el.dispatchEvent(new MouseEvent('click',{clientX:p.cx,clientY:p.cy,bubbles:true}));return;}
-      else return;
-      e.preventDefault(); show();
-    });
-  }
-  // 2.4.11: el foco no queda tapado por barras fijas o pegajosas
-  document.addEventListener('focusin', function(e){
-    var el=e.target; if(!el.getBoundingClientRect) return;
-    var r=el.getBoundingClientRect(), top=0, bot=innerHeight;
-    document.querySelectorAll('body *').forEach(function(b){
-      if(b.contains(el)) return; var cs=getComputedStyle(b); if(cs.position!=='fixed'&&cs.position!=='sticky') return;
-      if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'||cs.pointerEvents==='none') return;
-      var q=b.getBoundingClientRect(); if(q.width<innerWidth*.5||q.height>innerHeight*.4) return;
-      if(q.bottom<=0||q.top>=innerHeight) return; if(q.top<innerHeight*.3) top=Math.max(top,q.bottom); else if(q.bottom>innerHeight*.7) bot=Math.min(bot,q.top);
-    });
-    if(r.top<top) scrollBy(0,r.top-top-8); else if(r.bottom>bot) scrollBy(0,r.bottom-bot+8);
-  });
-  // 4.1.3: mensajes de estado anunciados por lectores de pantalla
-  ['error-message-box','error-message','quiz-feedback-block','quiz-result-box','quiz-feedback-box','feedback-box',
-   'trivia-feedback','trivia-result','toast','toast-container','merge-status-text','resultDisplay','score-display',
-   'quiz-result','team-scores-container','file-counter'].forEach(function(id){
-    var el=document.getElementById(id); if(el&&!el.hasAttribute('aria-live')){ el.setAttribute('aria-live','polite'); if(!el.getAttribute('role')) el.setAttribute('role','status'); }
-  });
-  function init(){ nombrar(); limitar(); document.querySelectorAll('[data-a11y-puntero]').forEach(puntero); }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  addEventListener('load',limitar);
-})();
-</script>
-<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Octubre de 2026.</p>
+  <!-- Código de analítica GoatCounter -->
+  <script data-goatcounter="https://danielgastelu.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

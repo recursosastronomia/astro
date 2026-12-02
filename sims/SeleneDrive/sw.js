@@ -1,8 +1,10 @@
 // sw.js — Service worker: funciona sin conexión tras la primera visita.
 // Las teselas DEM (data/dem/) se guardan a medida que se usan.
-const CACHE = 'selenedrive-v5';
+// Versión p1: caché con prefijo propio; solo se borran las versiones viejas de esta app.
+const CACHE = 'selenedrive-p1-v2';
 const CORE = [
-  './', './index.html', './juego.html', './css/landing.css', './js/landing.js', './img/sd-cresta.jpg', './img/sd-mapa.jpg', './img/sd-cabina.jpg', './img/sd-cabeus.jpg', './manifest.webmanifest', './css/selenedrive.css',
+  './', './index.html', './juego.html', './css/base.css', './js/tema.js', './css/landing.css',
+  './fonts/bricolage-grotesque-latin-opsz-normal.woff2', './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2', './js/landing.js', './img/sd-cresta.jpg', './img/sd-mapa.jpg', './img/sd-cabina.jpg', './img/sd-cabeus.jpg', './manifest.webmanifest', './css/selenedrive.css',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './vendor/three/three.module.min.js', './vendor/three/addons/csm/CSM.js', './vendor/three/addons/csm/CSMFrustum.js', './vendor/three/addons/csm/CSMShader.js',
   './js/main.js', './js/i18n.js',
@@ -17,7 +19,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('selenedrive-p1-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

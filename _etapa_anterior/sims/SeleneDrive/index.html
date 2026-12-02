@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SeleneDrive 90S — Conduce un rover en el Polo Sur de la Luna</title>
+  <meta name="description" content="Simulador educativo 3D: conduce un rover lunar sobre el relieve real LRO LOLA del Polo Sur (80° S – 90° S), con misiones del punto A al punto B, física en 1/6 g y navegación LunaNet.">
+  <meta name="theme-color" content="#14264b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Capa compartida del portal: tipografías, botones de modo y modo claro / noche / alto contraste -->
+  <link rel="stylesheet" href="../../ue/ue.css">
+  <script src="../../ue/ue.js"></script>
+  <link rel="stylesheet" href="css/landing.css">
+<style id="a11y-base">
+/* Accesibilidad (WCAG 2.2 AA): foco visible siempre y respeto por «reducir movimiento» */
+:focus-visible{outline:3px solid #facc15 !important;outline-offset:2px !important;box-shadow:0 0 0 5px rgba(15,23,42,.85) !important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+.a11y-declaracion{display:block;width:100%;margin:0;padding:12px 16px;text-align:center;font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#cbd5e1;background:#090d16;border-top:1px solid #1e293b}
+</style>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="ue-appbar sd-bar">
+    <div class="sd-bar-in">
+      <div class="ue-brand-row">
+        <a href="../../index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="../../img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES - EDyTIC</span>
+          </span>
+        </div>
+      </div>
+      <nav class="sd-nav" aria-label="Secciones de la página">
+        <a href="#finalidad">Finalidad</a>
+        <a href="#encontraras">El juego</a>
+        <a href="#retos">Retos</a>
+        <a href="#medallero">Medallero</a>
+        <a href="#construccion">Cómo está hecho</a>
+      </nav>
+      <a href="juego.html" class="sd-btn sd-btn-primary sd-bar-cta">Acceder al juego</a>
+      <!-- Botones «Modo claro / Modo noche» y «Alto contraste» (los dibuja ../../ue/ue.js) -->
+      <div data-ue-tools class="ue-tools-compact"></div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- ═══ Portada ═══ -->
+    <section class="sd-hero" aria-labelledby="titulo">
+      <div class="sd-stars ue-deco" aria-hidden="true"></div>
+      <div class="sd-wrap sd-hero-grid">
+        <div class="sd-hero-text">
+          <p class="sd-kicker">Simulador educativo · Polo Sur lunar 80° S – 90° S</p>
+          <h1 id="titulo">SeleneDrive <span>90S</span></h1>
+          <p class="sd-lead">Conduce un rover sobre el <strong>relieve real</strong> del Polo Sur de la Luna, medido por el láser de la sonda LRO de la NASA. Planifica la ruta, cuida la batería, busca el Sol y mantén el enlace con la Tierra para llegar del <strong>punto A</strong> al <strong>punto B</strong>.</p>
+          <div class="sd-cta-row">
+            <a href="juego.html" class="sd-btn sd-btn-primary sd-btn-big">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+              Iniciar
+            </a>
+            <a href="#medallero" class="sd-btn sd-btn-ghost">Ver mi medallero</a>
+          </div>
+          <ul class="sd-facts" aria-label="Datos clave">
+            <li><b>1,62 m/s²</b><span>gravedad lunar</span></li>
+            <li><b>7</b><span>misiones A → B</span></li>
+            <li><b>2 m</b><span>detalle real en la Cresta de Conexión</span></li>
+            <li><b>0</b><span>registros: tu progreso queda en tu dispositivo</span></li>
+          </ul>
+        </div>
+        <figure class="sd-hero-shot">
+          <img src="img/sd-cresta.jpg" width="1280" height="720" alt="El rover sobre la Cresta de Conexión, con las paredes del cráter Shackleton al fondo, la brújula de rumbo arriba y el minimapa a la derecha.">
+          <figcaption>Cresta de Conexión, entre Shackleton y de Gerlache: relieve real a 2 m por píxel (LROC NAC).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ═══ Motivación ═══ -->
+    <section class="sd-section sd-motiva" aria-labelledby="motiva-t">
+      <div class="sd-wrap sd-narrow">
+        <h2 id="motiva-t">El próximo paso de la humanidad será en el Polo Sur de la Luna</h2>
+        <p>Allí hay picos que reciben luz casi todo el año y cráteres que no ven el Sol desde hace miles de millones de años, donde se guarda hielo de agua. Las agencias espaciales están eligiendo, ahora mismo, dónde aterrizar y por dónde circular. Los equipos que manejen esos rovers van a necesitar exactamente lo que vas a practicar aquí: leer el relieve, calcular, decidir con poca luz y no perder nunca la comunicación.</p>
+        <p class="sd-quote">Quizás la primera persona que conduzca por la Cresta de Conexión esté hoy en un liceo. <strong>¿Por qué no tú?</strong></p>
+        <a href="juego.html" class="sd-btn sd-btn-primary">Acceder al juego</a>
+      </div>
+    </section>
+
+    <!-- ═══ Finalidad ═══ -->
+    <section id="finalidad" class="sd-section" aria-labelledby="fin-t">
+      <div class="sd-wrap">
+        <h2 id="fin-t">Para qué sirve</h2>
+        <p class="sd-intro">SeleneDrive 90S convierte datos científicos reales en un desafío que se juega. Cada misión pone en acción ideas de física, astronomía, geografía y matemática.</p>
+        <div class="sd-cards sd-cards-4">
+          <article class="sd-card"><h3>Física en 1/6 g</h3><p>En la Luna el rover pesa seis veces menos: frena peor, derrapa más y, si pasa una loma rápido, vuela en trayectoria balística.</p></article>
+          <article class="sd-card"><h3>Luz y sombra</h3><p>En el polo el Sol apenas se levanta del horizonte. Vas a ver sombras de kilómetros y zonas que nunca se iluminan.</p></article>
+          <article class="sd-card"><h3>Navegar sin GPS</h3><p>No hay campo magnético ni GPS: te orientas con la brújula inercial, las coordenadas selenográficas y la red LunaNet.</p></article>
+          <article class="sd-card"><h3>Decidir con datos</h3><p>Pendiente, batería, enlace y tiempo compiten entre sí. Elegir la mejor ruta es un problema real de ingeniería.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Cómo se usa ═══ -->
+    <section id="uso" class="sd-section sd-alt" aria-labelledby="uso-t">
+      <div class="sd-wrap">
+        <h2 id="uso-t">Cómo se usa</h2>
+        <ol class="sd-steps">
+          <li><b>Abre el juego</b> con el botón <em>Iniciar</em>. Funciona en celular, tablet, laptop y PC; en el celular, gíralo en horizontal.</li>
+          <li><b>Elige una misión</b>. La ficha te dice el lugar, la distancia, el tiempo objetivo y qué hace falta para las 3 estrellas.</li>
+          <li><b>Conduce del punto A al B</b> siguiendo las balizas, la brújula y el minimapa. Detente dentro de la zona B para terminar.</li>
+          <li><b>Mejora tu marca</b>: repite, prueba otra ruta y suma estrellas, insignias y experiencia.</li>
+        </ol>
+        <div class="sd-cards sd-cards-3 sd-controls">
+          <article class="sd-card">
+            <h3>Teclado</h3>
+            <ul class="sd-keys">
+              <li><kbd>W</kbd> <kbd>↑</kbd> acelerar</li>
+              <li><kbd>S</kbd> <kbd>↓</kbd> frenar y marcha atrás</li>
+              <li><kbd>A</kbd> <kbd>D</kbd> dirección</li>
+              <li><kbd>Espacio</kbd> freno · <kbd>Shift</kbd> sin limitador</li>
+              <li><kbd>C</kbd> cámara · <kbd>L</kbd> focos · <kbd>M</kbd> mapa · <kbd>R</kbd> grabar</li>
+            </ul>
+          </article>
+          <article class="sd-card">
+            <h3>Pantalla táctil</h3>
+            <ul class="sd-keys">
+              <li>Izquierda: dirección</li>
+              <li>Derecha: acelerador ▲ y freno ▼</li>
+              <li>Mantén el freno detenido para ir marcha atrás</li>
+              <li>Arrastra la pantalla para mirar alrededor</li>
+            </ul>
+          </article>
+          <article class="sd-card">
+            <h3>Mando de juego</h3>
+            <ul class="sd-keys">
+              <li>Gatillos: acelerar y frenar</li>
+              <li>Stick izquierdo: dirección</li>
+              <li><kbd>Y</kbd> cámara · <kbd>X</kbd> focos · <kbd>B</kbd> grabar</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Qué te encontrarás ═══ -->
+    <section id="encontraras" class="sd-section" aria-labelledby="enc-t">
+      <div class="sd-wrap">
+        <h2 id="enc-t">Qué te encontrarás en el juego</h2>
+        <div class="sd-gallery">
+          <figure><img src="img/sd-mapa.jpg" width="1280" height="720" loading="lazy" alt="Mapa del Polo Sur con el relieve real; las zonas en sombra permanente aparecen en azul sobre los cráteres Shoemaker, Faustini, Haworth, Sverdrup y Shackleton."><figcaption><b>Mapa real del Polo Sur.</b> En azul, las zonas en sombra permanente.</figcaption></figure>
+          <figure><img src="img/sd-cabina.jpg" width="1280" height="720" loading="lazy" alt="Vista desde la cabina del rover con el tablero: velocímetro, horizonte artificial, batería, enlace y rumbo."><figcaption><b>Dos cámaras.</b> Cabina con tablero o vista de persecución (tecla C).</figcaption></figure>
+          <figure><img src="img/sd-cabeus.jpg" width="1280" height="720" loading="lazy" alt="El rover con los focos encendidos dentro de la sombra permanente del cráter Cabeus; solo se ve el cono de luz de los faros."><figcaption><b>Oscuridad total.</b> En Cabeus solo ves lo que alumbran tus focos.</figcaption></figure>
+        </div>
+        <div class="sd-cards sd-cards-3">
+          <article class="sd-card"><h3>Seis destinos reales</h3><p>Borde de Shackleton, Cresta de Conexión, Macizo Malapert, Mons Mouton, cráter Cabeus y cráter de Gerlache, cada uno con su ficha científica.</p></article>
+          <article class="sd-card"><h3>Sol y Tierra de verdad</h3><p>La posición del Sol y de la Tierra se calcula para la fecha: la Tierra muestra su fase y se mueve por la libración.</p></article>
+          <article class="sd-card"><h3>Brújula y LunaNet</h3><p>Cinta de rumbo con la Tierra, el Sol y tu destino; coordenadas con su margen de error y aviso cuando pierdes el enlace.</p></article>
+          <article class="sd-card"><h3>Batería y paneles</h3><p>Los paneles siguen al Sol y cargan la batería; en la sombra solo gastas. Los focos LED también consumen.</p></article>
+          <article class="sd-card"><h3>Migas de pan</h3><p>El rover deja un rastro en el suelo y en el mapa para que puedas volver al punto de partida.</p></article>
+          <article class="sd-card"><h3>Polvo que vuela sin aire</h3><p>Las ruedas lanzan regolito en parábolas perfectas con la gravedad lunar: sin aire no hay nubes, y el polvo sube seis veces más alto que en la Tierra.</p></article>
+          <article class="sd-card"><h3>Clips para compartir</h3><p>Graba 8 a 15 segundos de tu recorrido con marca de agua, coordenadas y velocidad, y compártelos.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ¿Sabías que? ═══ -->
+    <section id="sabias" class="sd-section" aria-labelledby="sab-t">
+      <div class="sd-wrap">
+        <h2 id="sab-t">¿Sabías que…? El guardabarros hecho con mapas</h2>
+        <p>En diciembre de 1972, durante la misión Apolo 17, el astronauta Gene Cernan enganchó sin querer el martillo de geología que llevaba en un bolsillo del traje con el guardabarros trasero derecho del rover lunar, y le arrancó la extensión. La pegó con cinta adhesiva gris, pero el polvo lunar no dejaba que la cinta agarrara y, en un tramo con baches, la pieza se cayó. Sin guardabarros, la rueda lanzaba «colas de gallo» de polvo: como en la Luna no hay aire que las frene, volaban en arcos altos y caían sobre los astronautas, sus equipos y el propio rover. Mientras la tripulación descansaba, el equipo de la NASA en Houston ideó un arreglo: unir con cinta cuatro mapas plastificados que ya no necesitaban y sujetarlos a la rueda con abrazaderas. Cernan y Harrison Schmitt armaron ese guardabarros improvisado y siguieron explorando. Hoy se conserva en el Museo Nacional del Aire y el Espacio del Smithsonian, en Estados Unidos.</p>
+        <p>En SeleneDrive puedes vivirlo: en <b>Ajustes</b> desactiva «Guardabarros» y verás las colas de polvo pasar por encima de la tripulación, que acaba cubierta de regolito.</p>
+        <p class="sd-note">Fuentes: NASA, <i>Apollo Lunar Surface Journal</i> (“Apollo 17 Replacement Fender”); Smithsonian National Air and Space Museum (“Maps, Fender Extension, Lunar Roving Vehicle, Apollo 17”).</p>
+      </div>
+    </section>
+
+    <!-- ═══ Retos ═══ -->
+    <section id="retos" class="sd-section sd-alt" aria-labelledby="retos-t">
+      <div class="sd-wrap">
+        <h2 id="retos-t">Los grandes retos</h2>
+        <p class="sd-intro">Cada misión tiene su propio desafío. Terminarla da 1 estrella; bajo el tiempo objetivo, 2; y el reto especial, 3.</p>
+        <div id="retosList" class="sd-retos"></div>
+        <div class="sd-cards sd-cards-3 sd-dangers">
+          <article class="sd-card"><h3>Inclinación &gt; 20°</h3><p>Más allá de 20° el rover puede volcar. Cada segundo de más resta puntos.</p></article>
+          <article class="sd-card"><h3>Velocidad segura</h3><p>Hasta 15 km/h en llano; menos de 5 km/h en sombra o en pendientes de más de 15°.</p></article>
+          <article class="sd-card"><h3>Vuelo balístico</h3><p>En 1/6 g una loma a toda velocidad te despega del suelo: sin tracción ni dirección hasta aterrizar.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Medallero ═══ -->
+    <section id="medallero" class="sd-section" aria-labelledby="med-t">
+      <div class="sd-wrap">
+        <h2 id="med-t">Mi medallero</h2>
+        <p class="sd-intro">Lo que lograste con este navegador. Se guarda solo en este dispositivo: no hay registro ni datos personales.</p>
+        <div class="sd-medal-sum" id="medalSum" aria-live="polite"></div>
+        <div class="sd-medals" id="medalList"></div>
+        <h3 class="sd-sub">Insignias</h3>
+        <div class="sd-badges" id="badgeList"></div>
+        <div class="sd-cta-row"><a href="juego.html" class="sd-btn sd-btn-primary">Ir por más medallas</a></div>
+      </div>
+    </section>
+
+    <!-- ═══ Cómo está construido ═══ -->
+    <section id="construccion" class="sd-section sd-alt" aria-labelledby="cons-t">
+      <div class="sd-wrap">
+        <h2 id="cons-t">Cómo está construido</h2>
+        <div class="sd-cards sd-cards-2">
+          <article class="sd-card">
+            <h3>Relieve real LRO LOLA</h3>
+            <p>El terreno es el modelo de elevación del altímetro láser LOLA de la NASA: 80 m por píxel en toda la región, 10–20 m en el polo, Malapert y Mons Mouton, y 5 m en los sitios de misión (borde de Shackleton, borde de Gerlache, Malapert). En la Cresta de Conexión se usa además el modelo estéreo de la cámara LROC NAC a 2 m. Solo lo que ningún dato puede medir (rocas y cráteres más chicos que unos 3 píxeles del dato) se agrega con un modelo estadístico.</p>
+          </article>
+          <article class="sd-card">
+            <h3>Proyección estereográfica polar</h3>
+            <p>Cada punto del mundo 3D es una posición en metros respecto del Polo Sur, con radio lunar de 1737,4 km. El juego convierte en tiempo real entre esa posición y la latitud, la longitud y la elevación, e incluye la curvatura de la Luna.</p>
+          </article>
+          <article class="sd-card">
+            <h3>Motor físico de "caja blanca"</h3>
+            <p>Un motor propio, con todas sus fórmulas a la vista: suspensión resorte-amortiguador, fricción de Mohr-Coulomb sobre el regolito (μ 0,65 / 0,45), motores con límite de potencia y vuelco del chasis, calculados 240 veces por segundo.</p>
+          </article>
+          <article class="sd-card">
+            <h3>Iluminación astronómica</h3>
+            <p>El Sol y la Tierra se ubican con fórmulas de efemérides (Meeus), con opción de JPL Horizons. Un proceso en segundo plano calcula el horizonte de cada lugar para saber qué se ilumina y dónde hay sombra permanente.</p>
+          </article>
+          <article class="sd-card">
+            <h3>Navegación tipo LunaNet</h3>
+            <p>Se calcula, por la línea de visión sobre el relieve, si ves la Tierra o un satélite relé en órbita polar. Sin enlace, la posición pasa a estimarse por inercia y su error crece.</p>
+          </article>
+          <article class="sd-card">
+            <h3>Web abierta, sin instalación</h3>
+            <p>HTML, CSS y JavaScript con three.js (WebGL). Funciona sin conexión después de la primera visita y se puede instalar como app. El código está organizado en módulos independientes.</p>
+          </article>
+        </div>
+        <p class="sd-note">Autoría, nota de transparencia sobre el uso de IA, origen de los datos, misiones de la NASA, algoritmos y referencias: ver <a href="#acerca">Acerca de</a>.</p>
+      </div>
+    </section>
+
+    <!-- ═══ Acerca de ═══ -->
+    <section id="acerca" class="sd-section" aria-labelledby="acerca-t">
+      <div class="sd-wrap sd-about">
+        <h2 id="acerca-t">Acerca de SeleneDrive 90S</h2>
+        <div id="aboutBody"></div>
+      </div>
+    </section>
+
+    <section class="sd-final" aria-labelledby="final-t">
+      <div class="sd-stars ue-deco" aria-hidden="true"></div>
+      <div class="sd-wrap sd-narrow">
+        <h2 id="final-t">La Luna te espera</h2>
+        <p>Enciende los focos, revisa la batería y elige tu primer destino.</p>
+        <a href="juego.html" class="sd-btn sd-btn-primary sd-btn-big">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          Iniciar
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <a href="https://edytic.ces.edu.uy/" target="_blank" rel="noopener noreferrer" class="footer-card">
+      <img src="https://danielgastelu.github.io/web/logos/logoueblanco-removebg.png" alt="Logo Uruguay Educa" class="footer-logo" onerror="this.onerror=null; this.style.display='none';">
+      <p class="footer-text">Portal Uruguay Educa (ANEP-DGES-EDyTIC) — Contenidistas de Astronomía 2026. Herramienta educativa interactiva de uso libre desarrollada con asistencia de IA.</p>
+    </a>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
+<p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.</p>
+</body>
+</html>

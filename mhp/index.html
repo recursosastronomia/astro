@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-UY" data-ue-native>
+<html lang="es-UY">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,21 +13,32 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/atkinson-hyperlegible-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- Capa compartida del portal: botón Inicio, botones de modo y modo claro / noche / alto contraste para todo el sitio -->
-  <link rel="stylesheet" href="../ue/ue.css">
-  <script src="../ue/ue.js"></script>
   <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Modo noche compartido con el resto del portal (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    // Alto contraste compartido con el resto del portal (parte del modo noche)
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
   <script type="module" src="js/app.js"></script>
+  <!-- Botón "Inicio" del portal (componente compartido, idéntico en todas las páginas) -->
+  <style>
+    .ue-home{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:10px;color:inherit;background:#14264b;border:1px solid #2e4472;text-decoration:none;transition:background-color .2s,border-color .2s}
+    .ue-home:hover{background:#243a68;border-color:#ffb627}
+    .ue-home:focus-visible{outline:3px solid #ffb627;outline-offset:2px}
+    .ue-home svg{width:20px;height:20px;display:block}
+    @media (prefers-reduced-motion:reduce){.ue-home{transition:none}}
+  </style>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
   <noscript><p style="padding:1rem;font-family:sans-serif">Misión Helios necesita JavaScript. / Helios Mission needs JavaScript.</p></noscript>
 
-  <div id="offline-bar" class="banner" role="status" hidden><span data-i18n="offline_msg"></span></div>
-  <div id="update-bar" class="banner" role="status" hidden><span data-i18n="update_msg"></span><button type="button" id="update-btn" class="btn btn-secondary" data-i18n="update_btn"></button></div>
+  <div id="offline-bar" class="banner" role="status" hidden><span data-i18n="offline_msg">Sin conexión. Las imágenes del Sol necesitan internet, pero se puede seguir trabajando con los datos guardados.</span></div>
+  <div id="update-bar" class="banner" role="status" hidden><span data-i18n="update_msg">Hay una versión nueva de la app.</span><button type="button" id="update-btn" class="btn btn-secondary" data-i18n="update_btn">Actualizar</button></div>
 
   <header class="appbar">
     <div class="wrap appbar-in">
@@ -42,20 +53,25 @@
         </svg>
         <span>Misión Helios</span>
       </a>
-      <nav class="tabbar" id="nav" data-i18n-attr="aria-label:nav_aria">
+      <nav class="tabbar" id="nav" data-i18n-attr="aria-label:nav_aria" aria-label="Navegación principal">
         <ul>
-          <li><a href="#/" data-route="mision"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span data-i18n="nav_mission"></span></a></li>
-          <li><a href="#/observar" data-route="observar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5"/></svg><span data-i18n="nav_observe"></span></a></li>
-          <li><a href="#/datos" data-route="datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><circle cx="8" cy="15" r="1.3"/><circle cx="12" cy="9.5" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19" cy="6.5" r="1.3"/></svg><span data-i18n="nav_data"></span></a></li>
-          <li><a href="#/medallas" data-route="medallas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 10.6 5.6 2.8h4.2l2.2 5.4 2.2-5.4h4.2l-2.7 7.8"/><circle cx="12" cy="15.2" r="6"/><circle cx="12" cy="15.2" r="2.4"/></svg><span data-i18n="nav_medals"></span><span class="nav-dot" id="nav-medals-dot" hidden><span class="visually-hidden" data-i18n="med_new_dot"></span></span></a></li>
-          <li><a href="#/acerca" data-route="acerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2"/></svg><span data-i18n="nav_about"></span></a></li>
+          <li><a href="#/" data-route="mision"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span data-i18n="nav_mission">Misión</span></a></li>
+          <li><a href="#/observar" data-route="observar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5"/></svg><span data-i18n="nav_observe">Observar</span></a></li>
+          <li><a href="#/datos" data-route="datos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><circle cx="8" cy="15" r="1.3"/><circle cx="12" cy="9.5" r="1.3"/><circle cx="15.5" cy="13" r="1.3"/><circle cx="19" cy="6.5" r="1.3"/></svg><span data-i18n="nav_data">Datos</span></a></li>
+          <li><a href="#/medallas" data-route="medallas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 10.6 5.6 2.8h4.2l2.2 5.4 2.2-5.4h4.2l-2.7 7.8"/><circle cx="12" cy="15.2" r="6"/><circle cx="12" cy="15.2" r="2.4"/></svg><span data-i18n="nav_medals">Medallas</span><span class="nav-dot" id="nav-medals-dot" hidden><span class="visually-hidden" data-i18n="med_new_dot">Hay medallas nuevas</span></span></a></li>
+          <li><a href="#/acerca" data-route="acerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.2"/></svg><span data-i18n="nav_about">Acerca de</span></a></li>
         </ul>
       </nav>
       <div class="appbar-tools">
-        <button type="button" id="install-btn" class="btn btn-secondary btn-small" hidden data-i18n="install_btn"></button>
-        <div data-ue-tools></div>
+        <button type="button" id="install-btn" class="btn btn-secondary btn-small" hidden data-i18n="install_btn">Instalar app</button>
+        <button type="button" id="theme-btn" class="btn lang-btn theme-btn" aria-pressed="false" data-i18n-attr="aria-label:theme_night;title:theme_night" aria-label="Modo noche" title="Modo noche">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        </button>
+        <button type="button" id="hc-btn" class="btn lang-btn theme-btn" aria-pressed="false" data-i18n-attr="aria-label:theme_hc;title:theme_hc" aria-label="Alto contraste" title="Alto contraste">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+        </button>
         <div class="langmenu">
-          <button type="button" id="lang-btn" class="btn lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" data-i18n-attr="aria-label:lang_aria">
+          <button type="button" id="lang-btn" class="btn lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-list" data-i18n-attr="aria-label:lang_aria" aria-label="Cambiar idioma">
             <span class="flag" id="lang-flag"></span><span id="lang-code">ES</span>
             <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
           </button>
@@ -72,11 +88,11 @@
       <div class="hero on-ink">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <h1 id="hero-h"><span data-i18n="hero_l1"></span><span data-i18n="hero_l2"></span></h1>
-            <p class="lead" data-i18n="hero_desc"></p>
+            <h1 id="hero-h"><span data-i18n="hero_l1">Descifrar el latido</span><span data-i18n="hero_l2">de nuestra estrella</span></h1>
+            <p class="lead" data-i18n="hero_desc">El Sol parece una esfera de luz tranquila, pero su superficie esconde violentas tormentas magnéticas. La misión: analizar datos satelitales reales para revelar un patrón oculto.</p>
             <div class="hero-actions">
-              <button type="button" id="hero-start" class="btn btn-primary" data-i18n="hero_btn"></button>
-              <a class="btn btn-secondary" href="#/observar" data-i18n="hero_btn2"></a>
+              <button type="button" id="hero-start" class="btn btn-primary" data-i18n="hero_btn">Comenzar misión</button>
+              <a class="btn btn-secondary" href="#/observar" data-i18n="hero_btn2">Ir directo a observar</a>
             </div>
           </div>
           <div class="hero-art" id="hero-sun"></div>
@@ -85,28 +101,28 @@
 
       <section class="band" aria-labelledby="how-h">
         <div class="wrap">
-          <h2 id="how-h" data-i18n="how_title"></h2>
+          <h2 id="how-h" data-i18n="how_title">Cómo funciona la misión</h2>
           <ol class="steps">
-            <li><h3 data-i18n="how_1_t"></h3><p data-i18n="how_1_d"></p></li>
-            <li><h3 data-i18n="how_2_t"></h3><p data-i18n="how_2_d"></p></li>
-            <li><h3 data-i18n="how_3_t"></h3><p data-i18n="how_3_d"></p></li>
-            <li><h3 data-i18n="how_4_t"></h3><p data-i18n="how_4_d"></p></li>
+            <li><h3 data-i18n="how_1_t">Observar</h3><p data-i18n="how_1_d">Elegir una fecha: la app trae una imagen real del Sol tomada por satélites de la NASA.</p></li>
+            <li><h3 data-i18n="how_2_t">Marcar</h3><p data-i18n="how_2_d">Tocar cada mancha y cada grupo. Una lupa muestra el detalle para que no se escape ninguna.</p></li>
+            <li><h3 data-i18n="how_3_t">Registrar</h3><p data-i18n="how_3_d">La app aplica la fórmula de Wolf y guarda la observación. Conviene repetir con fechas de años distintos.</p></li>
+            <li><h3 data-i18n="how_4_t">Comprobar</h3><p data-i18n="how_4_d">Los datos pasan solos al laboratorio de datos, donde se pueden comparar con los registros históricos.</p></li>
           </ol>
-          <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta"></a></div>
+          <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta">Ir a observar</a></div>
         </div>
       </section>
 
       <section id="fundamentos" class="band rule-top" aria-labelledby="fund-h">
         <div class="wrap">
-          <h2 id="fund-h" data-i18n="fund_title"></h2>
-          <p class="muted" data-i18n="fund_desc"></p>
+          <h2 id="fund-h" data-i18n="fund_title">¿Qué estamos buscando?</h2>
+          <p class="muted" data-i18n="fund_desc">Antes de analizar los datos, hay que saber identificar a nuestro sujeto de estudio: las manchas solares.</p>
           <div class="split">
             <div>
-              <h3 data-i18n="spot_title"></h3>
-              <p data-i18n-html="spot_desc1"></p>
-              <p data-i18n-html="spot_desc2"></p>
+              <h3 data-i18n="spot_title">Manchas solares</h3>
+              <p data-i18n-html="spot_desc1">Son regiones en la superficie del Sol (fotosfera) que se ven oscuras. ¿Por qué? No es que estén frías, ¡siguen a miles de grados! Pero son ligeramente más frías que su entorno debido a <strong>campos magnéticos extremadamente intensos</strong> que bloquean el calor que sube desde el interior.</p>
+              <p data-i18n-html="spot_desc2">Rara vez aparecen solas. Como los polos de un imán, suelen aparecer en <strong>grupos</strong>.</p>
               <figure class="spot-fig">
-                <svg viewBox="0 0 360 220" role="img" data-i18n-attr="aria-label:spot_fig">
+                <svg viewBox="0 0 360 220" role="img" data-i18n-attr="aria-label:spot_fig" aria-label="Una mancha vista de cerca: el centro oscuro es la umbra y el borde más claro, la penumbra. Los poros son manchas diminutas sin penumbra.">
                   <defs>
                     <linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdf94"/><stop offset="1" stop-color="#f3ae40"/></linearGradient>
                     <pattern id="gran" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.4" fill="#fff4cf" fill-opacity=".38"/><circle cx="11.5" cy="11" r="3" fill="#fff4cf" fill-opacity=".3"/></pattern>
@@ -186,24 +202,24 @@
                   </g>
                   <circle cx="302" cy="74" r="8" fill="#2a1207"/><circle cx="314" cy="160" r="5.5" fill="#2a1207"/>
                   <path class="svg-leader" d="M58 33L150 104M58 202L118 168M330 40L305 66"/>
-                  <text class="svg-label" x="14" y="30" data-i18n="fig_umbra"></text>
-                  <text class="svg-label" x="14" y="212" data-i18n="fig_penumbra"></text>
-                  <text class="svg-label" x="346" y="34" text-anchor="end" data-i18n="fig_pore"></text>
+                  <text class="svg-label" x="14" y="30" data-i18n="fig_umbra">Umbra</text>
+                  <text class="svg-label" x="14" y="212" data-i18n="fig_penumbra">Penumbra</text>
+                  <text class="svg-label" x="346" y="34" text-anchor="end" data-i18n="fig_pore">Poro</text>
                 </svg>
-                <figcaption data-i18n="spot_fig"></figcaption>
+                <figcaption data-i18n="spot_fig">Una mancha vista de cerca: el centro oscuro es la umbra y el borde más claro, la penumbra. Los poros son manchas diminutas sin penumbra.</figcaption>
               </figure>
             </div>
             <div>
-              <h3 data-i18n="wolf_title"></h3>
-              <p data-i18n="wolf_desc"></p>
+              <h3 data-i18n="wolf_title">Número de Wolf</h3>
+              <p data-i18n="wolf_desc">Para medir la actividad del Sol no basta con contar manchas sueltas. En 1848, el astrónomo Rudolf Wolf ideó esta fórmula matemática para darle peso a los grupos y cuantificar la actividad solar:</p>
               <p class="formula" role="img" aria-label="R = k × (10 × g + s)">R = <span class="v-k">k</span>(10<span class="v-g">g</span> + <span class="v-s">s</span>)</p>
               <ul class="vars">
-                <li data-i18n-html="wolf_k"></li>
-                <li data-i18n-html="wolf_g"></li>
-                <li data-i18n-html="wolf_s"></li>
+                <li data-i18n-html="wolf_k"><strong class='v-k'>k</strong> = Coeficiente de ajuste del observador.</li>
+                <li data-i18n-html="wolf_g"><strong class='v-g'>g</strong> = Número de <em>grupos</em> de manchas.</li>
+                <li data-i18n-html="wolf_s"><strong class='v-s'>s</strong> = Número total de manchas <em>individuales</em>.</li>
               </ul>
-              <div class="callout"><p data-i18n="wolf_tip"></p></div>
-              <p data-i18n-html="wolf_history"></p>
+              <div class="callout"><p data-i18n="wolf_tip">Una mancha aislada cuenta como un grupo: g = 1 y s = 1, entonces R = 11 (con k = 1).</p></div>
+              <p data-i18n-html="wolf_history">¿Qué es esa <strong>k</strong>? Es la clave para viajar en el tiempo. Mirar el Sol en 1850 con un telescopio antiguo no es igual que usar el moderno satélite SOHO hoy. El factor 'k' compensa las diferencias entre telescopios, clima y observadores, permitiéndonos mantener un registro histórico coherente durante siglos.</p>
             </div>
           </div>
         </div>
@@ -211,29 +227,29 @@
 
       <section class="band on-ink" aria-labelledby="mist-h">
         <div class="wrap">
-          <h2 id="mist-h" data-i18n="mist_title"></h2>
-          <p data-i18n="mist_desc"></p>
+          <h2 id="mist-h" data-i18n="mist_title">¡Hay un misterio por resolver!</h2>
+          <p data-i18n="mist_desc">Calcular un Número de Wolf de un solo día es interesante, pero la verdadera ciencia requiere ver el panorama completo. La misión de la clase es juntar piezas de un rompecabezas temporal.</p>
           <div class="clues">
-            <div class="clue"><h3 data-i18n="q1_title"></h3><p data-i18n="q1_desc"></p></div>
-            <div class="clue"><h3 data-i18n="q2_title"></h3><p data-i18n="q2_desc"></p></div>
-            <div class="clue"><h3 data-i18n="q3_title"></h3><p data-i18n="q3_desc"></p></div>
+            <div class="clue"><h3 data-i18n="q1_title">Pista 1: el paso del tiempo</h3><p data-i18n="q1_desc">Si se toman fotos del Sol hoy, dentro de un mes y dentro de 3 años... ¿El Número de Wolf será siempre similar? Investigar datos de diferentes años. ¿Se nota algún cambio extremo?</p></div>
+            <div class="clue"><h3 data-i18n="q2_title">El objetivo: construir la gráfica</h3><p data-i18n="q2_desc">Cada estudiante evaluará imágenes y recolectará datos de diferentes imágenes en el tiempo. Nuestro objetivo es unir todos los Números de Wolf de la clase en un gran gráfico histórico. Solo entonces revelaremos el comportamiento del Sol.</p></div>
+            <div class="clue"><h3 data-i18n="q3_title">Pista 2: la década</h3><p data-i18n="q3_desc">Se dice que nuestra estrella tiene 'estaciones' que no duran meses, sino años. Aproximadamente a los 11 años se pasa de la niñez a la adolescencia. Curiosamente, ese número es clave para el Sol. ¿Por qué será?</p></div>
           </div>
-          <p class="quote" data-i18n="mist_quote"></p>
-          <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta"></a></div>
+          <p class="quote" data-i18n="mist_quote">"Los datos guardan las respuestas, pero solo una mente curiosa puede hacer las preguntas correctas."</p>
+          <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta">Ir a observar</a></div>
         </div>
       </section>
 
       <section class="band" aria-labelledby="cred-h">
         <div class="wrap">
-          <h2 id="cred-h" style="font-size:var(--step-2)" data-i18n="credits_title"></h2>
+          <h2 id="cred-h" style="font-size:var(--step-2)" data-i18n="credits_title">Créditos, referencias, para saber más...</h2>
           <ul class="credits">
             <!-- Referencias en formato APA 7; títulos en su idioma original (no se traducen) -->
-            <li class="ref">Salvo, R. <span lang="es">[Prof., Observatorio del Liceo N.º 58 «Mario Benedetti»]</span>. (2012). <span lang="es">Observando el ciclo de manchas solares con la computadora</span>. <span data-i18n="ref_in"></span> <i lang="es">Anuario digital de Astronomía 2012</i>. <span lang="es">Ministerio de Educación y Cultura</span>. <a href="https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/documentos/publicaciones/anuario_digital2012.pdf" target="_blank" rel="noopener">https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/documentos/publicaciones/anuario_digital2012.pdf</a></li>
-            <li class="ref">Salvo, R. <span lang="es">[Prof., Observatorio del Liceo N.º 58 «Mario Benedetti»; Observatorio Astronómico Los Molinos]</span>. (2013). <span lang="es">Observando el ciclo de manchas solares a través de la web: Período 2012</span>. <span data-i18n="ref_in"></span> <i lang="es">Anuario de Astronomía 2013</i>. <a href="http://aulas.ces.edu.uy/pluginfile.php/216861/mod_folder/content/0/Anuario_Astronom%C3%ADa_2013.pdf?forcedownload=1" target="_blank" rel="noopener">http://aulas.ces.edu.uy/pluginfile.php/216861/mod_folder/content/0/Anuario_Astronom%C3%ADa_2013.pdf</a></li>
-            <li><a href="https://www.sidc.be/SILSO/" target="_blank" rel="noopener" data-i18n="credit_silso"></a></li>
-            <li><a href="https://soho.nascom.nasa.gov/" target="_blank" rel="noopener" data-i18n="credit_soho"></a></li>
-            <li><a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener" data-i18n="credit_sdo"></a></li>
-            <li><a href="#/acerca" data-i18n="credit_about"></a></li>
+            <li class="ref">Salvo, R. <span lang="es">[Prof., Observatorio del Liceo N.º 58 «Mario Benedetti»]</span>. (2012). <span lang="es">Observando el ciclo de manchas solares con la computadora</span>. <span data-i18n="ref_in">En</span> <i lang="es">Anuario digital de Astronomía 2012</i>. <span lang="es">Ministerio de Educación y Cultura</span>. <a href="https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/documentos/publicaciones/anuario_digital2012.pdf" target="_blank" rel="noopener">https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/documentos/publicaciones/anuario_digital2012.pdf</a></li>
+            <li class="ref">Salvo, R. <span lang="es">[Prof., Observatorio del Liceo N.º 58 «Mario Benedetti»; Observatorio Astronómico Los Molinos]</span>. (2013). <span lang="es">Observando el ciclo de manchas solares a través de la web: Período 2012</span>. <span data-i18n="ref_in">En</span> <i lang="es">Anuario de Astronomía 2013</i>. <a href="http://aulas.ces.edu.uy/pluginfile.php/216861/mod_folder/content/0/Anuario_Astronom%C3%ADa_2013.pdf?forcedownload=1" target="_blank" rel="noopener">http://aulas.ces.edu.uy/pluginfile.php/216861/mod_folder/content/0/Anuario_Astronom%C3%ADa_2013.pdf</a></li>
+            <li><a href="https://www.sidc.be/SILSO/" target="_blank" rel="noopener" data-i18n="credit_silso">SILSO, Real Observatorio de Bélgica: número internacional de manchas solares</a></li>
+            <li><a href="https://soho.nascom.nasa.gov/" target="_blank" rel="noopener" data-i18n="credit_soho">SOHO (NASA y ESA): observatorio solar y heliosférico</a></li>
+            <li><a href="https://sdo.gsfc.nasa.gov/" target="_blank" rel="noopener" data-i18n="credit_sdo">SDO (NASA): observatorio de dinámica solar, instrumento HMI</a></li>
+            <li><a href="#/acerca" data-i18n="credit_about">Acerca de este proyecto y del uso de IA</a></li>
           </ul>
         </div>
       </section>
@@ -243,37 +259,37 @@
     <section class="view" data-view="observar" hidden aria-labelledby="obs-h">
       <div class="wrap">
         <header class="view-head">
-          <h1 id="obs-h" data-i18n="obs_title"></h1>
-          <p data-i18n="obs_intro"></p>
+          <h1 id="obs-h" data-i18n="obs_title">Observatorio</h1>
+          <p data-i18n="obs_intro">Elegir una fecha, marcar lo que se ve en el Sol y guardar la observación.</p>
         </header>
         <div class="obs-grid">
           <div class="obs-stagecol">
             <form class="datebar" id="datebar">
-              <label for="obs-date" data-i18n="date_label"></label>
+              <label for="obs-date" data-i18n="date_label">Fecha de la imagen</label>
               <div class="datebar-row">
                 <input class="field" type="date" id="obs-date" required>
-                <button type="submit" class="btn btn-primary" data-i18n="btn_load"></button>
-                <button type="button" class="btn btn-secondary" id="btn-random" data-i18n="btn_random"></button>
+                <button type="submit" class="btn btn-primary" data-i18n="btn_load">Cargar</button>
+                <button type="button" class="btn btn-secondary" id="btn-random" data-i18n="btn_random">Al azar</button>
               </div>
             </form>
 
             <div class="toolbar">
-              <div class="seg seg-full" role="group" data-i18n-attr="aria-label:tool_aria">
-                <button type="button" data-tool="spot" aria-pressed="true"><span class="sw sw-spot"></span><span data-i18n="tool_spot"></span></button>
-                <button type="button" data-tool="group" aria-pressed="false"><span class="sw sw-group"></span><span data-i18n="tool_group"></span></button>
+              <div class="seg seg-full" role="group" data-i18n-attr="aria-label:tool_aria" aria-label="Qué se va a marcar">
+                <button type="button" data-tool="spot" aria-pressed="true"><span class="sw sw-spot"></span><span data-i18n="tool_spot">Mancha</span></button>
+                <button type="button" data-tool="group" aria-pressed="false"><span class="sw sw-group"></span><span data-i18n="tool_group">Grupo</span></button>
               </div>
               <div class="tool-row">
-                <span class="seg-label" data-i18n="zoom_label"></span>
-                <div class="seg" id="zoom-seg" role="group" data-i18n-attr="aria-label:zoom_aria"></div>
+                <span class="seg-label" data-i18n="zoom_label">Lupa</span>
+                <div class="seg" id="zoom-seg" role="group" data-i18n-attr="aria-label:zoom_aria" aria-label="Aumento de la lupa"></div>
                 <div class="tool-actions">
-                  <button type="button" class="btn btn-quiet" id="btn-undo" data-i18n="btn_undo" disabled></button>
-                  <button type="button" class="btn btn-quiet" id="btn-clear" data-i18n="btn_clear" disabled></button>
+                  <button type="button" class="btn btn-quiet" id="btn-undo" data-i18n="btn_undo" disabled>Deshacer</button>
+                  <button type="button" class="btn btn-quiet" id="btn-clear" data-i18n="btn_clear" disabled>Limpiar</button>
                 </div>
               </div>
             </div>
 
             <div class="stage-wrap">
-              <div class="stage" id="stage" tabindex="0" role="application" data-state="empty" data-i18n-attr="aria-label:disc_aria">
+              <div class="stage" id="stage" tabindex="0" role="application" data-state="empty" data-i18n-attr="aria-label:disc_aria" aria-label="Imagen del Sol. Con el teclado: moverse con las flechas y marcar con Enter.">
                 <img id="sun-img" alt="" draggable="false" hidden>
                 <div class="markers" id="markers"></div>
                 <div class="kbd-cursor" id="kbd-cursor" hidden></div>
@@ -292,18 +308,18 @@
 
           <div class="obs-calc">
             <div class="sheet">
-              <h2 data-i18n="lbl_wolf"></h2>
+              <h2 data-i18n="lbl_wolf">Número de Wolf (R)</h2>
               <div class="tally">
-                <div><span class="lbl" data-i18n="lbl_groups"></span><span class="val val-g" id="out-g">0</span></div>
-                <div><span class="lbl" data-i18n="lbl_spots"></span><span class="val val-s" id="out-s">0</span></div>
-                <div class="kfield"><label class="lbl" for="k-input" data-i18n="lbl_k"></label><input class="field" type="number" inputmode="decimal" id="k-input" value="1"></div>
+                <div><span class="lbl" data-i18n="lbl_groups">Grupos (g)</span><span class="val val-g" id="out-g">0</span></div>
+                <div><span class="lbl" data-i18n="lbl_spots">Manchas (s)</span><span class="val val-s" id="out-s">0</span></div>
+                <div class="kfield"><label class="lbl" for="k-input" data-i18n="lbl_k">Coeficiente k</label><input class="field" type="number" inputmode="decimal" id="k-input" value="1"></div>
               </div>
-              <p class="field-help" data-i18n="k_help"></p>
-              <div class="result"><span class="lbl" data-i18n="lbl_wolf"></span><span class="r" id="out-r" aria-live="polite">0</span><span class="calc" id="out-calc"></span></div>
+              <p class="field-help" data-i18n="k_help">Es el ajuste propio de cada persona que observa. Admite decimales y se aplica a todas las observaciones.</p>
+              <div class="result"><span class="lbl" data-i18n="lbl_wolf">Número de Wolf (R)</span><span class="r" id="out-r" aria-live="polite">0</span><span class="calc" id="out-calc"></span></div>
               <p class="warn" id="warn" hidden></p>
-              <div class="save-row"><button type="button" class="btn btn-primary" id="btn-save" aria-disabled="true" data-i18n="btn_save"></button></div>
-              <p class="saved-line"><span id="saved-count"></span><a href="#/datos" data-i18n="see_data"></a></p>
-              <div class="pending"><button type="button" class="btn btn-secondary btn-small" id="k-pending-obs" data-i18n="k_pending_btn" hidden></button></div>
+              <div class="save-row"><button type="button" class="btn btn-primary" id="btn-save" aria-disabled="true" data-i18n="btn_save">Guardar observación</button></div>
+              <p class="saved-line"><span id="saved-count"></span><a href="#/datos" data-i18n="see_data">Ver en Datos</a></p>
+              <div class="pending"><button type="button" class="btn btn-secondary btn-small" id="k-pending-obs" data-i18n="k_pending_btn" hidden>Ver sugerencia de k</button></div>
               <p class="visually-hidden" id="marks-live" aria-live="polite"></p>
             </div>
           </div>
@@ -315,73 +331,73 @@
     <section class="view" data-view="datos" hidden aria-labelledby="data-h">
       <div class="wrap">
         <header class="view-head">
-          <h1 id="data-h" data-i18n="data_title"></h1>
-          <p data-i18n="data_intro"></p>
+          <h1 id="data-h" data-i18n="data_title">Laboratorio de datos</h1>
+          <p data-i18n="data_intro">Las observaciones llegan solas desde el observatorio. Aquí se puede ver cómo se distribuyen y compararlas con el registro histórico.</p>
         </header>
 
         <dl class="stats">
-          <div><dt class="lbl" data-i18n="stat_obs"></dt><dd style="margin:0"><span class="val" id="stat-obs">0</span></dd></div>
-          <div><dt class="lbl" data-i18n="stat_avg"></dt><dd style="margin:0"><span class="val" id="stat-avg">–</span></dd></div>
-          <div><dt class="lbl"><label for="k-input-data" data-i18n="lbl_k"></label></dt><dd style="margin:0"><input class="field" type="number" inputmode="decimal" id="k-input-data" value="1"></dd></div>
+          <div><dt class="lbl" data-i18n="stat_obs">Observaciones</dt><dd style="margin:0"><span class="val" id="stat-obs">0</span></dd></div>
+          <div><dt class="lbl" data-i18n="stat_avg">R promedio</dt><dd style="margin:0"><span class="val" id="stat-avg">–</span></dd></div>
+          <div><dt class="lbl"><label for="k-input-data" data-i18n="lbl_k">Coeficiente k</label></dt><dd style="margin:0"><input class="field" type="number" inputmode="decimal" id="k-input-data" value="1"></dd></div>
         </dl>
-        <div class="pending kbar"><button type="button" class="btn btn-secondary btn-small" id="k-recalc" data-i18n="k_recalc_btn"></button><button type="button" class="btn btn-secondary btn-small" id="k-pending-data" data-i18n="k_pending_btn" hidden></button></div>
+        <div class="pending kbar"><button type="button" class="btn btn-secondary btn-small" id="k-recalc" data-i18n="k_recalc_btn">Recalcular k ahora</button><button type="button" class="btn btn-secondary btn-small" id="k-pending-data" data-i18n="k_pending_btn" hidden>Ver sugerencia de k</button></div>
 
         <div class="chart-panel" id="chart-panel">
-          <h2 style="font-size:var(--step-2)" data-i18n="chart_title"></h2>
+          <h2 style="font-size:var(--step-2)" data-i18n="chart_title">Observaciones en el tiempo</h2>
           <div class="chart-controls" id="chart-controls">
             <label>
-              <span data-i18n="var_label"></span>
+              <span data-i18n="var_label">Variable del eje vertical</span>
               <select class="field" id="var-select"></select>
             </label>
             <div class="stack" style="gap:.25rem">
-              <span class="seg-label" data-i18n="range_label"></span>
-              <div class="seg" role="group" data-i18n-attr="aria-label:range_label">
-                <button type="button" data-range="mine" aria-pressed="true" data-i18n="range_mine"></button>
-                <button type="button" data-range="all" aria-pressed="false" data-i18n="range_all"></button>
+              <span class="seg-label" data-i18n="range_label">Rango de fechas</span>
+              <div class="seg" role="group" data-i18n-attr="aria-label:range_label" aria-label="Rango de fechas">
+                <button type="button" data-range="mine" aria-pressed="true" data-i18n="range_mine">Mis fechas</button>
+                <button type="button" data-range="all" aria-pressed="false" data-i18n="range_all">Todo el período</button>
               </div>
             </div>
-            <label class="check"><input type="checkbox" id="toggle-ref"><span data-i18n="toggle_ref"></span></label>
+            <label class="check"><input type="checkbox" id="toggle-ref"><span data-i18n="toggle_ref">Comparar con el registro histórico (SILSO)</span></label>
           </div>
           <div class="chart-frame">
             <div id="chart"></div>
             <div class="chart-empty" id="chart-empty" hidden>
-              <h3 data-i18n="chart_empty_t"></h3>
-              <p data-i18n="chart_empty_d"></p>
-              <a class="btn btn-primary" href="#/observar" data-i18n="go_observe"></a>
+              <h3 data-i18n="chart_empty_t">Todavía no hay observaciones.</h3>
+              <p data-i18n="chart_empty_d">Al guardar la primera observación en el observatorio, aparecerá aquí.</p>
+              <a class="btn btn-primary" href="#/observar" data-i18n="go_observe">Ir al observatorio</a>
             </div>
           </div>
           <ul class="legend" id="legend"></ul>
-          <p class="note" id="ref-note" data-i18n="ref_note" hidden></p>
+          <p class="note" id="ref-note" data-i18n="ref_note" hidden>Registro histórico: número de manchas solares suavizado en 13 meses, de 2008 a febrero de 2026.</p>
         </div>
 
         <div class="table-wrap" id="obs-table" hidden>
           <table>
-            <thead><tr><th scope="col" data-i18n="tip_date"></th><th scope="col" class="num" data-i18n-attr="title:lbl_groups">g</th><th scope="col" class="num" data-i18n-attr="title:lbl_spots">s</th><th scope="col" class="num" data-i18n-attr="title:lbl_wolf">R</th><th scope="col"><span class="visually-hidden" data-i18n="btn_delete"></span></th></tr></thead>
+            <thead><tr><th scope="col" data-i18n="tip_date">Fecha</th><th scope="col" class="num" data-i18n-attr="title:lbl_groups" title="Grupos (g)">g</th><th scope="col" class="num" data-i18n-attr="title:lbl_spots" title="Manchas (s)">s</th><th scope="col" class="num" data-i18n-attr="title:lbl_wolf" title="Número de Wolf (R)">R</th><th scope="col"><span class="visually-hidden" data-i18n="btn_delete">Eliminar</span></th></tr></thead>
             <tbody id="obs-body"></tbody>
           </table>
         </div>
 
         <details class="teacher">
-          <summary data-i18n="teacher_title"></summary>
-          <p class="muted" data-i18n="teacher_desc"></p>
+          <summary data-i18n="teacher_title">Para docentes y trabajo en clase</summary>
+          <p class="muted" data-i18n="teacher_desc">Opciones secundarias: el CSV sirve como evidencia o para juntar los datos de todo el grupo.</p>
           <div class="teacher-grid">
             <div class="stack">
-              <label class="small" style="font-weight:700" for="profile-school" data-i18n="profile_school"></label>
+              <label class="small" style="font-weight:700" for="profile-school" data-i18n="profile_school">Centro educativo (opcional)</label>
               <input class="field" id="profile-school" autocomplete="off">
-              <label class="small" style="font-weight:700" for="profile-name" data-i18n="profile_name"></label>
+              <label class="small" style="font-weight:700" for="profile-name" data-i18n="profile_name">Apellido (opcional)</label>
               <input class="field" id="profile-name" autocomplete="off">
-              <button type="button" class="btn btn-secondary" id="btn-export" data-i18n="btn_export"></button>
+              <button type="button" class="btn btn-secondary" id="btn-export" data-i18n="btn_export">Descargar CSV</button>
             </div>
             <div class="stack">
-              <label class="btn btn-secondary" for="file-import" style="cursor:pointer" data-i18n="btn_import"></label>
+              <label class="btn btn-secondary" for="file-import" style="cursor:pointer" data-i18n="btn_import">Sumar CSV de otras personas</label>
               <input class="visually-hidden" type="file" id="file-import" accept=".csv,text/csv,text/plain" multiple>
-              <p class="note" style="margin:0" data-i18n="import_help"></p>
+              <p class="note" style="margin:0" data-i18n="import_help">Se pueden elegir varios archivos. Se dibujan aparte y no cambian el k.</p>
               <ul class="series-list" id="series-list"></ul>
             </div>
             <div class="stack">
-              <button type="button" class="btn btn-secondary" id="btn-sample" data-i18n="btn_sample"></button>
-              <p class="note" style="margin:0" data-i18n="sample_note"></p>
-              <button type="button" class="btn btn-secondary btn-danger" id="btn-clear-all" data-i18n="btn_clear_all"></button>
+              <button type="button" class="btn btn-secondary" id="btn-sample" data-i18n="btn_sample">Cargar datos de ejemplo (simulados)</button>
+              <p class="note" style="margin:0" data-i18n="sample_note">Son datos inventados para probar la herramienta. No son observaciones reales.</p>
+              <button type="button" class="btn btn-secondary btn-danger" id="btn-clear-all" data-i18n="btn_clear_all">Borrar todos los datos</button>
             </div>
           </div>
         </details>
@@ -391,67 +407,67 @@
     <!-- ===================== MEDALLAS ===================== -->
     <section class="view" data-view="medallas" hidden aria-labelledby="med-h">
       <div class="wrap-narrow">
-        <header class="view-head"><h1 id="med-h" data-i18n="med_title"></h1><p data-i18n="med_lead"></p></header>
-        <h2 class="med-group-h" data-i18n="med_activity_t"></h2>
+        <header class="view-head"><h1 id="med-h" data-i18n="med_title">Medallas</h1><p data-i18n="med_lead">Cada observación guardada acerca una nueva insignia. Se puede volver otro día y seguir sumando: no hace falta que sean días seguidos.</p></header>
+        <h2 class="med-group-h" data-i18n="med_activity_t">Mi actividad</h2>
         <div class="med-top">
           <div class="med-summary" id="med-summary"></div>
           <div class="med-next" id="med-next" aria-live="polite"></div>
         </div>
         <ol class="medals" id="medal-list"></ol>
         <section class="bd-sec" aria-labelledby="bd-h">
-          <h2 id="bd-h"><span data-i18n="bd_section_t"></span> <span class="bd-count" id="bd-count"></span></h2>
-          <p class="muted" data-i18n="bd_section_lead"></p>
+          <h2 id="bd-h"><span data-i18n="bd_section_t">Conmemorativas</span> <span class="bd-count" id="bd-count"></span></h2>
+          <p class="muted" data-i18n="bd_section_lead">Medallas especiales de personalidades de la astronomía y la ciencia espacial. Plata: observar en el selector un Sol de la fecha indicada, de cualquier año. Oro: guardar una observación justo ese día. Al obtenerla se habilita el enlace a Wikipedia.</p>
           <ol class="medals" id="bd-list"></ol>
         </section>
         <section class="med-how">
-          <h2 data-i18n="med_how_t"></h2>
+          <h2 data-i18n="med_how_t">¿Cómo se cuentan?</h2>
           <ul>
-            <li data-i18n="med_how_days"></li>
-            <li data-i18n="med_how_dates"></li>
-            <li data-i18n="med_how_bd"></li>
-            <li data-i18n="med_how_keep"></li>
+            <li data-i18n="med_how_days">Día de actividad: cada día del calendario en que se guarda al menos una observación. No hace falta que sean seguidos.</li>
+            <li data-i18n="med_how_dates">Fecha observada: cada día del Sol distinto que se registra. Si se vuelve a guardar la misma fecha, se actualiza y no suma otra.</li>
+            <li data-i18n="med_how_bd">Conmemorativas: plata al observar un Sol de la fecha indicada (de cualquier año); oro al guardar una observación ese mismo día del calendario. Una de plata puede mejorarse a oro.</li>
+            <li data-i18n="med_how_keep">Las medallas obtenidas quedan guardadas en este dispositivo, aunque después se borren observaciones.</li>
           </ul>
         </section>
-        <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta"></a></div>
+        <div class="cta-row"><a class="btn btn-primary" href="#/observar" data-i18n="how_cta">Ir a observar</a></div>
       </div>
     </section>
 
     <!-- ===================== ACERCA DE ===================== -->
     <section class="view" data-view="acerca" hidden aria-labelledby="about-h">
       <div class="wrap-narrow">
-        <header class="view-head"><h1 id="about-h" data-i18n="about_title"></h1></header>
+        <header class="view-head"><h1 id="about-h" data-i18n="about_title">Acerca de Misión Helios</h1></header>
         <div class="about-grid">
-          <section class="about-sec"><h2 data-i18n="about_what_t"></h2><p data-i18n="about_what_d"></p></section>
-          <section class="about-sec"><h2 data-i18n="about_purpose_t"></h2><p data-i18n="about_purpose_d"></p></section>
+          <section class="about-sec"><h2 data-i18n="about_what_t">Qué es</h2><p data-i18n="about_what_d">Misión Helios es una aplicación web educativa para estudiar la actividad del Sol: se cuentan manchas solares en imágenes reales y se calcula el número de Wolf.</p></section>
+          <section class="about-sec"><h2 data-i18n="about_purpose_t">Para qué sirve</h2><p data-i18n="about_purpose_d">Está pensada para estudiantes de enseñanza media de Uruguay y para aficionados y aficionadas a la astronomía. Propone una indagación: leer, practicar el marcado de manchas y grupos, y comprobar los resultados con registros históricos, sin adelantar la respuesta.</p></section>
           <section class="about-sec">
             <dl class="kv">
-              <div><dt data-i18n="about_web_t"></dt><dd id="about-web"></dd></div>
-              <div><dt data-i18n="about_inst_t"></dt><dd id="about-inst"></dd></div>
-              <div><dt data-i18n="about_contact_t"></dt><dd id="about-contact"></dd></div>
+              <div><dt data-i18n="about_web_t">Página web</dt><dd id="about-web"></dd></div>
+              <div><dt data-i18n="about_inst_t">Institución</dt><dd id="about-inst"></dd></div>
+              <div><dt data-i18n="about_contact_t">Contacto</dt><dd id="about-contact"></dd></div>
             </dl>
           </section>
 
           <section class="ai-note" aria-labelledby="ai-h">
-            <h2 id="ai-h" data-i18n="about_ai_t"></h2>
-            <p class="ai-lead" data-i18n="about_ai_lead"></p>
+            <h2 id="ai-h" data-i18n="about_ai_t">Nota ética sobre el uso de inteligencia artificial</h2>
+            <p class="ai-lead" data-i18n="about_ai_lead">Este proyecto se hizo con la asistencia de herramientas de inteligencia artificial (IA), que participaron como coautoras y como soporte técnico. Queremos decirlo de forma clara.</p>
             <div class="ai-cols">
-              <div><h3 data-i18n="about_ai_did_t"></h3><ul><li data-i18n="about_ai_did_1"></li><li data-i18n="about_ai_did_2"></li><li data-i18n="about_ai_did_3"></li></ul></div>
-              <div><h3 data-i18n="about_ai_human_t"></h3><ul><li data-i18n="about_ai_human_1"></li><li data-i18n="about_ai_human_2"></li><li data-i18n="about_ai_human_3"></li></ul></div>
+              <div><h3 data-i18n="about_ai_did_t">Qué hizo la IA</h3><ul><li data-i18n="about_ai_did_1">Ayudó a redactar textos y a traducirlos a seis idiomas.</li><li data-i18n="about_ai_did_2">Ayudó a escribir y probar el código de la aplicación.</li><li data-i18n="about_ai_did_3">Propuso opciones de diseño y de organización de la interfaz.</li></ul></div>
+              <div><h3 data-i18n="about_ai_human_t">Qué hicieron las personas</h3><ul><li data-i18n="about_ai_human_1">Definieron la idea, el objetivo y el enfoque didáctico.</li><li data-i18n="about_ai_human_2">Revisaron y aprobaron todos los textos y el comportamiento de la aplicación.</li><li data-i18n="about_ai_human_3">Deciden qué se publica y asumen la responsabilidad de lo publicado.</li></ul></div>
             </div>
-            <p class="ai-close" data-i18n="about_ai_close"></p>
+            <p class="ai-close" data-i18n="about_ai_close">La IA no tomó decisiones por su cuenta. Ante cualquier error o algo que no se entienda, la responsabilidad es del equipo humano y agradecemos que se nos avise.</p>
           </section>
 
-          <section class="about-sec"><h2 data-i18n="about_data_t"></h2><p data-i18n="about_data_d"></p></section>
+          <section class="about-sec"><h2 data-i18n="about_data_t">Datos y créditos</h2><p data-i18n="about_data_d">Las imágenes del Sol son reales (SOHO y SDO, NASA y ESA) y se piden directamente al archivo público. El registro histórico es el número internacional de manchas solares de SILSO (Real Observatorio de Bélgica, licencia CC BY-NC 4.0): serie suavizada de 13 meses, valores transcriptos sin cambios de 2008 a febrero de 2026, tomados de la tabla del Bureau of Meteorology de Australia, que los redistribuye a partir de SILSO. Los datos de ejemplo del laboratorio son simulados y están rotulados como tales.</p></section>
           <section class="about-sec">
-            <h2 data-i18n="about_portraits_t"></h2>
-            <p data-i18n="about_portraits_d"></p>
+            <h2 data-i18n="about_portraits_t">Retratos de las medallas</h2>
+            <p data-i18n="about_portraits_d">Los retratos de las medallas «Conmemorativas» provienen de Wikimedia Commons y son de dominio público.</p>
             <ul class="portrait-credits" id="portrait-credits"></ul>
           </section>
-          <section class="about-sec"><h2 data-i18n="about_privacy_t"></h2><p data-i18n="about_privacy_d"></p></section>
+          <section class="about-sec"><h2 data-i18n="about_privacy_t">Privacidad de los datos</h2><p data-i18n="about_privacy_d">Todo se guarda en este dispositivo. No hay cuentas ni servidor de la app: nadie recibe las observaciones, salvo que se descargue un CSV y se comparta.</p></section>
           <section class="about-sec">
-            <h2 data-i18n="about_install_t"></h2>
-            <p data-i18n="about_install_d"></p>
-            <button type="button" id="install-btn-about" class="btn btn-secondary" hidden data-i18n="install_btn"></button>
+            <h2 data-i18n="about_install_t">Instalar la app</h2>
+            <p data-i18n="about_install_d">Funciona sin conexión, excepto para pedir imágenes del Sol. En Android o en una computadora, usar el botón «Instalar app». En iPhone o iPad, abrir el menú Compartir y elegir «Agregar a inicio».</p>
+            <button type="button" id="install-btn-about" class="btn btn-secondary" hidden data-i18n="install_btn">Instalar app</button>
           </section>
         </div>
         <p class="version" id="about-version"></p>
@@ -459,7 +475,8 @@
     </section>
   </main>
 
-  <p class="a11y-declaracion" lang="es">Accesibilidad: cumple pautas WCAG 2.2, nivel AA. Noviembre de 2026.</p>
+  <p class="a11y-declaracion" lang="es">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA.</p>
+  <p class="a11y-declaracion lic-linea"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span data-i18n-html="license_html">Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
 
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 

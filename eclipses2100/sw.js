@@ -1,18 +1,17 @@
 /* Sombras sonoras — service worker: guarda la app para que funcione sin conexión.
    Al cambiar cualquier archivo, subir VERSION: así se instala la versión nueva y aparece el aviso «Actualizar». */
-const VERSION = 'sombras-1.4.3';
+const VERSION = 'sombras-p1-1.5.1';
 const SHELL = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/base.css', 'css/app.css', 'js/tema.js',
+  'fonts/bricolage-grotesque-latin-opsz-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+  'fonts/atkinson-hyperlegible-latin-400-italic.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2',
   'js/strings.js', 'js/cities.js', 'js/astronomy.browser.min.js', 'js/eclipses.js', 'js/luna.js', 'js/audio.js', 'js/app.js', 'js/worker.js',
   'img/sol/sol-respaldo.jpg', 'img/luna/luna-lroc-cercana.jpg', 'img/seguridad/lentes.jpg',
   'icons/icon-192.png', 'icons/favicon-48.png', 'icons/apple-touch-icon.png'
 ];
-// Archivos compartidos del portal y fotos que pueden faltar: se guardan si están, sin impedir la instalación
+// Fotos que pueden faltar: se guardan si están, sin impedir la instalación.
+// (La versión p1 no usa la carpeta ../ue/: tipografías, paleta y modos están en la carpeta de la app.)
 const OPTIONAL = [
-  '../ue/ue.css', '../ue/ue.js', '../ue/ue-licencia.js',
-  '../ue/fonts/fraunces-latin-wght-normal.woff2',
-  '../ue/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
-  '../ue/fonts/atkinson-hyperlegible-latin-700-normal.woff2',
   'img/seguridad/proyeccion.jpg', 'img/seguridad/telescopio-filtro.jpg'
 ];
 
@@ -23,7 +22,7 @@ self.addEventListener('install', event => {
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('sombras-') && k !== VERSION).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('sombras-p1-') && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('message', event => { if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting(); });
