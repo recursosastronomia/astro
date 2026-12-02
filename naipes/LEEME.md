@@ -1,4 +1,6 @@
-# Cartas astronómicas · Sistema Solar
+# Batalla astronómica · Sistema Solar
+
+> Antes se llamaba «Cartas astronómicas» (cambio de nombre: 2/12/2026). El servidor `Code.gs` conserva el nombre anterior en sus comentarios y avisos hasta la próxima publicación en Apps Script.
 
 Juego de naipes de astronomía: un duelo de datos con 30 astros del Sistema Solar. Se juega entre dos celulares, que se invitan con un código QR. Las partidas y las jugadas se guardan en la planilla **adriancartas** (https://docs.google.com/spreadsheets/d/1FufzI9K0DzNpW6vYBhNP6ddsmZZS-scbxc-9uCUt40o/edit) en el momento en que ocurren.
 

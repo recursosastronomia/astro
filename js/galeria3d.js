@@ -11,6 +11,8 @@
             pestaña en segundo plano.
    - 2.4.11 Al enfocar una tarjeta con el teclado, el anillo la trae al frente.
    - 2.5.7  Arrastrar para girar es opcional: hay botones «Anterior» y «Siguiente».
+   - 2.5.2  La tarjeta se abre al soltar y solo con un toque simple: si el dedo se queda
+            apoyado o arrastra, no se entra (y el destello muestra cuál está al frente).
    - 2.5.8  Botones de 44 px.
    - Sin aria-live: el giro no se anuncia. Imágenes con alt="" (el título ya
      nombra el recurso). Cada tarjeta es un enlace real.
@@ -163,19 +165,52 @@
     });
     anillo.addEventListener('focusout', function (e) { if (!anillo.contains(e.relatedTarget)) { pausaFoco = false; animar(); } });
 
-    // Arrastrar para girar (opcional: los botones hacen lo mismo)
-    var x0 = null, a0 = 0, movido = false;
-    escena.addEventListener('pointerdown', function (e) { if (e.button !== 0) return; x0 = e.clientX; a0 = ang; movido = false; objetivo = null; });
+    // Arrastrar para girar (opcional: los botones hacen lo mismo).
+    // Solo un toque simple abre la tarjeta: si el dedo (o el mouse) se queda apoyado o arrastra, no se entra.
+    var x0 = null, a0 = 0, movido = false, largo = false, tocoTactil = false, tHold = 0, tLargo = 0, frenteDestello = -1;
+    var MANTENER_MS = 220;   // dedo quieto: destello en la tarjeta del frente
+    var LARGO_MS = 450;      // a partir de aquí ya no cuenta como toque simple
+    function quitarDestello() {
+      frenteDestello = -1;
+      tarjetas.forEach(function (li) { li.classList.remove('g3d-destello'); });
+    }
+    function destello() {
+      var f = frente(); if (f === frenteDestello || !tarjetas[f]) return;
+      quitarDestello(); frenteDestello = f;
+      var li = tarjetas[f]; void li.offsetWidth;   // reinicia la animación
+      li.classList.add('g3d-destello');
+    }
+    function soltar() {
+      clearTimeout(tHold); clearTimeout(tLargo);
+      setTimeout(quitarDestello, movido ? 700 : 350);
+    }
+    escena.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      x0 = e.clientX; a0 = ang; movido = false; largo = false; objetivo = null;
+      tocoTactil = e.pointerType !== 'mouse';
+      var enFrente = e.target.closest && e.target.closest('.g3d-frente');
+      clearTimeout(tHold); clearTimeout(tLargo);
+      if (enFrente) tHold = setTimeout(function () { if (x0 !== null && !movido) { esperaManual = 4000; destello(); } }, MANTENER_MS);
+      tLargo = setTimeout(function () { if (x0 !== null) largo = true; }, LARGO_MS);
+    });
     window.addEventListener('pointermove', function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0; if (Math.abs(dx) > 6) movido = true;
-      if (movido) { ang = a0 + dx * 0.3; esperaManual = 4000; pintarAngulo(); }
+      if (movido) { ang = a0 + dx * 0.3; esperaManual = 4000; pintarAngulo(); destello(); }
     });
     window.addEventListener('pointerup', function () {
       if (x0 === null) return; x0 = null;
+      soltar();
       if (movido) irA(frente());
     });
-    anillo.addEventListener('click', function (e) { if (movido) { e.preventDefault(); movido = false; } }, true);
+    // El navegador cancela el gesto si la persona desplaza la página en vertical
+    window.addEventListener('pointercancel', function () { if (x0 === null) return; x0 = null; movido = true; soltar(); });
+    anillo.addEventListener('click', function (e) {
+      if (movido || largo) { e.preventDefault(); e.stopPropagation(); }
+      movido = false; largo = false;
+    }, true);
+    // Sin menú de «mantener presionado» del celular sobre las tarjetas
+    anillo.addEventListener('contextmenu', function (e) { if (tocoTactil) e.preventDefault(); });
     anillo.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     // Solo gira (y carga imágenes) cuando se ve

@@ -203,6 +203,7 @@
 .portal .sur-pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.25rem 1fr; gap: 0.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--ink-line); color: var(--on-ink-muted); }
 .portal .sur-pasos li::before { content: counter(paso); font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; color: var(--amber); }
 .portal .sur-pasos strong { color: #fff; }
+.portal .sur-app { color: var(--on-ink-muted); margin: 0 0 0.75rem; }
 .portal .sur-sigue { color: var(--on-ink-muted); margin: 0; }
 .portal .sur a { color: var(--star-blue); font-weight: 700; }
 .portal .sur a:hover { color: #fff; }

@@ -1,4 +1,4 @@
-/* Cartas astronómicas (versión p1) — botones de modo noche y alto contraste.
+/* Batalla astronómica (versión p1) — botones de modo noche y alto contraste.
    La elección es la misma para todo el portal p1 (mismo criterio que ../js/tema.js; la app
    guarda su propia copia para funcionar sin conexión desde su carpeta):
      localStorage "astro-tema"      → "noche" | "dia"

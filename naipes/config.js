@@ -1,5 +1,5 @@
 /* =========================================================================
-   Cartas astronómicas — conexión con la planilla adriancartas
+   Batalla astronómica — conexión con la planilla adriancartas
    -------------------------------------------------------------------------
    Pegá entre las comillas la URL de la aplicación web de Apps Script
    (Implementar › Gestionar implementaciones › URL que termina en /exec).

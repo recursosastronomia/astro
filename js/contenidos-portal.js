@@ -269,8 +269,8 @@ window.CONTENIDOS_PORTAL = [
   "nuevo": "2027-01-31"
  },
  {
-  "titulo": "Cartas astronómicas",
-  "desc": "Un duelo de datos con 30 astros del Sistema Solar para jugar entre dos celulares, que se invitan con un código QR. También se puede practicar contra la computadora, ver el catálogo e imprimir los naipes. Naipes y mecánica del Prof. Adrián Basedas.",
+  "titulo": "Batalla astronómica",
+  "desc": "Un duelo de datos con 30 astros del Sistema Solar para jugar entre dos celulares, que se invitan con un código QR. También se puede practicar contra un bot contrincante con habilidad configurable, ver el catálogo e imprimir los naipes. Naipes y mecánica del Prof. Adrián Basedas.",
   "enlace": "naipes/index.html",
   "imagen": "naipes/img/jupiter.jpg",
   "cats": [
