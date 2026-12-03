@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html class="astro lectura" lang="es" data-pagina="proyectos">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <title>Hub de proyectos · Astronomía para todos</title>
+  <meta name="description" content="Más de 70 proyectos y experiencias de astronomía para el aula, el laboratorio y la ciencia ciudadana, con filtros por nivel, modalidad, idioma y estado.">
+  <meta name="theme-color" content="#0b1730">
+  <script>
+    // Modo noche recordado (antes de pintar, para que no parpadee)
+    try { var t = localStorage.getItem('astro-tema'); if (t === 'noche' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    try { if (localStorage.getItem('astro-contraste') === '1') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-contrast', 'alto'); } } catch (e) {}
+  </script>
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/astro.css">
+
+  <style>
+    /* =====================================================================
+       Hub de proyectos — estilos tomados del buscador de recursos.
+       Toma los colores y tipografías de css/astro.css (papel, tinta y ámbar),
+       así sigue sin cambios el modo noche y el alto contraste de js/tema.js.
+       ===================================================================== */
+    html.lectura {
+      --ue-bg: var(--bg); --ue-surface: var(--surface); --ue-surface-2: var(--line-soft);
+      --ue-fg: var(--fg); --ue-muted: var(--fg-muted); --ue-line: var(--line); --ue-control-line: var(--rule-strong);
+      --ue-link: var(--link-c); --ue-accent-text: #8a5300; --ue-wash: var(--amber-wash);
+      --ue-amber: var(--amber); --ue-amber-press: var(--amber-press); --ue-ink: var(--ink); --ue-ink-deep: var(--ink-deep);
+      --ue-on-ink: var(--on-ink); --ue-bar-line: var(--ink-line);
+      --ue-primary-bg: var(--amber); --ue-primary-fg: var(--ink-deep);
+      --ue-selected-bg: var(--ink); --ue-selected-fg: var(--on-ink);
+      --ue-ok: var(--ok-fg); --ue-ok-bg: var(--ok-bg); --ue-err: var(--err-fg); --ue-err-bg: var(--err-bg);
+      --ue-font-display: var(--font-display); --ue-font-ui: var(--font-ui); --ue-radius: var(--radius);
+    }
+    html.lectura[data-theme="dark"] { --ue-accent-text: var(--amber); --ue-selected-bg: var(--amber); --ue-selected-fg: var(--ink-deep); }
+    html.lectura[data-contrast="alto"] {
+      --ue-accent-text: #fff; --ue-wash: #000; --ue-control-line: #fff; --ue-surface-2: #000;
+      --ue-selected-bg: #ffb627; --ue-selected-fg: #000;
+    }
+    html.lectura[data-contrast="alto"] .tag, html.lectura[data-contrast="alto"] .badge-sec,
+    html.lectura[data-contrast="alto"] .chip .n { border: 1px solid #fff; }
+    html.lectura[data-contrast="alto"] a.btn { text-decoration: none; }
+    html.lectura[data-contrast="alto"] .card h2 mark { background: #ffb627; color: #000; }
+    html.lectura .ue-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html.lectura .b-cuerpo { padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(3rem, 7vw, 5rem); }
+    html.lectura .l-portada .l-lead { color: var(--on-ink-muted); }
+    html.lectura .b-cuerpo p, html.lectura .vid-dlg p { max-width: none; }
+    html.lectura .card a.btn-primary, html.lectura a.btn-primary { color: var(--ue-primary-fg); }
+    html.lectura .btn-primary svg { stroke: none; }
+
+    
+
+    /* Panel de búsqueda y filtros */
+    html.lectura .panel {
+      background: var(--ue-surface); border: 1px solid var(--ue-line); border-radius: 16px;
+      padding: 1.1rem; margin-bottom: 1.25rem;
+    }
+    @media (min-width: 640px) { html.lectura .panel { padding: 1.4rem; } }
+    html.lectura .lbl { display: block; font-size: .85rem; font-weight: 700; margin-bottom: .35rem; }
+    html.lectura .search-box { position: relative; }
+    html.lectura .search-box svg.lupa { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--ue-muted); pointer-events: none; }
+    html.lectura #q {
+      width: 100%; min-height: 48px; padding: .7rem 3rem .7rem 2.7rem;
+      font: inherit; font-size: 1.05rem; color: var(--ue-fg); background: var(--ue-bg);
+      border: 1px solid var(--ue-control-line); border-radius: var(--ue-radius);
+    }
+    html.lectura #q::placeholder { color: var(--ue-muted); opacity: 1; }
+    html.lectura #q::-webkit-search-cancel-button { display: none; }
+    html.lectura #q-clear {
+      position: absolute; right: .4rem; top: 50%; transform: translateY(-50%);
+      width: 38px; height: 38px; border: 0; border-radius: 8px; background: transparent; color: var(--ue-muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    html.lectura #q-clear:hover { background: var(--ue-surface-2); color: var(--ue-fg); }
+    html.lectura #q-clear[hidden] { display: none; }
+    html.lectura .hint { font-size: .85rem; color: var(--ue-muted); margin: .4rem 0 0; min-height: 1.3em; }
+    html.lectura .hint strong { color: var(--ue-accent-text); }
+
+    html.lectura .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.1rem 0 0; padding: 0; border: 0; }
+    html.lectura .chips legend { font-size: .85rem; font-weight: 700; margin-bottom: .45rem; padding: 0; }
+    html.lectura .chip {
+      display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .4rem .9rem;
+      font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+      color: var(--ue-fg); background: var(--ue-bg); border: 1px solid var(--ue-control-line); border-radius: 999px;
+      transition: background-color .2s, border-color .2s;
+    }
+    html.lectura .chip:hover { border-color: var(--ue-amber); }
+    html.lectura .chip[aria-pressed="true"] { background: var(--ue-selected-bg); color: var(--ue-selected-fg); border-color: var(--ue-selected-bg); }
+    html.lectura .chip .n { font-size: .78rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; background: var(--ue-surface-2); color: var(--ue-fg); }
+    html.lectura .chip[aria-pressed="true"] .n { background: rgba(255,255,255,.22); color: inherit; }
+
+    html.lectura .grid-filters { display: grid; gap: .9rem; margin-top: 1.1rem; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { html.lectura .grid-filters { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { html.lectura .grid-filters { grid-template-columns: repeat(4, 1fr); } }
+    html.lectura select {
+      width: 100%; min-height: 44px; padding: .5rem .7rem; font: inherit; font-size: .95rem;
+      color: var(--ue-fg); background: var(--ue-bg); border: 1px solid var(--ue-control-line); border-radius: var(--ue-radius);
+    }
+
+    /* Barra de resultados */
+    html.lectura .toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .9rem; margin: 0 0 1rem; }
+    html.lectura .toolbar .left { display: flex; flex-direction: column; gap: .25rem; }
+    html.lectura #status { font-weight: 700; margin: 0; }
+    html.lectura #status .sub { font-weight: 400; color: var(--ue-muted); }
+    html.lectura .toolbar .right { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+    html.lectura .toolbar .right .sortbox { min-width: 13rem; }
+    html.lectura .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .5rem .95rem;
+      font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      color: var(--ue-fg); background: var(--ue-surface); border: 1px solid var(--ue-control-line); border-radius: var(--ue-radius);
+      transition: background-color .2s, border-color .2s;
+    }
+    html.lectura .btn:hover { border-color: var(--ue-amber); background: var(--ue-surface-2); }
+    html.lectura .btn svg { width: 18px; height: 18px; flex: none; }
+    html.lectura .btn-primary { background: var(--ue-primary-bg); color: var(--ue-primary-fg); border-color: var(--ue-primary-bg); }
+    html.lectura .btn-primary:hover { background: var(--ue-amber-press); border-color: var(--ue-amber-press); color: var(--ue-primary-fg); }
+    html.lectura .seg { display: inline-flex; border: 1px solid var(--ue-control-line); border-radius: var(--ue-radius); overflow: hidden; }
+    html.lectura .seg button { min-height: 42px; min-width: 44px; padding: .4rem .7rem; border: 0; background: var(--ue-surface); color: var(--ue-fg); cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .85rem; font-weight: 700; }
+    html.lectura .seg button + button { border-left: 1px solid var(--ue-control-line); }
+    html.lectura .seg button[aria-pressed="true"] { background: var(--ue-selected-bg); color: var(--ue-selected-fg); }
+    html.lectura .seg svg { width: 18px; height: 18px; }
+
+    /* Resultados */
+    html.lectura #results { display: grid; gap: 1.1rem; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+    @media (min-width: 720px) { html.lectura #results.vista-grilla { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1040px) { html.lectura #results.vista-grilla { grid-template-columns: repeat(3, 1fr); } }
+    html.lectura .card {
+      display: flex; flex-direction: column; height: 100%;
+      background: var(--ue-surface); border: 1px solid var(--ue-line); border-radius: 16px; overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    html.lectura .card:hover { border-color: var(--ue-amber); }
+    html.lectura .thumb { position: relative; aspect-ratio: 16 / 9; background: var(--ue-surface-2); overflow: hidden; }
+    html.lectura .thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+    html.lectura .card:hover .thumb img { transform: scale(1.04); }
+    html.lectura .thumb .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; }
+    html.lectura .badge-sec {
+      position: absolute; z-index: 2; left: .6rem; top: .6rem; padding: .2rem .6rem; border-radius: 6px;
+      font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      background: var(--ue-ink); color: var(--ue-on-ink); border: 1px solid var(--ue-bar-line);
+    }
+    html.lectura .body { padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+    html.lectura .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+    html.lectura .tag { font-size: .74rem; font-weight: 700; padding: .12rem .5rem; border-radius: 6px; color: var(--ue-accent-text); background: var(--ue-wash); border: 1px solid transparent; }
+    html.lectura .tag.cur { color: var(--ue-ok); background: var(--ue-ok-bg); }
+    html.lectura .tag.nuevo, html.lectura[data-contrast="alto"] .tag.nuevo { color: #0b1730; background: #ffb627; }
+    html.lectura .card.es-nuevo { box-shadow: 0 0 0 2px #ffb627; }
+    html.lectura .card h2 { font-family: var(--ue-font-display); font-size: 1.12rem; line-height: 1.3; margin: 0; font-weight: 650; }
+    html.lectura .card h2 mark { background: var(--ue-amber); color: var(--ue-ink-deep); border-radius: 3px; padding: 0 .1em; }
+    html.lectura .meta { font-size: .82rem; color: var(--ue-muted); margin: 0; display: flex; flex-wrap: wrap; gap: .2rem .8rem; }
+    html.lectura .meta span { display: inline-flex; align-items: center; gap: .3rem; }
+    html.lectura .desc { font-size: .9rem; color: var(--ue-muted); margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+    html.lectura .desc.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    html.lectura .more { align-self: flex-start; padding: .2rem 0; border: 0; background: none; color: var(--ue-link); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 32px; }
+    html.lectura .more[hidden] { display: none; }
+    html.lectura .actions { margin-top: auto; padding-top: .5rem; display: flex; flex-direction: column; gap: .5rem; }
+    html.lectura .actions audio { width: 100%; }
+    html.lectura .btn-primary svg { width: 18px; height: 18px; }
+    html.lectura .actions .btn { width: 100%; }
+
+    /* Vista de lista: imagen chica a la izquierda */
+    html.lectura #results.vista-lista .card { flex-direction: row; }
+    html.lectura #results.vista-lista .thumb { flex: none; width: 34%; max-width: 240px; aspect-ratio: auto; min-height: 140px; }
+    html.lectura #results.vista-lista .actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    html.lectura #results.vista-lista .actions .btn { width: auto; }
+    @media (max-width: 559px) { html.lectura #results.vista-lista .thumb { display: none; } }
+
+    html.lectura .empty, html.lectura .loading, html.lectura .error {
+      text-align: center; padding: 2.5rem 1rem; border: 1px dashed var(--ue-control-line); border-radius: 16px;
+      background: var(--ue-surface); color: var(--ue-muted);
+    }
+    html.lectura .error { border-style: solid; border-color: var(--ue-err); color: var(--ue-fg); background: var(--ue-err-bg); text-align: left; }
+    html.lectura .warn { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 10px; border: 1px solid var(--ue-err); background: var(--ue-err-bg); font-size: .9rem; }
+    html.lectura .warn[hidden] { display: none; }
+    html.lectura .skel { height: 320px; border-radius: 16px; background: linear-gradient(90deg, var(--ue-surface) 0%, var(--ue-surface-2) 50%, var(--ue-surface) 100%); background-size: 200% 100%; animation: sk 1.4s infinite linear; border: 1px solid var(--ue-line); }
+    @keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    html.lectura .pager { display: flex; justify-content: center; margin: 1.6rem 0 0; }
+    html.lectura .pager[hidden] { display: none; }
+    html.lectura .stamp { font-size: .8rem; color: var(--ue-muted); margin: 1.5rem 0 0; text-align: center; }
+
+
+    /* =====================================================================
+       Hub de proyectos: casillas, estado, detalles e impresión
+       ===================================================================== */
+    html.lectura .opciones { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin: 1.1rem 0 0; }
+    html.lectura .opciones label { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; font-weight: 700; font-size: .95rem; cursor: pointer; }
+    html.lectura .opciones input { width: 22px; height: 22px; accent-color: var(--ue-amber); margin: 0; }
+    html.lectura .estado { display: inline-flex; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 700; padding: .14rem .55rem; border-radius: 6px; border: 1px solid transparent; }
+    html.lectura .estado::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; flex: none; }
+    html.lectura .estado.ok { color: var(--ue-ok); background: var(--ue-ok-bg); }
+    html.lectura .estado.parcial { color: #7a4a00; background: #fff1c9; }
+    html.lectura .estado.baja { color: var(--ue-err); background: var(--ue-err-bg); }
+    html.lectura .estado.duda { color: var(--ue-fg); background: var(--ue-surface-2); }
+    html.lectura .estado.aula { color: var(--ue-muted); background: var(--ue-surface-2); }
+    html.lectura .estado.aula::before { display: none; }
+    html.lectura[data-theme="dark"] .estado.parcial { color: #ffd27a; background: rgba(255,182,39,.16); }
+    html.lectura[data-contrast="alto"] .estado { border-color: #fff; background: #000; color: #fff; }
+    html.lectura .card .num { font-size: .78rem; font-weight: 700; color: var(--ue-muted); letter-spacing: .04em; }
+    html.lectura .card .resumen { font-size: .95rem; margin: 0; color: var(--ue-fg); line-height: 1.55; }
+    html.lectura .card details { font-size: .88rem; color: var(--ue-muted); border-top: 1px solid var(--ue-line); padding-top: .5rem; }
+    html.lectura .card summary { cursor: pointer; font-weight: 700; color: var(--ue-link); min-height: 32px; display: flex; align-items: center; }
+    html.lectura .card details p { margin: .4rem 0 0; }
+    html.lectura .card details .orig { font-style: italic; }
+    html.lectura .otros { margin: 0; padding: 0; list-style: none; font-size: .85rem; display: flex; flex-direction: column; gap: .25rem; }
+    html.lectura .otros a { color: var(--ue-link); font-weight: 700; overflow-wrap: anywhere; }
+    html.lectura .sin-enlace { font-size: .85rem; color: var(--ue-muted); margin: 0; }
+    html.lectura .foto { margin: 0; }
+    html.lectura .foto figcaption { font-size: .72rem; line-height: 1.35; color: var(--ue-muted); padding: .35rem 1.1rem 0; overflow-wrap: anywhere; }
+    html.lectura .print-head { display: none; }
+    html.lectura .hub-nota { font-size: .85rem; color: var(--ue-muted); margin: .9rem 0 0; }
+    html.lectura .hub-nota a { color: var(--ue-link); font-weight: 700; }
+    @media print {
+      html.lectura .l-barra, html.lectura .skip, html.lectura .panel, html.lectura .toolbar .right, html.lectura .sitio-pie,
+      html.lectura .l-portada, html.lectura .stamp, html.lectura .card details, html.lectura .warn, html.lectura #status, html.lectura .foto { display: none !important; }
+      html.lectura .print-head { display: block; margin: 0 0 1rem; }
+      html.lectura .print-head h1 { font-size: 18pt; margin: 0 0 .3rem; }
+      html.lectura .print-head p { margin: 0; font-size: 10pt; }
+      html.lectura #results, html.lectura #results.vista-grilla { display: block; }
+      html.lectura #results > li { break-inside: avoid; margin: 0 0 .8rem; }
+      html.lectura .card { border: 1px solid #999; border-radius: 8px; box-shadow: none !important; }
+      html.lectura .card .btn { border: 0; padding: 0; min-height: 0; justify-content: flex-start; background: none; }
+      html.lectura .card .btn svg { display: none; }
+      html.lectura .card a[href^="http"]::after { content: " — " attr(href); font-weight: 400; font-size: 8.5pt; overflow-wrap: anywhere; }
+      html.lectura body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip" href="#q">Ir a la búsqueda de proyectos</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+    <symbol id="i-noche" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  </svg>
+  <header class="l-barra">
+    <div class="wrap l-barra-in">
+      <div class="ue-brand-row">
+        <a href="index.html" class="ue-home" aria-label="Volver al inicio del portal" title="Volver al inicio">
+          <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg>
+        </a>
+        <div class="ue-brand">
+          <img class="ue-brand-logo" src="img/logo-edytic-marca.png" width="650" height="96" alt="Educación y TIC">
+          <span class="ue-brand-sep" aria-hidden="true"></span>
+          <span class="ue-brand-text">
+            <span class="ue-brand-title">Astronomía para todos</span>
+            <span class="ue-brand-sub">DGES · EDyTIC</span>
+          </span>
+        </div>
+      </div>
+      <div class="l-barra-acciones">
+        <a class="l-medallas" href="medallero.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3h8l-2 6h-4z"/><circle cx="12" cy="15" r="6"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span class="l-tema-txt">Mi medallero</span></a>
+        <button type="button" class="l-tema" id="tema" aria-pressed="false">
+          <svg class="ico" aria-hidden="true"><use href="#i-noche"/></svg><span class="l-tema-txt">Modo noche</span>
+        </button>
+        <button type="button" class="l-tema" id="contraste" aria-pressed="false">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span class="l-tema-txt">Alto contraste</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="l-portada" aria-labelledby="titulo">
+      <div class="wrap">
+        <div class="l-portada-in">
+          <h1 id="titulo">Hub de proyectos</h1>
+          <p class="l-bajada">Astronomía para todos</p>
+          <p class="l-lead">Experiencias y proyectos para el aula, el laboratorio de astronomía y la ciencia ciudadana. Filtra por nivel, modalidad o idioma, y arma tu propia selección para imprimir.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap b-cuerpo">
+
+    <section class="panel" aria-labelledby="t-buscar">
+      <h2 id="t-buscar" class="ue-sr">Buscar y filtrar proyectos</h2>
+      <form id="form" role="search" onsubmit="return false">
+        <label class="lbl" for="q">Buscar en el título, el resumen o la institución</label>
+        <div class="search-box">
+          <svg class="lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Por ejemplo: Luna, cometas, Zooniverse…" aria-describedby="q-hint">
+          <button type="button" id="q-clear" aria-label="Borrar la búsqueda" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <p id="q-hint" class="hint">Escribe al menos 3 letras. No importan las tildes ni las mayúsculas.</p>
+
+        <fieldset class="chips" id="f-nivel"><legend>Nivel</legend></fieldset>
+        <fieldset class="chips" id="f-modo"><legend>Modalidad</legend></fieldset>
+        <fieldset class="chips" id="f-idioma"><legend>Idioma</legend></fieldset>
+
+        <div class="opciones">
+          <label><input type="checkbox" id="f-nuevos"> Solo proyectos nuevos</label>
+          <label><input type="checkbox" id="f-bajas"> Incluir proyectos no vigentes</label>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="t-res">
+      <h2 id="t-res" class="ue-sr">Proyectos</h2>
+      <div class="print-head" aria-hidden="true">
+        <h1>Hub de proyectos · Astronomía para todos</h1>
+        <p id="print-filtros"></p>
+      </div>
+      <div class="toolbar">
+        <div class="left">
+          <p id="status" role="status" aria-live="polite">Cargando la planilla de proyectos…</p>
+        </div>
+        <div class="right">
+          <div class="sortbox">
+            <label class="lbl" for="orden">Ordenar por</label>
+            <select id="orden">
+              <option value="planilla">Orden de la planilla</option>
+              <option value="az">Título (A → Z)</option>
+              <option value="nuevos">Nuevos primero</option>
+            </select>
+          </div>
+          <button type="button" class="btn" id="limpiar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+            Quitar filtros
+          </button>
+          <button type="button" class="btn btn-primary" id="imprimir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>
+            Imprimir o guardar en PDF
+          </button>
+        </div>
+      </div>
+      <p id="warn" class="warn" role="alert" hidden></p>
+      <ul id="results" class="vista-grilla" aria-describedby="status"></ul>
+      <p class="stamp" id="stamp"></p>
+      <p class="hub-nota">Los datos salen de la planilla <a href="docs/50ideas.xlsx">50ideas</a> (se puede descargar). Basada en «Un recorrido por la Astronomía en 50 experiencias y proyectos (Ed. 2026)», con proyectos nuevos y el estado de cada enlace.</p>
+    </section>
+    </div>
+  </main>
+
+  <footer class="sitio-pie">
+    <div class="sitio-pie-in">
+      <a class="sitio-pie-logo" href="https://uruguayeduca.anep.edu.uy/" target="_blank" rel="noopener noreferrer"><img src="img/logo-uruguay-educa.webp" width="360" height="115" alt="Uruguay Educa (se abre en una pestaña nueva)"></a>
+      <div>
+        <p>Portal Uruguay Educa (ANEP · DGES · EDyTIC). Contenidistas de Astronomía 2026. Herramienta educativa de uso libre, desarrollada con asistencia de IA.</p>
+        <p class="sitio-pie-a11y">Accesibilidad: nuestro objetivo es cumplir las pautas WCAG 2.2, nivel AA. <a href="index.html">Volver a la portada</a></p>
+        <p class="sitio-pie-lic"><svg class="lic-ico" viewBox="0 0 66 20" width="56" height="17" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.6"/><circle cx="33" cy="10" r="8.6"/><circle cx="56" cy="10" r="8.6"/><path d="M8.6 7.6a2.6 2.6 0 1 0 0 4.8M13.4 7.6a2.6 2.6 0 1 0 0 4.8" stroke-width="1.5"/><path d="M52.4 10a3.6 3.6 0 1 0 1.1-2.6" stroke-width="1.6"/></g><g fill="currentColor"><circle cx="33" cy="5.4" r="1.6"/><path d="M30.6 8.2h4.8a.8.8 0 0 1 .8.8v3.6h-1.4v3.6h-3.6v-3.6h-1.4V9a.8.8 0 0 1 .8-.8z"/><path d="M51.2 6.9l2.9 0.9-0.9 2.7z"/></g></svg><span>Contenidos bajo licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="license noopener noreferrer" title="Creative Commons Atribución-CompartirIgual 4.0 Internacional">CC BY-SA 4.0<span class="lic-sr"> (se abre en una pestaña nueva)</span></a>, salvo que se indique otra cosa.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/tema.js"></script>
+  <script src="js/vendor/xlsx/xlsx.full.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* =======================================================================
+     Hub de proyectos — lee la planilla del sitio (docs/50ideas.ods o .xlsx)
+     con SheetJS y arma tarjetas y filtros. Para agregar un proyecto basta con
+     sumar una fila a la hoja «50ideas» (sin cambiar los encabezados).
+     ======================================================================= */
+  var ARCHIVOS = ['docs/50ideas.ods', 'docs/50ideas.xlsx'];   // se usa el primero que exista
+  var HOJA = '50ideas';
+  var MIN_LETRAS = 3;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sinTildes(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function clave(s) { return sinTildes(s).replace(/[^a-z0-9]/g, ''); }
+  var colator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+  /* Columnas: se buscan por el comienzo del encabezado (sin tildes ni signos) */
+  var COLS = { n: ['n', 'no', 'numero'], origen: ['origen'], titulo: ['proyecto', 'titulo'], tipo: ['tipo'], publico: ['publico', 'nivel'],
+    fuente: ['institucion', 'fuente'], enlace: ['enlaceprincipal', 'enlace'], otros: ['otrosenlaces'], estado: ['estado'],
+    detalle: ['detalle', 'verificacion'], resumen: ['resumen'], idioma: ['idioma'], original: ['textooriginal'], imagen: ['imagen'], credito: ['creditoimagen', 'credito'] };
+  function columna(keys, nombres) {
+    for (var i = 0; i < nombres.length; i++) for (var k = 0; k < keys.length; k++) if (keys[k] === nombres[i]) return keys[k];
+    for (i = 0; i < nombres.length; i++) for (k = 0; k < keys.length; k++) if (keys[k].indexOf(nombres[i]) === 0) return keys[k];
+    return null;
+  }
+
+  /* Facetas derivadas del texto de cada columna */
+  var NIVELES = ['Primaria', 'Secundaria', 'Docentes y público general'];
+  function nivelesDe(t) {
+    t = sinTildes(t); var o = [];
+    if (/primaria/.test(t)) o.push('Primaria');
+    if (/secundaria|liceo|ciclo basico|universidad/.test(t)) o.push('Secundaria');
+    if (/docente|todo publico|publico general|escuelas/.test(t)) o.push('Docentes y público general');
+    return o.length ? o : ['Secundaria'];
+  }
+  var MODOS = ['En línea', 'Ciencia ciudadana', 'Aula y laboratorio', 'Observación', 'Apps y software', 'Robótica', 'Desafíos y eventos'];
+  function modosDe(t) {
+    t = sinTildes(t); var o = [];
+    if (/en linea|telescopio robotico/.test(t)) o.push('En línea');
+    if (/ciencia ciudadana/.test(t)) o.push('Ciencia ciudadana');
+    if (/aula|laboratorio|construccion|experimento|manualidad|cultivos|lectura/.test(t)) o.push('Aula y laboratorio');
+    if (/observacion/.test(t)) o.push('Observación');
+    if (/app|software|datos/.test(t)) o.push('Apps y software');
+    if (/robotica/.test(t)) o.push('Robótica');
+    if (/desafio|competencia|evento|red de camaras/.test(t)) o.push('Desafíos y eventos');
+    return o.length ? o : ['Aula y laboratorio'];
+  }
+  var IDIOMAS = ['En español', 'En otros idiomas'];
+  function idiomaDe(t) { t = sinTildes(t); return (!t || /espanol|^—$/.test(t)) ? 'En español' : 'En otros idiomas'; }
+  function claseEstado(e) {
+    e = sinTildes(e);
+    if (/no vigente/.test(e)) return 'baja';
+    if (/en parte|parcial/.test(e)) return 'parcial';
+    if (/sin verificar/.test(e)) return 'duda';
+    if (/no aplica|sin enlace/.test(e)) return 'aula';
+    return 'ok';
+  }
+  function textoEstado(e, cls) { return cls === 'aula' ? 'Actividad sin enlace' : e; }
+
+  var TODOS = [];
+  var est = { q: '', nivel: [], modo: [], idioma: [], nuevos: false, bajas: false, orden: 'planilla' };
+
+  function aRegistros(filas) {
+    if (!filas.length) return [];
+    var keys = Object.keys(filas[0]).map(clave), orig = Object.keys(filas[0]);
+    var mapa = {}; Object.keys(COLS).forEach(function (c) { var k = columna(keys, COLS[c]); mapa[c] = k === null ? null : orig[keys.indexOf(k)]; });
+    var g = function (f, c) { return mapa[c] ? String(f[mapa[c]] == null ? '' : f[mapa[c]]).trim() : ''; };
+    var out = [];
+    filas.forEach(function (f, i) {
+      var titulo = g(f, 'titulo'); if (!titulo) return;
+      var estado = g(f, 'estado') || 'Sin verificar';
+      var r = {
+        orden: i, n: g(f, 'n'), titulo: titulo, nuevo: /nuevo/i.test(g(f, 'origen')), tipo: g(f, 'tipo'), publico: g(f, 'publico'),
+        fuente: g(f, 'fuente'), enlace: g(f, 'enlace'), otros: g(f, 'otros').split(/\s*;\s*|\s*\n\s*/).filter(function (u) { return /^https?:\/\//i.test(u); }),
+        estado: estado, cls: claseEstado(estado), detalle: g(f, 'detalle'), resumen: g(f, 'resumen'), idioma: g(f, 'idioma'),
+        original: g(f, 'original'), imagen: g(f, 'imagen'), credito: g(f, 'credito')
+      };
+      if (!/^https?:\/\//i.test(r.enlace)) r.enlace = '';
+      r.niveles = nivelesDe(r.publico); r.modos = modosDe(r.tipo); r.idiomaF = idiomaDe(r.idioma);
+      r.texto = sinTildes([r.titulo, r.resumen, r.fuente, r.tipo].join(' '));
+      out.push(r);
+    });
+    return out;
+  }
+
+  /* ---------- Filtrado ---------- */
+  function termino() { var t = sinTildes(est.q).trim().replace(/\s+/g, ' '); return t.length >= MIN_LETRAS ? t : ''; }
+  function pasa(r, salvo) {
+    var t = termino();
+    if (t && r.texto.indexOf(t) < 0) return false;
+    if (!est.bajas && r.cls === 'baja') return false;
+    if (est.nuevos && !r.nuevo) return false;
+    if (salvo !== 'nivel' && est.nivel.length && !est.nivel.some(function (v) { return r.niveles.indexOf(v) >= 0; })) return false;
+    if (salvo !== 'modo' && est.modo.length && !est.modo.some(function (v) { return r.modos.indexOf(v) >= 0; })) return false;
+    if (salvo !== 'idioma' && est.idioma.length && est.idioma.indexOf(r.idiomaF) < 0) return false;
+    return true;
+  }
+  function contar(salvo, valores) { var m = {}; TODOS.forEach(function (r) { if (!pasa(r, salvo)) return; [].concat(valores(r)).forEach(function (v) { m[v] = (m[v] || 0) + 1; }); }); return m; }
+
+  function pintarChips(id, nombre, lista, sel, valores) {
+    var m = contar(nombre, valores), fs = $(id), leg = fs.querySelector('legend').outerHTML;
+    fs.innerHTML = leg + lista.map(function (v) {
+      return '<button type="button" class="chip" data-g="' + nombre + '" data-v="' + esc(v) + '" aria-pressed="' + (sel.indexOf(v) >= 0) + '">' + esc(v) + ' <span class="n">' + (m[v] || 0) + '</span></button>';
+    }).join('');
+  }
+
+  function tarjeta(r) {
+    var tags = '';
+    if (r.nuevo) tags += '<span class="tag nuevo">Nuevo</span>';
+    tags += '<span class="estado ' + r.cls + '"><span class="ue-sr">Estado: </span>' + esc(textoEstado(r.estado, r.cls)) + '</span>';
+    r.modos.forEach(function (m) { tags += '<span class="tag">' + esc(m) + '</span>'; });
+    var meta = [];
+    if (r.fuente && r.fuente !== '—') meta.push('<span><span class="ue-sr">Institución: </span>' + esc(r.fuente) + '</span>');
+    if (r.publico) meta.push('<span><span class="ue-sr">Público: </span>' + esc(r.publico) + '</span>');
+    if (r.idioma && r.idioma !== '—') meta.push('<span><span class="ue-sr">Idioma: </span>' + esc(r.idioma) + '</span>');
+    var img = r.imagen ? '<figure class="foto"><div class="thumb"><img src="' + esc(r.imagen) + '" alt="" loading="lazy" decoding="async" width="640" height="360"></div>' +
+      (r.credito ? '<figcaption>Foto: ' + esc(r.credito) + '</figcaption>' : '') + '</figure>' : '';
+    var acc = '';
+    if (r.enlace) acc += '<a class="btn btn-primary" href="' + esc(r.enlace) + '" target="_blank" rel="noopener noreferrer">' + (r.cls === 'baja' ? 'Ver el sitio (no vigente)' : 'Abrir el recurso') +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg><span class="ue-sr"> «' + esc(r.titulo) + '» (se abre en una pestaña nueva)</span></a>';
+    if (r.otros.length) acc += '<ul class="otros" aria-label="Otros enlaces">' + r.otros.map(function (u) {
+      var h; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { h = u; }
+      return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(h) + '<span class="ue-sr"> (se abre en una pestaña nueva)</span></a></li>'; }).join('') + '</ul>';
+    if (!acc) acc = '<p class="sin-enlace">Actividad para hacer en clase: no necesita un sitio web.</p>';
+    var det = '';
+    if (r.detalle || r.original) {
+      det = '<details><summary>Más información</summary>' +
+        (r.detalle ? '<p><strong>Verificación:</strong> ' + esc(r.detalle) + '</p>' : '') +
+        (r.original ? '<p><strong>Texto del documento original:</strong> <span class="orig">' + esc(r.original) + '</span></p>' : '') +
+'</details>';
+    }
+    return '<li><article class="card' + (r.nuevo ? ' es-nuevo' : '') + '">' + img + '<div class="body">' +
+      (r.n ? '<span class="num">' + (/^\d+$/.test(r.n) ? 'N.º ' + esc(r.n) : esc(r.n)) + '</span>' : '') +
+      '<div class="tags">' + tags + '</div><h2>' + esc(r.titulo) + '</h2>' +
+      (meta.length ? '<p class="meta">' + meta.join('') + '</p>' : '') +
+      (r.resumen ? '<p class="resumen">' + esc(r.resumen) + '</p>' : '') + det +
+      '<div class="actions">' + acc + '</div></div></article></li>';
+  }
+
+  function ordenar(l) {
+    var c = l.slice();
+    if (est.orden === 'az') c.sort(function (a, b) { return colator.compare(a.titulo, b.titulo); });
+    else if (est.orden === 'nuevos') c.sort(function (a, b) { return (b.nuevo - a.nuevo) || (a.orden - b.orden); });
+    else c.sort(function (a, b) { return a.orden - b.orden; });
+    return c;
+  }
+
+  function resumenFiltros() {
+    var p = [];
+    if (termino()) p.push('búsqueda «' + est.q.trim() + '»');
+    if (est.nivel.length) p.push('nivel: ' + est.nivel.join(' o '));
+    if (est.modo.length) p.push('modalidad: ' + est.modo.join(' o '));
+    if (est.idioma.length) p.push(est.idioma.join(' o ').toLowerCase());
+    if (est.nuevos) p.push('solo nuevos');
+    if (est.bajas) p.push('incluye no vigentes');
+    return p;
+  }
+
+  function pintar() {
+    pintarChips('f-nivel', 'nivel', NIVELES, est.nivel, function (r) { return r.niveles; });
+    pintarChips('f-modo', 'modo', MODOS, est.modo, function (r) { return r.modos; });
+    pintarChips('f-idioma', 'idioma', IDIOMAS, est.idioma, function (r) { return r.idiomaF; });
+    var lista = ordenar(TODOS.filter(function (r) { return pasa(r); }));
+    $('results').innerHTML = lista.length ? lista.map(tarjeta).join('') :
+      '<li class="empty"><strong>No hay proyectos</strong> con esta combinación.<br>Prueba con otra palabra o quita algún filtro.</li>';
+    var p = resumenFiltros(), ocultos = TODOS.filter(function (r) { return r.cls === 'baja'; }).length;
+    $('status').innerHTML = (lista.length === 1 ? '1 proyecto' : lista.length + ' proyectos') +
+      (p.length ? ' <span class="sub">· ' + esc(p.join(' · ')) + '</span>' : ' <span class="sub">de ' + TODOS.length + ' en total' + (!est.bajas && ocultos ? ' (' + ocultos + ' no vigentes ocultos)' : '') + '</span>');
+    $('print-filtros').textContent = (lista.length + ' proyectos') + (p.length ? ' · ' + p.join(' · ') : '') + ' · Impreso el ' + new Date().toLocaleDateString('es-UY') + ' desde el portal Astronomía para todos.';
+    var corto = est.q.trim().length > 0 && est.q.trim().length < MIN_LETRAS;
+    $('q-hint').innerHTML = corto ? '<strong>Falta' + (MIN_LETRAS - est.q.trim().length > 1 ? 'n ' : ' ') + (MIN_LETRAS - est.q.trim().length) + ' letra' + (MIN_LETRAS - est.q.trim().length > 1 ? 's' : '') + '</strong> para empezar a buscar.' : 'Escribe al menos 3 letras. No importan las tildes ni las mayúsculas.';
+    $('q-clear').hidden = !est.q;
+    escribirURL();
+  }
+
+  /* ---------- Estado en la dirección (para compartir una selección) ---------- */
+  function leerURL() {
+    var p = new URLSearchParams(location.search);
+    est.q = p.get('q') || ''; $('q').value = est.q;
+    ['nivel', 'modo', 'idioma'].forEach(function (k) { est[k] = p.get(k) ? p.get(k).split('|') : []; });
+    est.nuevos = p.get('nuevos') === '1'; est.bajas = p.get('bajas') === '1'; est.orden = p.get('orden') || 'planilla';
+    $('f-nuevos').checked = est.nuevos; $('f-bajas').checked = est.bajas; $('orden').value = est.orden;
+  }
+  function escribirURL() {
+    var p = new URLSearchParams();
+    if (est.q.trim()) p.set('q', est.q.trim());
+    ['nivel', 'modo', 'idioma'].forEach(function (k) { if (est[k].length) p.set(k, est[k].join('|')); });
+    if (est.nuevos) p.set('nuevos', '1'); if (est.bajas) p.set('bajas', '1'); if (est.orden !== 'planilla') p.set('orden', est.orden);
+    var s = p.toString();
+    try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch (e) { /* archivo local */ }
+  }
+
+  /* ---------- Eventos ---------- */
+  var tm = 0;
+  $('q').addEventListener('input', function () { est.q = this.value; clearTimeout(tm); tm = setTimeout(pintar, 300); });
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape' && this.value) { e.preventDefault(); this.value = ''; est.q = ''; pintar(); } });
+  $('q-clear').addEventListener('click', function () { $('q').value = ''; est.q = ''; pintar(); $('q').focus(); });
+  $('form').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var g = b.dataset.g, v = b.dataset.v, i = est[g].indexOf(v);
+    if (i >= 0) est[g].splice(i, 1); else est[g].push(v);
+    pintar();
+    var n = document.querySelector('.chip[data-g="' + g + '"][data-v="' + v.replace(/"/g, '\\"') + '"]'); if (n) n.focus();
+  });
+  $('f-nuevos').addEventListener('change', function () { est.nuevos = this.checked; pintar(); });
+  $('f-bajas').addEventListener('change', function () { est.bajas = this.checked; pintar(); });
+  $('orden').addEventListener('change', function () { est.orden = this.value; pintar(); });
+  $('limpiar').addEventListener('click', function () {
+    est = { q: '', nivel: [], modo: [], idioma: [], nuevos: false, bajas: false, orden: 'planilla' };
+    $('q').value = ''; $('f-nuevos').checked = false; $('f-bajas').checked = false; $('orden').value = 'planilla'; pintar(); $('q').focus();
+  });
+  $('imprimir').addEventListener('click', function () { window.print(); });
+
+  /* ---------- Carga de la planilla ---------- */
+  function leer(i) {
+    if (i >= ARCHIVOS.length) return Promise.reject(new Error('no se encontró la planilla'));
+    return fetch(ARCHIVOS[i], { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) return leer(i + 1);
+      return res.arrayBuffer().then(function (buf) { return { nombre: ARCHIVOS[i], buf: buf }; });
+    }, function () { return leer(i + 1); });
+  }
+  $('results').innerHTML = new Array(4).join('<li class="skel" aria-hidden="true"></li>');
+  leerURL();
+  leer(0).then(function (d) {
+    if (!window.XLSX) throw new Error('falta la librería SheetJS');
+    var wb = XLSX.read(d.buf, { type: 'array' });
+    var ws = wb.Sheets[HOJA] || wb.Sheets[wb.SheetNames[0]];
+    TODOS = aRegistros(XLSX.utils.sheet_to_json(ws, { defval: '', raw: false }));
+    if (!TODOS.length) throw new Error('la hoja está vacía');
+    $('stamp').textContent = 'Datos leídos de ' + d.nombre + '.';
+    pintar();
+  }).catch(function (e) {
+    $('status').textContent = 'No se pudieron cargar los proyectos.';
+    $('results').innerHTML = '<li class="error"><strong>No se pudo leer la planilla de proyectos</strong> (' + esc(e.message) + ').<br>Si abriste esta página directamente desde la computadora, el navegador no deja leer archivos: usa la versión publicada o un servidor local.</li>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -323,6 +323,16 @@ window.CONTENIDOS_PORTAL = [
   ]
  },
  {
+  "titulo": "Hub de proyectos",
+  "desc": "Más de 70 experiencias y proyectos de astronomía para el aula, el laboratorio y la ciencia ciudadana. Filtra por nivel, modalidad o idioma, mira si cada sitio sigue activo e imprime tu selección.",
+  "enlace": "proyectos.html",
+  "imagen": "",
+  "cats": [
+   "Para docentes"
+  ],
+  "nuevo": "2027-02-28"
+ },
+ {
   "titulo": "Quiz Show",
   "desc": "Juego de preguntas por equipos, al estilo Jeopardy, para el aula. Cargas tus preguntas con una hoja de cálculo de Excel que puedes descargar.",
   "enlace": "quizV5.html",
