@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de domicilio · Initium</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="img/escudo.png">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .aviso-prueba { background: #fff4df; border: 1px solid #e3a33b; border-radius: 10px; padding: 10px 14px; margin: 0 0 16px; font-size: .92rem; }
+    .resultado { margin-top: 8px; }
+    .resultado table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .resultado th, .resultado td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    .resultado th { width: 38%; font-weight: 600; color: var(--muted); }
+    .resultado pre { white-space: pre-wrap; background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 8px; padding: 10px; font-size: .85rem; margin: 6px 0 0; }
+    .km-oculto { display: none; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } #c-ruta, #c-km { grid-column: span 1; } }
+  </style>
+</head>
+<body data-mant="personal">
+  <header class="top">
+    <span class="marca"><img src="img/escudo.png" alt="Escudo del Liceo N.º 2 Barros Blancos"><span><strong>Initium</strong><small>Prueba del domicilio · Liceo N.º 2 Barros Blancos</small></span></span>
+  </header>
+
+  <main>
+    <p class="aviso-prueba"><strong>Versión de prueba.</strong> Solo el domicilio: no se guarda ni se envía ningún dato al liceo. Pruebe las tres formas: ruta y km, escribir la calle y elegir una sugerencia, o tocar el mapa.</p>
+
+    <section class="tarjeta" style="padding:0">
+      <h2 style="margin:0;padding:18px 22px 0">Domicilio</h2>
+      <form id="f" class="grid" novalidate autocomplete="off">
+        <div class="campo ancho-s" id="c-ruta">
+          <label for="f_domicilio_ruta">Domicilio: ruta</label>
+          <select id="f_domicilio_ruta" name="domicilio_ruta">
+            <option value="">Seleccione…</option>
+            <option>Ruta 101</option><option>Ruta 74</option><option>Ruta 8</option><option>Otra</option>
+          </select>
+          <p class="ayuda">Si no vive sobre una ruta, elija «Otra».</p>
+        </div>
+        <div class="campo ancho-s km-oculto" id="c-km" data-campo="domicilio_km">
+          <label for="f_domicilio_km">Km</label>
+          <input id="f_domicilio_km" name="domicilio_km" type="text" inputmode="decimal">
+          <p class="ayuda">Ej.: 24 o 24,500</p>
+        </div>
+        <div class="campo ancho-l" data-campo="domicilio">
+          <label for="f_domicilio">Calles</label>
+          <input id="f_domicilio" name="domicilio" type="text">
+          <p class="ayuda">Calle y número, esquina o referencias para llegar. Al escribir se sugieren direcciones del servicio oficial IDE Uruguay (solo se consulta lo que escribe en este campo).</p>
+        </div>
+        <input type="hidden" name="domicilio_lat"><input type="hidden" name="domicilio_lon">
+        <input type="hidden" name="domicilio_origen"><input type="hidden" name="domicilio_ide">
+        <div class="campo ancho-xl" id="caja-mapa"></div>
+      </form>
+    </section>
+
+    <section class="tarjeta resultado" aria-live="polite">
+      <h2 style="margin-top:0">Lo que se guardaría en la planilla</h2>
+      <div id="res"><p class="muted">Todavía no hay ubicación.</p></div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/mapa-rutas.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById('f');
+      const el = (id) => form.querySelector(`[name="${id}"]`);
+      const leer = (id) => (el(id) ? el(id).value.trim() : '');
+      const cKm = document.getElementById('c-km');
+      const enRuta = () => ['Ruta 101', 'Ruta 74', 'Ruta 8'].includes(leer('domicilio_ruta'));
+
+      let t = null;
+      const refrescar = () => { clearTimeout(t); t = setTimeout(() => mapa.actualizar(leer('domicilio_ruta'), enRuta() ? leer('domicilio_km') : ''), 300); };
+      const mapa = MapaRutas.crear(document.getElementById('caja-mapa'), {
+        leer,
+        escribir: (id, v) => { const e = el(id); if (e && e.value !== v) { e.value = v; pintarResultado(); } },
+        calles: el('domicilio'),
+        refrescar,
+      });
+
+      function pintarResultado() {
+        const r = Object.fromEntries(['domicilio_ruta', 'domicilio_km', 'domicilio', 'domicilio_lat', 'domicilio_lon', 'domicilio_origen', 'domicilio_ide'].map((k) => [k, leer(k)]));
+        if (!enRuta()) r.domicilio_km = '';
+        const g = U.gps(r), msg = U.textoUbicacion(r);
+        const fila = (k, v) => `<tr><th>${k}</th><td>${v || '<span class="muted">—</span>'}</td></tr>`;
+        document.getElementById('res').innerHTML = `<table>
+          ${fila('Ruta (domicilio_ruta)', U.esc(r.domicilio_ruta))}
+          ${fila('Km (domicilio_km)', U.esc(r.domicilio_km))}
+          ${fila('Calles (domicilio)', U.esc(r.domicilio))}
+          ${fila('Latitud (domicilio_lat)', `<span class="mono">${U.esc(r.domicilio_lat)}</span>`)}
+          ${fila('Longitud (domicilio_lon)', `<span class="mono">${U.esc(r.domicilio_lon)}</span>`)}
+          ${fila('Cómo se ubicó (domicilio_origen)', U.esc(r.domicilio_origen))}
+          ${fila('Dirección oficial IDE (domicilio_ide)', U.esc(r.domicilio_ide))}
+          ${fila('Google Maps', g ? `<a href="${g.ver}" target="_blank" rel="noopener">Ver el punto</a> · <a href="${g.llegar}" target="_blank" rel="noopener">Cómo llegar (GPS)</a>` : '')}
+        </table>
+        ${msg ? `<p style="margin:12px 0 0"><strong>Texto que copia el botón «Copiar ubicación»:</strong></p><pre>${U.esc(msg)}</pre>` : ''}`;
+      }
+
+      el('domicilio_ruta').addEventListener('change', () => { cKm.classList.toggle('km-oculto', !enRuta()); refrescar(); pintarResultado(); });
+      el('domicilio_km').addEventListener('input', () => { refrescar(); pintarResultado(); });
+      el('domicilio').addEventListener('input', pintarResultado);
+      refrescar();
+    })();
+  </script>
+</body>
+</html>
