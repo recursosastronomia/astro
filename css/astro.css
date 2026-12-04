@@ -1024,9 +1024,6 @@ html[data-theme="dark"] {
 .portal[data-theme="dark"] .dato { background: var(--ink-soft); color: var(--on-ink); }
 /* «Nuevo» es el único dato en ámbar, de día y de noche */
 .portal .dato.dato-nuevo, .portal[data-theme="dark"] .dato.dato-nuevo { background: var(--amber); color: var(--ink-deep); }
-/* «Nuevo» en verde (Hub de proyectos): contraste AA de día, de noche y en alto contraste */
-.portal .dato.dato-nuevo.dato-verde { background: #0c7561; color: #fff; }
-.portal[data-theme="dark"] .dato.dato-nuevo.dato-verde, .portal .docentes .dato.dato-nuevo.dato-verde { background: #6dd5b9; color: #0b1730; }
 .portal[data-theme="dark"] .entrada:hover { background: rgba(255, 255, 255, 0.04); }
 .portal[data-theme="dark"] .entrada-ico { color: var(--text); }
 .portal[data-theme="dark"] .btn-line { border-color: var(--on-ink-muted); color: var(--text); }
@@ -1384,4 +1381,3 @@ html[data-contrast="alto"] .busca-btn .ico { color: #fff; }
   .portal .barra-acciones .l-tema, .portal .barra-acciones .l-medallas { padding-inline: 0.45rem; }
   .portal .barra-link { padding-inline: 0.3rem; margin-right: -0.3rem; }
 }
-html[data-contrast="alto"] .portal .dato.dato-nuevo.dato-verde, html[data-contrast="alto"].portal .dato.dato-nuevo.dato-verde { background: #7dffb0; color: #000; }
