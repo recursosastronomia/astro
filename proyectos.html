@@ -409,7 +409,7 @@
     if (/no aplica|sin enlace/.test(e)) return 'aula';
     return 'ok';
   }
-  function textoEstado(e, cls) { return cls === 'aula' ? 'Actividad sin enlace' : e; }
+  function textoEstado(e, cls) { return cls === 'aula' ? 'Actividad sin enlace' : (/^\s*funcionan?\s*$/i.test(e) ? 'Activo' : e); }
 
   var TODOS = [];
   var est = { q: '', nivel: [], modo: [], idioma: [], nuevos: false, bajas: false, orden: 'planilla' };
